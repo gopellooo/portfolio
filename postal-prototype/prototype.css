@@ -72,7 +72,7 @@ dialog::backdrop{background:rgba(57,57,74,.72)}
 body:has(dialog[open]){overflow:hidden}
 .modal-head{flex:none;align-items:flex-start;padding:16px}
 .modal-head p{margin-top:4px;color:var(--muted);font-size:14px;line-height:18px}
-.map{position:relative;flex:1;min-height:100px;overflow:hidden;background:#e6e5df url("./assets/map.jpg") center -444px / 620px 1212px no-repeat}
+.map{position:relative;flex:1;min-height:100px;overflow:hidden;background:#e6e5df url("./assets/map.jpg?v=2") center top / 620px 768px no-repeat}
 .markers{position:absolute;left:50%;width:360px;top:0;transform:translateX(-50%)}
 .pin{position:absolute;min-width:143px;height:44px;text-align:left;background:url("./assets/pin.svg") left top/34px 44px no-repeat;z-index:0}
 .pin::before{content:"";position:absolute;inset:0 auto auto 0;width:34px;height:44px;background:inherit}
@@ -90,3 +90,5 @@ body:has(dialog[open]){overflow:hidden}
 .office-info .primary{font-size:16px}
 .hours{border-top:1px solid #e1e1e0}
 .hours dl{display:grid;grid-template-columns:min(34vw,115px) 1fr;gap:7px 8px;margin-top:16px;font-size:14px;line-height:21px}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body:has(dialog[open]) header{position:fixed;top:0;width:var(--width);background:white;z-index:2}
