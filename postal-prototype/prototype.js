@@ -6,7 +6,7 @@ let activeSection;
 let selectedOffice = null;
 const saved = new WeakMap();
 
-const addressSections = $('.address');
+const addressSections = $$('.address');
 const contacts = {
   'Работа': 'г. Москва, ул. Новопесчаная, д. 25/23',
   'Бабушка': 'д. Бакеево, ул. Центральная, д. 12',
@@ -58,7 +58,7 @@ document.addEventListener('keydown', event => {
 function select(button) {
   $$('button', button.parentElement).forEach(item => item.setAttribute('aria-pressed', String(item === button)));
 }
-$('.choice button').forEach(button => button.onclick = () => {
+$$('.choice button').forEach(button => button.onclick = () => {
   select(button);
   if (button.parentElement.classList.contains('rates')) refreshQuote();
 });
@@ -109,7 +109,7 @@ addressSections.forEach(section => {
   input.onkeydown = event => {
     if (event.key === 'Enter') { event.preventDefault(); input.blur(); }
   };
-  $('.segments button', section).forEach((button,index) => {
+  $$('.segments button', section).forEach((button,index) => {
     button.onclick = () => { state.mode = index; refresh(); };
   });
   $('.remove', section).onclick = () => {
@@ -119,7 +119,7 @@ addressSections.forEach(section => {
     input.focus();
   };
   $('.map-link', section).onclick = $('.change', section).onclick = () => openMap(section);
-  $('.tags button', section).forEach(button => button.onclick = () => {
+  $$('.tags button', section).forEach(button => button.onclick = () => {
     state.mode = 0;
     state.entries[0] = {text:contacts[button.textContent.trim()], confirmed:true};
     refresh();
