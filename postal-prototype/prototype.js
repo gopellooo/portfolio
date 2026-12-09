@@ -26,7 +26,10 @@ function endpoint(section) {
 
 function refreshQuote() {
   const locations = addressSections.map(endpoint);
-  const ready = locations.every(Boolean);
+  const hasRoute = locations.every(Boolean);
+  const hasValue = readDeclaredValue() !== null;
+  const ready = hasRoute && hasValue;
+  $('#route-prompt').textContent = hasRoute ? 'Введите ценность отправления, чтобы увидеть расчёт.' : hasValue ? 'Укажите, откуда и куда отправить, чтобы увидеть расчёт.' : 'Укажите ценность и оба адреса, чтобы увидеть расчёт.';
   $('#route-prompt').hidden = ready;
   $('#receipt').hidden = !ready;
   $('#total').textContent = '—';
@@ -62,7 +65,47 @@ $$('.choice button').forEach(button => button.onclick = () => {
   select(button);
   if (button.parentElement.classList.contains('rates')) refreshQuote();
 });
-$('#clear-value').onclick = () => { $('#value').value = ''; $('#value').focus(); };
+const declaredField = $('#value');
+const valueMessage = $('#value-message');
+const valueFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+
+function readDeclaredValue() {
+  const raw = declaredField.value.trim().replace(/\s*₽$/, '').replace(/\s/g, '').replace(',', '.');
+  if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) return null;
+  const value = Number(raw);
+  return Number.isSafeInteger(Math.round(value * 100)) ? value : null;
+}
+function validateValue() {
+  const invalid = readDeclaredValue() === null;
+  declaredField.setAttribute('aria-invalid', String(invalid));
+  valueMessage.hidden = !invalid;
+  if (invalid) valueMessage.textContent = declaredField.value.trim()
+    ? 'Введите сумму в рублях, например 1 500,50.'
+    : 'Введите ценность. Можно указать 0 ₽.';
+}
+declaredField.addEventListener('focus', () => {
+  declaredField.value = declaredField.value.replace(/\s*₽$/, '');
+});
+declaredField.addEventListener('input', () => {
+  valueMessage.hidden = true;
+  declaredField.removeAttribute('aria-invalid');
+  $('#clear-value').hidden = !declaredField.value;
+  refreshQuote();
+});
+declaredField.addEventListener('blur', () => {
+  const value = readDeclaredValue();
+  if (value !== null) declaredField.value = valueFormat.format(value) + ' ₽';
+  validateValue();
+  refreshQuote();
+});
+declaredField.addEventListener('keydown', event => {
+  if (event.key === 'Enter') { event.preventDefault(); declaredField.blur(); }
+});
+$('#clear-value').onclick = () => {
+  declaredField.value = '';
+  declaredField.dispatchEvent(new Event('input'));
+  declaredField.focus();
+};
 
 function updateAddress(section) {
   const state = saved.get(section);
@@ -173,13 +216,18 @@ $('#apply').onclick = () => {
   activeSection.scrollIntoView({block:'center'});
 };
 $('#continue').onclick = () => {
+  if (readDeclaredValue() === null) {
+    validateValue();
+    declaredField.focus();
+    return;
+  }
   const missing = addressSections.find(section => !endpoint(section));
   if (missing) $('.address-input input', missing).focus();
   else if ($('#breakdown').hidden) $('#toggle-total').click();
 };
 
 // Touch and trackpad scrolling are native. A mouse can drag the same row.
-for (const rail of $$('.sizes,.rates')) {
+for (const rail of $$('.sizes')) {
   let drag = null;
   let suppressClick = false;
   rail.addEventListener('pointerdown', event => {
