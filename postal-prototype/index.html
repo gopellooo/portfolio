@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Оформить отправление</title><link rel="stylesheet" href="./prototype.css?v=2"><script defer src="./prototype.js"></script></head><body>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Оформить отправление</title><link rel="stylesheet" href="./prototype.css?v=3"><script defer src="./prototype.js?v=3"></script></head><body>
 <main><header><img src="./assets/grid.svg" alt=""><img src="./assets/logo.svg" alt="Почта России"><img src="./assets/account.svg" alt="110 баллов, 2 уведомления"></header>
 <section class="intro"><h1>Оформить отправление</h1><p class="subtitle">Рассчитайте срок и стоимость доставки</p>
 <div class="type choice" aria-label="Тип отправления"><button aria-pressed="true"><img src="./assets/box.svg" alt="">Посылка</button><button aria-pressed="false"><img src="./assets/letter.svg" alt="">Письмо</button></div>
-<div class="sizes rail choice" aria-label="Размер"><button aria-pressed="false"><img class="art" src="./assets/custom.png?v=2" alt=""><b>Свой размер</b><span>Укажите данные</span></button><button aria-pressed="true"><img class="art" src="./assets/small.png?v=2" alt=""><b>Размер S</b><span>26×18×10 см</span></button><button aria-pressed="false"><img class="art" src="./assets/medium.png?v=2" alt=""><b>Размер M</b><span>26×18×10 см</span></button></div>
+<div class="sizes rail choice" aria-label="Размер"><button aria-pressed="false"><img class="art" src="./assets/custom.png?v=2" alt=""><b>Свой размер</b><span>Укажите данные</span></button><button aria-pressed="true"><img class="art" src="./assets/small.png?v=2" alt=""><b>Размер S</b><span>26×18×10 см</span></button><button aria-pressed="false"><img class="art" src="./assets/medium.png?v=2" alt=""><b>Размер M</b><span>26×18×10 см</span></button><button aria-pressed="false"><img class="art" src="./assets/large.png" alt=""><b>Размер L</b><span>40×29×19 см</span></button><button aria-pressed="false"><img class="art" src="./assets/xl.png" alt=""><b>Размер XL</b><span>50×36×23 см</span></button></div>
 <label for="value">Ценность <img src="./assets/question.svg" alt=""></label><div class="field"><input id="value" value="4 000 ₽" inputmode="decimal"><button id="clear-value" aria-label="Очистить ценность"><img src="./assets/clear.svg" alt=""></button></div>
 <div class="notice"><img src="./assets/wallet.svg" alt=""><p>Вес и габариты уточним при приёме в отделении, цена может измениться</p></div></section>
 <div class="addresses"><section class="address" data-kind="origin">
   <div class="row"><h2>Откуда</h2><button class="map-link" type="button"><img src="./assets/scheme.svg" alt="">Выбрать на карте</button></div>
-  <div class="rail"><div class="segments" role="group" aria-label="Откуда"><button aria-pressed="true">Курьером</button><button aria-pressed="false">Из отделения</button></div></div>
+  <div class="rail"><div class="segments" role="group" aria-label="Откуда"><button aria-pressed="true">С адреса</button><button aria-pressed="false">Из отделения</button></div></div>
   <div class="field address-input"><input aria-label="Откуда" placeholder="Город или адрес отправителя">
     <span class="branch-label" hidden></span><button class="remove" aria-label="Очистить адрес" hidden><img src="./assets/clear.svg" alt=""></button><button class="change" aria-label="Выбрать другое отделение" hidden><img src="./assets/add.svg" alt=""></button>
   </div>
@@ -23,8 +23,29 @@
   <p class="helper">Введите полный адрес для более точного расчёта</p>
   <div class="tags rail"><button><img src="./assets/home.svg" alt="">Работа</button><button><img src="./assets/person.svg" alt="">Бабушка</button><button><img src="./assets/person.svg" alt="">Подруга</button></div>
 </section></div>
-<section class="delivery"><h2>Вид доставки</h2><div class="rates choice"><button aria-pressed="true">Базовый, 7 дней<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong></button><button aria-pressed="false">Экспресс, 4 дня<small>От пункта отправки до пункта выдачи</small><strong>от 180 ₽</strong></button><button aria-pressed="false">Курьер экспресс, 4 дня<small>От пункта отправки до двери</small><strong>от 137 ₽</strong></button></div><p>Сроки доставки указаны без учёта дня приёма</p></section>
-<footer><span><img src="./assets/up.svg" alt="">99,55 ₽</span><button class="primary" id="continue">Продолжить</button></footer></main>
+<section class="delivery"><h2>Вид доставки</h2><div class="rates rail choice" role="group" aria-label="Вид доставки"><button aria-pressed="true" data-name="Базовый" data-base="25400" data-days="7">Базовый, 7 дней<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong></button>
+<button aria-pressed="false" data-name="Экспресс" data-base="36000" data-days="4">Экспресс, 4 дня<small>От пункта отправки до пункта выдачи</small><strong>от 180 ₽</strong></button>
+<button aria-pressed="false" data-name="Курьер экспресс" data-base="41000" data-days="4">Курьер экспресс, 4 дня<small>От пункта отправки до двери</small><strong>от 137 ₽</strong></button>
+<button aria-pressed="false" data-name="Базовый до двери" data-base="31000" data-days="7">Базовый до двери, 7 дней<small>От пункта отправки до двери</small><strong>от 160 ₽</strong></button>
+<button aria-pressed="false" data-name="От двери до двери" data-base="45000" data-days="3">От двери до двери, 3 дня<small>Курьер заберёт и доставит отправление</small><strong>от 250 ₽</strong></button></div><p>Сроки доставки указаны без учёта дня приёма</p></section>
+<footer>
+  <div class="total-bar">
+    <button id="toggle-total" aria-controls="breakdown" aria-expanded="false" aria-label="Подробности расчёта"><img src="./assets/up.svg" alt=""><output id="total" aria-live="polite">—</output></button>
+    <button class="primary" id="continue">Продолжить</button>
+  </div>
+  <div id="breakdown" hidden>
+    <p id="route-prompt">Укажите, откуда и куда отправить, чтобы увидеть расчёт.</p>
+    <div id="receipt" hidden>
+      <p class="receipt-line"><img src="./assets/route.svg" alt=""><span id="route"></span></p>
+      <p class="receipt-line"><img src="./assets/weight.svg" alt="">0,2 кг</p>
+      <p class="receipt-line"><img src="./assets/vehicle.svg" alt=""><span id="eta"></span><span class="amount" id="fare"></span></p>
+      <div class="receipt-line subline"><span id="rate-name"></span><span class="amount" id="base"></span></div>
+      <div class="receipt-line subline">Скидка 15%<span class="amount" id="discount"></span></div>
+      <p class="receipt-line"><img src="./assets/reward.svg" alt=""><span id="bonus-value"></span></p>
+      <div class="bonus-note"><img src="./assets/bonus.svg" alt=""><div>Бонусы доступны только при онлайн-оплате отправителем.<details><summary>Подробнее</summary><p>В этом примере бонусы показаны для выбранного тарифа. Их сумма указана отдельно от стоимости доставки.</p></details></div></div>
+    </div>
+  </div>
+</footer></main>
 <dialog id="picker" aria-labelledby="modal-heading"><div class="modal-head"><div><h2 id="modal-heading">Откуда отправить</h2><p>г.Москва</p></div><button id="dismiss" aria-label="Закрыть карту"><img src="./assets/close.svg" alt=""></button></div>
 <div class="map"><div class="markers"><button class="pin" data-index="0"><span><b>Почта № 125368</b><small>До 20:00</small></span></button><button class="pin" data-index="1"><span><b>Почта № 125364</b><small>До 20:00</small></span></button><button class="pin" data-index="2"><span><b>Почта № 125360</b><small>До 20:00</small></span></button><button class="pin" data-index="3"><span><b>Почта № 125362</b><small>До 20:00</small></span></button></div></div>
 <div id="overview" class="panel"><div class="search"><div class="field"><input id="query" aria-label="Адрес, индекс" placeholder="Адрес, индекс"><img src="./assets/locate.svg" alt=""></div></div><div class="callout"><img src="./assets/office.svg" alt=""><div><b id="hint">Выберите откуда отправить</b><p id="return-note">В выбранное отделение вернётся посылка в случае возврата</p><p id="empty" hidden>Отделений не найдено</p></div></div></div>

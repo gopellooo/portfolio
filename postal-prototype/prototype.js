@@ -6,10 +6,62 @@ let activeSection;
 let selectedOffice = null;
 const saved = new WeakMap();
 
+const addressSections = $('.address');
+const contacts = {
+  'Работа': 'г. Москва, ул. Новопесчаная, д. 25/23',
+  'Бабушка': 'д. Бакеево, ул. Центральная, д. 12',
+  'Подруга': 'г. Зеленоград, корп. 1106'
+};
+const currency = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2});
+const money = kopecks => currency.format(kopecks / 100) + ' ₽';
+
+function endpoint(section) {
+  const {mode, branch, entries} = saved.get(section);
+  if (mode === 1 && branch !== null) return 'Москва';
+  const entry = entries[mode];
+  if (!entry?.confirmed) return '';
+  if (mode === 3) return entry.text;
+  return entry.text.split(',')[0].replace(/^(?:г|д|пос)\.\s*/i, '').trim() || entry.text.trim();
+}
+
+function refreshQuote() {
+  const locations = addressSections.map(endpoint);
+  const ready = locations.every(Boolean);
+  $('#route-prompt').hidden = ready;
+  $('#receipt').hidden = !ready;
+  $('#total').textContent = '—';
+  if (!ready) return;
+  const rate = $('.rates [aria-pressed=true]').dataset;
+  const base = Number(rate.base);
+  const discount = Math.round(base * .15);
+  const total = money(base - discount);
+  $('#total').textContent = $('#fare').textContent = total;
+  $('#route').textContent = locations.join(' — ');
+  $('#rate-name').textContent = rate.name;
+  $('#eta').textContent = 'В течение ' + rate.days + ' дней';
+  $('#base').textContent = money(base);
+  $('#discount').textContent = '– ' + money(discount);
+  $('#bonus-value').textContent = '+ ' + currency.format(Math.floor((base - discount) * .003) / 10) + ' бонуса';
+}
+$('#toggle-total').onclick = () => {
+  const panel = $('#breakdown');
+  panel.hidden = !panel.hidden;
+  $('#toggle-total').setAttribute('aria-expanded', String(!panel.hidden));
+};
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !picker.open && !$('#breakdown').hidden) {
+    $('#toggle-total').click();
+    $('#toggle-total').focus();
+  }
+});
+
 function select(button) {
   $$('button', button.parentElement).forEach(item => item.setAttribute('aria-pressed', String(item === button)));
 }
-$$('.choice button').forEach(button => button.onclick = () => select(button));
+$('.choice button').forEach(button => button.onclick = () => {
+  select(button);
+  if (button.parentElement.classList.contains('rates')) refreshQuote();
+});
 $('#clear-value').onclick = () => { $('#value').value = ''; $('#value').focus(); };
 
 function updateAddress(section) {
@@ -23,26 +75,54 @@ function updateAddress(section) {
   field.hidden = branch !== null;
   field.type = !isOrigin && index === 3 ? 'tel' : 'text';
   field.placeholder = (isOrigin ? ['Город или адрес отправителя','Адрес или индекс отделения'] : ['Адрес в России','Адрес или индекс отделения','Страна и адрес получателя','Номер телефона'])[index];
-  field.value = state.values[index] || '';
+  field.value = state.entries[index]?.text || '';
   label.hidden = branch === null;
   label.textContent = branch === null ? '' : branch === 0 ? '125368 · г. Москва, ул. Новопесчаная, д. 25/23, к. 14' : offices[branch] + ' · г. Москва';
-  $('.change', section).hidden = $('.remove', section).hidden = branch === null;
+  $('.change', section).hidden = branch === null;
+  $('.remove', section).hidden = branch === null && !field.value;
   $('.map-link', section).hidden = !isOrigin && index > 1;
   $('.helper', section).textContent = field.type === 'tel' ? 'Введите номер телефона получателя' : 'Введите полный адрес для более точного расчёта';
+  $('.helper', section).hidden = Boolean(endpoint(section));
 }
-$$('.address').forEach(section => {
-  const state = {mode:0, values:[], branch:null};
+addressSections.forEach(section => {
+  const state = {mode:0, entries:[], branch:null};
   saved.set(section, state);
   const input = $('.address-input input', section);
-  input.oninput = () => state.values[state.mode] = input.value;
-  $$('.segments button', section).forEach((button, index) => {
-    button.onclick = () => { state.mode = index; updateAddress(section); };
+  function refresh() {
+    updateAddress(section);
+    refreshQuote();
+  }
+  input.oninput = () => {
+    state.entries[state.mode] = {text:input.value, confirmed:false};
+    $('.remove', section).hidden = !input.value;
+    $('.helper', section).hidden = false;
+    refreshQuote();
+  };
+  function commitInput() {
+    if (input.hidden) return;
+    const value = input.value.trim();
+    const confirmed = input.type === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g,'')) : Boolean(value);
+    state.entries[state.mode] = {text:value, confirmed};
+    refresh();
+  }
+  input.onblur = commitInput;
+  input.onkeydown = event => {
+    if (event.key === 'Enter') { event.preventDefault(); input.blur(); }
+  };
+  $('.segments button', section).forEach((button,index) => {
+    button.onclick = () => { state.mode = index; refresh(); };
   });
-  $('.remove', section).onclick = () => { state.branch = null; updateAddress(section); input.focus(); };
+  $('.remove', section).onclick = () => {
+    state.branch = null;
+    state.entries[state.mode] = null;
+    refresh();
+    input.focus();
+  };
   $('.map-link', section).onclick = $('.change', section).onclick = () => openMap(section);
-  $$('.tags button', section).forEach(button => button.onclick = () => {
-    state.branch = null; state.values[state.mode] = button.textContent.trim();
-    updateAddress(section); input.focus();
+  $('.tags button', section).forEach(button => button.onclick = () => {
+    state.mode = 0;
+    state.entries[0] = {text:contacts[button.textContent.trim()], confirmed:true};
+    refresh();
   });
 });
 
@@ -88,14 +168,48 @@ $('#apply').onclick = () => {
   const state = saved.get(activeSection);
   state.mode = 1; state.branch = selectedOffice;
   updateAddress(activeSection);
-  if (activeSection.dataset.kind === 'origin') $('.sizes button:last-child span').textContent = '30×23×17 см';
+  refreshQuote();
   picker.close();
   activeSection.scrollIntoView({block:'center'});
 };
 $('#continue').onclick = () => {
-  const section = $$('.address').find(s => {
-    const state = saved.get(s);
-    return !(state.mode === 1 && state.branch !== null) && !state.values[state.mode]?.trim();
-  });
-  if (section) $('.address-input input', section).focus();
+  const missing = addressSections.find(section => !endpoint(section));
+  if (missing) $('.address-input input', missing).focus();
+  else if ($('#breakdown').hidden) $('#toggle-total').click();
 };
+
+// Touch and trackpad scrolling are native. A mouse can drag the same row.
+for (const rail of $$('.sizes,.rates')) {
+  let drag = null;
+  let suppressClick = false;
+  rail.addEventListener('pointerdown', event => {
+    suppressClick = false;
+    if (event.pointerType === 'mouse' && event.button === 0)
+      drag = {x:event.clientX, start:rail.scrollLeft};
+  });
+  rail.addEventListener('pointermove', event => {
+    if (!drag || !event.buttons) return;
+    const distance = event.clientX - drag.x;
+    if (Math.abs(distance) < 5 && !suppressClick) return;
+    rail.setPointerCapture(event.pointerId);
+    rail.classList.add('dragging');
+    suppressClick = true;
+    rail.scrollLeft = drag.start - distance;
+  });
+  const stop = () => { drag = null; rail.classList.remove('dragging'); };
+  rail.addEventListener('pointerup', stop);
+  rail.addEventListener('pointercancel', stop);
+  rail.addEventListener('click', event => {
+    if (suppressClick) { event.stopImmediatePropagation(); suppressClick = false; }
+  }, true);
+  rail.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    const next = event.key === 'ArrowLeft' ? event.target.previousElementSibling : event.target.nextElementSibling;
+    if (!next) return;
+    event.preventDefault();
+    next.focus({preventScroll:true});
+    next.scrollIntoView({block:'nearest',inline:'nearest'});
+    next.click();
+  });
+}
+refreshQuote();
