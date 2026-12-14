@@ -401,7 +401,7 @@ for (const [i, s] of addressSections.entries()) {
     '<div class="country" hidden>' +
       field('Страна') +
       field('Населённый пункт') +
-      '</div><p class="caption"></p>',
+      '</div><p class="caption" id="address-caption-' + s.dataset.kind + '"></p>',
   );
   $('.address-input', s).insertAdjacentHTML('afterend', '<div class="suggest" hidden></div>');
   s.insertAdjacentHTML(
@@ -479,9 +479,12 @@ function decorate(s) {
   $('.more', s).hidden = !checkout;
   $('.country', s).hidden = st.mode !== 2;
   $('.country', s).oninput = refreshQuote;
-  $('.caption', s).textContent = checkout
-    ? (b ? 'Индекс ' : 'Адрес ') + (i ? 'получателя' : 'отправителя')
-    : '';
+  const caption = $('.caption', s);
+  const addressField = $('.address-input input', s);
+  caption.textContent =
+    (i && st.mode === 3 ? 'Телефон ' : b ? 'Индекс ' : 'Адрес ') +
+    (i ? 'получателя' : 'отправителя');
+  addressField.setAttribute('aria-labelledby', caption.id);
   $('.address-input input', s).placeholder =
     st.mode === 2 ? 'Улица, дом, квартира' : $('.address-input input', s).placeholder;
   $('h2', s).textContent = checkout ? (i ? 'Получить' : 'Отправить') : i ? 'Куда' : 'Откуда';
