@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=7" />
-    <script defer src="./prototype.js?v=7"></script>
+    <link rel="stylesheet" href="./prototype.css?v=8" />
+    <script defer src="./prototype.js?v=8"></script>
   </head>
   <body>
     <main>
@@ -36,19 +36,19 @@
           </div>
           <div class="sizes rail choice" aria-label="Размер">
             <button aria-pressed="false">
-              <img class="art" src="./assets/custom.png?v=7" alt="" /><b>Свой размер</b
+              <img class="art" src="./assets/custom.png?v=8" alt="" /><b>Свой размер</b
               ><span>Укажите данные</span></button
             ><button aria-pressed="true">
-              <img class="art" src="./assets/small.png?v=7" alt="" /><b>Размер S</b
+              <img class="art" src="./assets/small.png?v=8" alt="" /><b>Размер S</b
               ><span>26×18×10 см</span></button
             ><button aria-pressed="false">
-              <img class="art" src="./assets/medium.png?v=7" alt="" /><b>Размер M</b
+              <img class="art" src="./assets/medium.png?v=8" alt="" /><b>Размер M</b
               ><span>26×18×10 см</span></button
             ><button aria-pressed="false">
-              <img class="art" src="./assets/large.png?v=7" alt="" /><b>Размер L</b
+              <img class="art" src="./assets/large.png?v=8" alt="" /><b>Размер L</b
               ><span>40×29×19 см</span></button
             ><button aria-pressed="false">
-              <img class="art" src="./assets/xl.png?v=7" alt="" /><b>Размер XL</b><span>50×36×23 см</span>
+              <img class="art" src="./assets/xl.png?v=8" alt="" /><b>Размер XL</b><span>50×36×23 см</span>
             </button>
           </div>
           <div id="custom" hidden></div>
@@ -90,7 +90,7 @@
             <div class="row">
               <h2>Откуда</h2>
               <button class="map-link" type="button">
-                <img src="./assets/scheme.svg" alt="" />Выбрать на карте
+                <img src="./assets/step-scheme.svg" alt="" />Выбрать на карте
               </button>
             </div>
             <div class="rail">
@@ -110,16 +110,16 @@
             </div>
             <p class="helper">Введите полный адрес для более точного расчёта</p>
             <div class="tags rail">
-              <button><img src="./assets/home.svg" alt="" />Работа</button
-              ><button><img src="./assets/person.svg" alt="" />Бабушка</button
-              ><button><img src="./assets/person.svg" alt="" />Подруга</button>
+              <button><img src="./assets/step-home.svg" alt="" />Работа</button
+              ><button><img src="./assets/step-person.svg" alt="" />Бабушка</button
+              ><button><img src="./assets/step-person.svg" alt="" />Подруга</button>
             </div>
           </section>
           <section class="address" data-kind="destination">
             <div class="row">
               <h2>Куда</h2>
               <button class="map-link" type="button">
-                <img src="./assets/scheme.svg" alt="" />Выбрать на карте
+                <img src="./assets/step-scheme.svg" alt="" />Выбрать на карте
               </button>
             </div>
             <div class="rail">
@@ -140,17 +140,17 @@
             </div>
             <p class="helper">Введите полный адрес для более точного расчёта</p>
             <div class="tags rail">
-              <button><img src="./assets/home.svg" alt="" />Работа</button
-              ><button><img src="./assets/person.svg" alt="" />Бабушка</button
-              ><button><img src="./assets/person.svg" alt="" />Подруга</button>
+              <button><img src="./assets/step-home.svg" alt="" />Работа</button
+              ><button><img src="./assets/step-person.svg" alt="" />Бабушка</button
+              ><button><img src="./assets/step-person.svg" alt="" />Подруга</button>
             </div>
           </section>
         </div>
         <section class="delivery">
           <h2>Вид доставки</h2>
           <div class="rates choice" role="group" aria-label="Вид доставки">
-            <button aria-pressed="true" data-name="Базовый" data-base="25400" data-days="7">
-              Базовый, 7 дней<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong>
+            <button aria-pressed="true" data-name="Базовый" data-base="25400" data-days="2">
+              Базовый, 2 дня<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong>
             </button>
             <button aria-pressed="false" data-name="Экспресс" data-base="36000" data-days="4">
               Экспресс, 4 дня<small>От пункта отправки до пункта выдачи</small><strong>от 180 ₽</strong>
@@ -162,28 +162,18 @@
           <p>Сроки доставки указаны без учёта дня приёма</p>
         </section>
         <section id="extras" hidden>
-          <h2>Дополнительные услуги</h2>
-          <label
-            ><input type="checkbox" id="express" /> Ускорить доставку + Упаковка + Доставка до двери
-            <span>219,30 ₽</span></label
-          >
-          <label><input type="checkbox" id="insured" /> Ценная посылка</label>
-          <label><input type="checkbox" /> Электронное уведомление о вручении</label>
-          <label><input type="checkbox" /> Отметка «Осторожно»</label>
-          <h2>Способ оплаты</h2>
-          <p>Кто оплачивает</p>
-          <div class="segments">
-            <button aria-pressed="true">Отправитель</button><button>Получатель</button>
-          </div>
-          <div class="pay choice">
-            <button aria-pressed="true">СБП</button><button>Картой онлайн</button><button>В отделении</button>
-          </div>
-          <p class="notice">После оформления покажите трек-номер сотруднику отделения.</p>
-          <label
-            ><input id="agree" type="checkbox" checked /> Я принимаю условия и соглашаюсь с условиями
-            оферты</label
-          >
-        </section>
+<h2>Дополнительные услуги</h2><div class="service fast"><label><input id="express" type="radio" name="expedited">Ускорить доставку + Упаковка и Доставка до двери<span>219,30 ₽</span></label><p>Бесплатно упакуем отправление и доставим курьером получателю до двери за 1–2 дня.</p></div>
+<div class="service  "><label><input id="insured" type="checkbox" ><span>Ценная посылка</span></label><p><span class="wide">Ваша посылка застрахована. Если с посылкой что-то случится, вы сможете получить полную или частичную компенсацию.</span><span class="narrow">Ваша посылка застрахована. Если с посылкой что-то случится, вы сможете получить полную или частичную компенсацию</span></p><details><summary>Узнать больше</summary><p>Размер компенсации зависит от объявленной ценности отправления.</p></details></div>
+<div class="service sub "><label><input id="cod" type="checkbox" disabled><span>Наложенный платёж</span></label><p><span class="wide">Чтобы получить посылку, адресат должен будет заплатить указанную вами сумму.</span><span class="narrow">Чтобы получить посылку, адресат должен будет заплатить указанную сумму</span></p><details><summary>Узнать больше</summary><p>Сначала выберите «Ценная посылка». Сумма наложенного платежа не может превышать объявленную ценность.</p></details><label id="cod-field" hidden>Сумма, ₽<input type="number" min="1"></label></div>
+<div class="service sub "><label><input id="inventory" type="checkbox" disabled><span>Опись вложения</span></label><p><span class="wide">Вы получите заверенное почтовым работником подтверждение содержимого посылки и даты её отправки. Услуга недоступна при оплате онлайн.</span><span class="narrow">Вы получите заверенное почтовым работником подтверждение содержимого посылки и даты её отправки. Услуга недоступна при оплате онлайн</span></p><details><summary>Узнать больше</summary><p>Выберите ценную посылку и оплату в отделении. Передайте посылку открытой для проверки вложения.</p></details></div>
+<div class="service  "><label><input id="notify" type="checkbox" ><span><span class="wide">Юридически значимое электронное уведомление о вручении</span><span class="narrow">Электронное уведомление о вручении</span></span></label><p><span class="wide">Предоставляется в электронном виде с указанием информации, когда и кому вручено отправление. Выбирая данную услугу, вы соглашаетесь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a></span><span class="narrow">Вы точно будете знать, что посылка вручена адресату</span></p><details><summary>Узнать больше</summary><p>После вручения уведомление появится в личном кабинете.</p></details></div>
+<div class="service  "><label><input id="fragile" type="checkbox" ><span>Отметка «Осторожно»</span></label><p><span class="wide">Вашу посылку будут перевозить с повышенной осторожностью. Подходит для отправки хрупких и ценных вещей.</span><span class="narrow">Вашу посылку будут перевозить с повышенной осторожностью. Подходит для отправки хрупких и ценных вещей</span></p><details><summary>Узнать больше</summary><p>Упакуйте хрупкие предметы так, чтобы они не перемещались внутри коробки.</p></details></div>
+<div class="service  wide"><label><input id="guarantee" type="checkbox" disabled><span><span class="wide">Страхование сроков доставки и возврата</span><span class="narrow">Способ оплаты</span></span></label><p><span class="wide">Вы получите компенсацию, если будут нарушены сроки пересылки отправления (более чем на 3 дня) и/или отправление будет возвращено в ОПС приёма по любым причинам. Выбирая данную услугу, вы соглашаетесь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a>.</span><span class="narrow">Кто оплачивает</span></p><details><summary>Узнать больше</summary><p>Для этого отправления услуга недоступна.</p></details></div>
+<div class="payment"><h2>Способ оплаты</h2><p>Кто оплачивает</p>
+<div class="segments"><button aria-pressed="true">Отправитель</button><button>Получатель</button></div>
+<div class="pay choice"><button class="sbp " aria-pressed="true"><i></i><span>СБП<small>Подписка</small></span></button><button class="visa wide" aria-pressed="false"><i></i><span>•• 2937<small>Visa</small></span></button><button class="card " aria-pressed="false"><i></i><span><span class="wide">Другой<br>картой</span><span class="narrow">Картой онлайн</span></span></button><button class="counter " aria-pressed="false"><i></i><span>В отделении<small>При приёме</small></span></button></div>
+<div class="instructions"><b>Забудьте об очередях!</b><span class="wide"><div>Сделайте 3 простых шага:</div><div>1. Наклейте бланк.<br>2. Принесите в отделение.<br>3. Оставьте на стойке у оператора без очереди.</div><div>А дальше мы сами доставим ваше отправление по месту назначения.</div></span><span class="narrow"><div>Сделайте 3 простых шага:</div><ol><li>Наклейте бланк</li><li>Принесите в отделение</li><li>Оставьте на стойке у оператора без очереди</li></ol><div>А дальше мы сами доставим ваше отправление по месту назначения</div></span></div>
+<label><input id="agree" type="checkbox" checked><span>Я принимаю условия и соглашаюсь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a></span></label></div></section>
       </article>
       <aside>
         <footer>
@@ -229,11 +219,7 @@
               </div>
             </div>
           </div>
-          <p class="terms" hidden>
-            Итоговая сумма может измениться после взвешивания при приёме в отделении.<br /><br />Нажимая
-            «Оплатить» или «Получить трек-номер», вы даёте согласие на обработку ваших персональных данных.<br /><br />Условия
-            использования сервиса
-          </p>
+          <div class="terms" hidden><p>Итоговая сумма может измениться после взвешивания при приёме отправления в отделении.</p><p>Нажимая кнопку «Оплатить» или получая трек-номер, вы даёте согласие на обработку ваших персональных данных и принимаете пользовательское соглашение.</p><p>Выбирая опцию списания бонусов, вы принимаете правила бонусной программы.</p></div>
         </footer>
         <div class="links">
           <b>Полезные ссылки</b><a href="https://zakaznoe.pochta.ru/">Электронное заказное письмо</a

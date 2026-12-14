@@ -1248,3 +1248,135 @@ button:disabled {
   text-decoration: underline;
 }
 
+
+/* Checkout service rows */
+.checkout{--blue:#1a34e8;--edge:#d6d8eb;--muted:#7e808f}
+.checkout .narrow{display:none}
+#extras{padding:24px 0 0;color:#32333c}
+#extras h2{margin:0 0 16px}
+#extras p,#extras label{margin:0}
+#extras label{display:flex;align-items:flex-start;gap:8px;line-height:20px;min-height:24px;padding-top:2px;cursor:pointer}
+#extras label span{float:none}
+#extras input:is([type=checkbox],[type=radio]){appearance:none;flex:none;width:24px;height:24px;margin:-2px 0 0;background:url(assets/step-check.svg);cursor:pointer}
+#extras input:checked{background-image:url(assets/step-checked.svg)}
+#extras input:disabled{background-color:#f1f2fa;border-radius:6px;opacity:.65;cursor:default}
+#extras label:has(:disabled){color:#999aa2;cursor:default}
+#extras #express{background-image:url(assets/step-radio.svg)}
+#extras #express:checked{background-image:url(assets/on.svg)}
+#extras .fast span{white-space:nowrap;margin-left:auto}
+#extras .fast{padding-bottom:24px;border-bottom:1px solid var(--edge)}
+.service+.service{margin-top:24px}
+.service.sub{padding-left:64px}
+#extras .service p{font-size:14px;line-height:21px;color:var(--muted);margin-top:10px}
+.service summary{color:var(--blue);font-size:14px;line-height:18px;margin-top:10px;list-style:none;cursor:pointer;width:fit-content}
+.service summary::-webkit-details-marker{display:none}
+.service details[open] p{padding:12px;background:#f2f2fa;border-radius:8px}
+#extras a{color:var(--blue);text-decoration:none}
+#extras a:hover,.service summary:hover{text-decoration:underline}
+#extras #cod-field{display:block;margin-top:12px;max-width:290px;font-size:14px}
+.payment{padding-top:24px}
+#extras .payment>p{font-size:14px;line-height:18px;margin-bottom:8px}
+.payment .segments{padding:3px;gap:3px;border-radius:8px}
+.payment .segments button{padding:7px 13px;border-radius:6px;font-size:16px;line-height:20px}
+.pay{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 24px}
+.pay button{padding:16px;height:72px;font-size:16px;line-height:20px;gap:12px;text-align:left;background:#f2f2fa}
+.pay button:before{display:none}
+.pay small{display:block;color:var(--muted);font-size:12px;line-height:16px}
+.pay i{position:relative;flex:none;width:40px;height:40px;border-radius:16px;background:#ffffffa8 center no-repeat}
+.pay .sbp i{background-image:url(assets/step-sbp.svg)}
+.pay .visa i{background-image:url(assets/step-visa.svg)}
+.pay .card i{background-image:url(assets/step-card.svg)}
+.pay .counter i{background-image:url(assets/step-counter.svg)}
+.pay button:not(.counter) i:after{content:'';position:absolute;top:-8px;right:-7px;border-radius:50%;border:2px solid white;width:18px;height:18px;background:#208e2d url(assets/step-discount.svg) center no-repeat}
+.instructions{border-radius:8px;background:#e2f8dc url(assets/step-heart.svg) 16px 16px no-repeat;padding:18px 16px 16px 56px;margin-bottom:24px}
+.instructions b{display:block;margin-bottom:8px}
+.instructions .wide div+div{margin-top:30px}
+.instructions .wide div{line-height:30px}
+.instructions .wide div:first-child,.instructions .wide div:last-child{line-height:20px}
+@media(min-width:960px) and (max-width:1320px){.pay button{padding:10px;gap:6px;font-size:14px}.pay i{width:32px;height:36px}}
+@media(max-width:959px){
+.checkout .wide{display:none!important}.checkout .narrow{display:inline}
+#extras{margin:0 16px;padding-top:18px;--muted:#82807d}
+#extras>h2{margin-bottom:24px}
+#extras .service p{margin-top:4px}
+.service summary{line-height:21px;margin-top:7px}
+.service.sub{padding-left:57px}
+.service label{letter-spacing:-.05px}
+.payment{margin-top:40px;border-top:1px solid var(--edge);padding-top:18px}
+.payment .segments{gap:2px;padding:2px;border-radius:6px}
+.checkout .payment .segments button{padding:5px 10px;font-size:14px;line-height:18px}
+.pay{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin:24px 0}
+.pay button:not(.counter) i:after{display:none}
+.pay .counter{grid-column:1/-1}
+.pay .counter i{background-image:url(assets/step-postman.svg)}
+.pay .card i{background-image:url(assets/step-cardadd.svg)}
+.instructions{padding-bottom:18px;font-size:14px;line-height:18px}
+.instructions ol{margin:9px 0;padding-left:21px}
+}
+@media(max-width:355px){.pay button{padding:8px;gap:6px;font-size:14px}.service.sub{padding-left:32px}}
+
+.checkout .summary{padding-block:24px}
+.checkout .summary p{font-size:16px;line-height:20px}
+.checkout .summary button{font-size:14px;line-height:18px}
+.checkout .subtitle{line-height:24px}
+.checkout .addresses{padding:0}
+.checkout .address{padding:24px 0}
+.checkout .address .row{margin-bottom:16px}
+.checkout .caption{margin-top:16px}
+.checkout .branch-label{padding:2px 0}
+.checkout .address-input .change{display:none}
+.checkout .address-input .remove img{width:24px;height:24px}
+.checkout .tags{margin:16px 0 0}
+.checkout .tags button{height:24px}
+.checkout .more h3{margin:24px 0 16px;font-size:14px;line-height:18px}
+.checkout .pair label{display:block;margin:0 0 16px}
+.checkout .pair input{font-size:16px;line-height:20px}
+.checkout .pair span{color:var(--muted)}
+.checkout .more>label{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;line-height:20px}
+.checkout .more input[role=switch]{flex:none;margin:0}
+.checkout .more input[role=switch]:not(:checked){background:url(assets/step-switch.svg)}
+.checkout .more input[role=switch]:not(:checked):before{display:none}
+.near{margin-top:16px;background:none;font-size:14px;line-height:18px}
+.booking{margin-top:8px;border-radius:16px;background:#f0f4ff url(assets/step-office.svg) no-repeat 16px 16px;padding:18px 16px 16px 56px;font-size:16px;line-height:20px}
+.booking p{margin:8px 0 12px}
+.booking button{padding:10px 16px;font:500 16px/20px Golos,Arial,sans-serif;border-radius:8px}
+.booking .book{background:#0a146e14;color:#32333c}
+.booking .another{margin-left:16px}
+@media(min-width:960px){
+.checkout .intro{height:112px}
+.checkout .summary{min-height:111px}
+.checkout footer{padding:26px 32px 32px}
+.checkout #breakdown{margin-bottom:12px}
+.checkout .bonus-note{padding:16px;gap:16px}
+.checkout .bonus-note summary{line-height:18px}
+.checkout .total-bar{padding-top:8px}
+.checkout footer .primary{margin-top:12px}
+.checkout .terms{font-size:14px;line-height:21px}
+.checkout .terms p+p{margin-top:6px}
+}
+@media(max-width:959px){
+.checkout .subtitle{line-height:21px}
+.checkout .summary,.checkout .addresses{margin-inline:16px}
+.checkout .summary{padding-inline:0;min-height:123px}
+.checkout .summary p{font-size:14px;line-height:21px;margin-top:10px}
+.checkout .address .segments button{padding-inline:8px}
+.checkout .address>.rail{margin-right:0}
+.booking{padding-bottom:12px}
+.booking button{width:100%;padding-inline:4px}
+.booking .another{margin-left:0}
+.checkout footer #toggle-total #total{font-size:24px}
+.checkout footer #continue{font-size:16px;padding:8px 16px}
+}
+
+#extras .fast label{padding-bottom:2px}
+#extras .service label:has(input:disabled){cursor:default}
+#extras .payment .segments button{box-shadow:none}
+#extras .payment .segments [aria-pressed=true]{box-shadow:0 2px 8px #0a146e2b}
+.checkout .pair label span{float:none}
+.checkout .address .tags{display:flex}
+.checkout .booking .slots[hidden]{display:none}
+.checkout .address .map-link{color:var(--blue)}
+.checkout .payment .instructions .wide div+div{margin-top:33px}
+.checkout .payment .instructions .wide div:last-child{margin-top:33px}
+@media(min-width:960px){.booking{padding-bottom:18px}}
+@media(max-width:959px){.checkout .more .booking{padding-bottom:14px}.checkout .summary+.summary{min-height:123px}}

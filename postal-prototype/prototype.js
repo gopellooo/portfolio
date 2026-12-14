@@ -353,7 +353,7 @@ function paint() {
     $('#bonus-value').parentElement.hidden = checkout && !pay;
     $('#surcharge').hidden = !checkout || !$('#express').checked;
   }
-  btn.textContent = checkout
+  btn.textContent = checkout && desktop.matches
     ? pay
       ? 'Оплатить ' + $('#total').textContent
       : 'Получить трек-номер'
@@ -364,12 +364,12 @@ function paint() {
   $('.links').hidden = checkout;
   summary[0].querySelector('p').textContent =
     $('#route').textContent +
-    ' · ' +
+    '. ' +
     weight() +
-    ' · ' +
+    ', ' +
     (letter() ? 'Письмо' : $('.sizes [aria-pressed=true] span').textContent);
   summary[1].querySelector('p').textContent =
-    $('.rates [aria-pressed=true]').dataset.name + ', ' + $('#eta').textContent.toLowerCase();
+    $('.rates [aria-pressed=true]').dataset.name + ', ' + 'до '+$('.rates [aria-pressed=true]').dataset.days+' дней. '+$('.rates [aria-pressed=true] small').textContent;
 }
 $('.search img').setAttribute('alt', 'Моё местоположение');
 $('.search img').tabIndex = 0;
@@ -408,14 +408,15 @@ for (const [i, s] of addressSections.entries()) {
     'beforeend',
     '<div class="more" hidden><div class="mailbox" hidden>' +
       field('Абонементный ящик') +
-      '</div><div class="near notice" hidden><img src="assets/shop.svg" alt=""><div><b>Ваше ближайшее отделение</b><p></p><button>Выбрать другое отделение</button></div></div><h3>' +
+      '</div><div class="near"><div>Ваше ближайшее отделение</div><div class="booking"><strong>Запишитесь в отделение, чтобы избежать очередей</strong><p></p><div><button class="book">Записаться в отделение</button><button class="another">Выбрать другое отделение</button></div><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div></div><h3>' +
       (i ? 'Кому' : 'От кого') +
       '</h3><div class="pair">' +
       field('ФИО') +
-      field(i ? 'Телефон' : 'Телефон (необязательно)', 'tel') +
-      '</div><label><input type="checkbox" role="switch"> Уведомление получателю</label></div>',
+      field(i ? 'Телефон' : 'Телефон <span>(необязательно)</span>', 'tel') +
+      '</div><label><input type="checkbox" role="switch">Уведомление получателю<img src="assets/step-help.svg" title="Получатель получит уведомление об отправлении" alt=""></label></div>',
   );
-  $('.near button', s).onclick = () => openMap(s);
+  $('.book',s).onclick=()=>{const slots=$('.slots',s);slots.hidden=!slots.hidden;$('.book',s).textContent=slots.hidden?'Записаться в отделение':'Свернуть'};
+  $('.another', s).onclick = () => openMap(s);
   const input = $('.address-input input', s),
     suggest = $('.suggest', s);
   function list() {
@@ -498,7 +499,7 @@ function decorate(s) {
   if (b && st.branch !== null)
     $('.branch-label', s).textContent =
       'Отделение ' + offices[st.branch] + ' · Москва, ' + streets[st.branch];
-  $('.tags', s).hidden = !checkout && b;
+  $('.tags', s).hidden = !checkout && b;if(checkout)$('.helper',s).hidden=true;
   if (b && i && !checkout) {
     $('.helper', s).hidden = false;
     $('.helper', s).textContent =
@@ -526,6 +527,7 @@ function step(next, focus) {
   summary.forEach((s) => (s.hidden = !next));
   $('.parcel').hidden = $('.delivery').hidden = next;
   $('#extras').hidden = !next;
+  if(next)syncServices();
   addressSections.forEach(updateAddress);
   $('#breakdown').hidden = true;
   $('#toggle-total').ariaExpanded = 'false';
@@ -564,16 +566,34 @@ $('#continue').onclick = () => {
     }
   }
   if (!checkout) return step(true);
+  if($('#cod').checked&&(!$('#cod-field input').value||!$('#cod-field input').checkValidity()))return fail($('#cod-field input'),'Укажите сумму от 1 ₽ до объявленной ценности');
   if (!$('#agree').checked) return fail($('#agree'), 'Подтвердите согласие');
   $('#success').showModal();
 };
-$('#extras').onchange = refreshQuote;
-$$('#extras button').forEach(
+// The single optional upgrade can be cancelled by activating it again.
+let upgraded=false;
+$('#express').onclick=e=>{upgraded=!upgraded;e.currentTarget.checked=upgraded;refreshQuote()};
+function syncServices(){
+ const insured=$('#insured').checked;
+ const online=$('.pay .counter').ariaPressed!=='true'&&!$('.pay').hidden;
+ for(const id of ['cod','inventory']){
+   const option=$('#'+id);option.disabled=!insured||(id==='inventory'&&online);
+   if(option.disabled)option.checked=false;
+ }
+ $('#cod-field').hidden=!$('#cod').checked;
+ $('#cod-field input').max=readDeclaredValue()||0;
+ $('.instructions').hidden=!online;
+ if(!desktop.matches&&$('.visa').ariaPressed==='true')select($('.sbp'));
+ refreshQuote();
+}
+$('#extras').onchange=syncServices;
+desktop.addEventListener?.('change',syncServices);
+$$('#extras .segments button, .pay button').forEach(
   (b) =>
     (b.onclick = () => {
       select(b);
       $('.pay').hidden = $('#extras .segments button:last-child').ariaPressed === 'true';
-      refreshQuote();
+      syncServices();
     }),
 );
 function packageChange() {
