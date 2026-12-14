@@ -8,35 +8,44 @@ const saved = new WeakMap();
 
 const addressSections = $$('.address');
 const contacts = {
-  'Работа': 'г. Москва, ул. Новопесчаная, д. 25/23',
-  'Бабушка': 'д. Бакеево, ул. Центральная, д. 12',
-  'Подруга': 'г. Зеленоград, корп. 1106'
+  Работа: 'г. Москва, ул. Новопесчаная, д. 25/23',
+  Бабушка: 'д. Бакеево, ул. Центральная, д. 12',
+  Подруга: 'г. Зеленоград, корп. 1106',
 };
-const currency = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2});
-const money = kopecks => currency.format(kopecks / 100) + ' ₽';
+const currency = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (kopecks) => currency.format(kopecks / 100) + ' ₽';
 
 function endpoint(section) {
-  const {mode, branch, entries} = saved.get(section);
+  const { mode, branch, entries } = saved.get(section);
   if (mode === 1 && branch !== null) return 'Москва';
   const entry = entries[mode];
   if (!entry?.confirmed) return '';
   if (mode === 3) return entry.text;
-  return entry.text.split(',')[0].replace(/^(?:г|д|пос)\.\s*/i, '').trim() || entry.text.trim();
+  return (
+    entry.text
+      .split(',')[0]
+      .replace(/^(?:г|д|пос)\.\s*/i, '')
+      .trim() || entry.text.trim()
+  );
 }
 
 function refreshQuote() {
   const locations = addressSections.map(endpoint);
   const hasRoute = locations.every(Boolean);
   const hasValue = readDeclaredValue() !== null;
-  const ready = hasRoute && hasValue;
-  $('#route-prompt').textContent = hasRoute ? 'Введите ценность отправления, чтобы увидеть расчёт.' : hasValue ? 'Укажите, откуда и куда отправить, чтобы увидеть расчёт.' : 'Укажите ценность и оба адреса, чтобы увидеть расчёт.';
+  const ready = hasRoute && hasValue && ($('#custom').hidden || $('#custom input').every((x) => x.value > 0));
+  $('#route-prompt').textContent = hasRoute
+    ? 'Введите ценность отправления, чтобы увидеть расчёт.'
+    : hasValue
+      ? 'Укажите, откуда и куда отправить, чтобы увидеть расчёт.'
+      : 'Укажите ценность и оба адреса, чтобы увидеть расчёт.';
   $('#route-prompt').hidden = ready;
   $('#receipt').hidden = !ready;
   $('#total').textContent = '—';
-  if (!ready) return;
+  if (!ready) return paint();
   const rate = $('.rates [aria-pressed=true]').dataset;
   const base = Number(rate.base);
-  const discount = Math.round(base * .15);
+  const discount = Math.round(base * 0.15);
   const total = money(base - discount);
   $('#total').textContent = $('#fare').textContent = total;
   $('#route').textContent = locations.join(' — ');
@@ -44,14 +53,16 @@ function refreshQuote() {
   $('#eta').textContent = 'В течение ' + rate.days + ' дней';
   $('#base').textContent = money(base);
   $('#discount').textContent = '– ' + money(discount);
-  $('#bonus-value').textContent = '+ ' + currency.format(Math.floor((base - discount) * .003) / 10) + ' бонуса';
+  $('#bonus-value').textContent =
+    '+ ' + currency.format(Math.floor((base - discount) * 0.003) / 10) + ' бонуса';
+  paint();
 }
 $('#toggle-total').onclick = () => {
   const panel = $('#breakdown');
   panel.hidden = !panel.hidden;
   $('#toggle-total').setAttribute('aria-expanded', String(!panel.hidden));
 };
-document.addEventListener('keydown', event => {
+document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !picker.open && !$('#breakdown').hidden) {
     $('#toggle-total').click();
     $('#toggle-total').focus();
@@ -59,15 +70,20 @@ document.addEventListener('keydown', event => {
 });
 
 function select(button) {
-  $$('button', button.parentElement).forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  $$('button', button.parentElement).forEach((item) =>
+    item.setAttribute('aria-pressed', String(item === button)),
+  );
 }
-$$('.choice button').forEach(button => button.onclick = () => {
-  select(button);
-  if (button.parentElement.classList.contains('rates')) refreshQuote();
-});
+$$('.choice button').forEach(
+  (button) =>
+    (button.onclick = () => {
+      select(button);
+      if (button.parentElement.classList.contains('rates')) refreshQuote();
+    }),
+);
 const declaredField = $('#value');
 const valueMessage = $('#value-message');
-const valueFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
+const valueFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 
 function readDeclaredValue() {
   const raw = declaredField.value.trim().replace(/\s*₽$/, '').replace(/\s/g, '').replace(',', '.');
@@ -79,9 +95,10 @@ function validateValue() {
   const invalid = readDeclaredValue() === null;
   declaredField.setAttribute('aria-invalid', String(invalid));
   valueMessage.hidden = !invalid;
-  if (invalid) valueMessage.textContent = declaredField.value.trim()
-    ? 'Введите сумму в рублях, например 1 500,50.'
-    : 'Введите ценность. Можно указать 0 ₽.';
+  if (invalid)
+    valueMessage.textContent = declaredField.value.trim()
+      ? 'Введите сумму в рублях, например 1 500,50.'
+      : 'Введите ценность. Можно указать 0 ₽.';
 }
 declaredField.addEventListener('focus', () => {
   declaredField.value = declaredField.value.replace(/\s*₽$/, '');
@@ -98,8 +115,11 @@ declaredField.addEventListener('blur', () => {
   validateValue();
   refreshQuote();
 });
-declaredField.addEventListener('keydown', event => {
-  if (event.key === 'Enter') { event.preventDefault(); declaredField.blur(); }
+declaredField.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    declaredField.blur();
+  }
 });
 $('#clear-value').onclick = () => {
   declaredField.value = '';
@@ -117,18 +137,31 @@ function updateAddress(section) {
   select($$('.segments button', section)[index]);
   field.hidden = branch !== null;
   field.type = !isOrigin && index === 3 ? 'tel' : 'text';
-  field.placeholder = (isOrigin ? ['Город или адрес отправителя','Адрес или индекс отделения'] : ['Адрес в России','Адрес или индекс отделения','Страна и адрес получателя','Номер телефона'])[index];
+  field.placeholder = (
+    isOrigin
+      ? ['Город или адрес отправителя', 'Адрес или индекс отделения']
+      : ['Адрес в России', 'Адрес или индекс отделения', 'Страна и адрес получателя', 'Номер телефона']
+  )[index];
   field.value = state.entries[index]?.text || '';
   label.hidden = branch === null;
-  label.textContent = branch === null ? '' : branch === 0 ? '125368 · г. Москва, ул. Новопесчаная, д. 25/23, к. 14' : offices[branch] + ' · г. Москва';
+  label.textContent =
+    branch === null
+      ? ''
+      : branch === 0
+        ? '125368 · г. Москва, ул. Новопесчаная, д. 25/23, к. 14'
+        : offices[branch] + ' · г. Москва';
   $('.change', section).hidden = branch === null;
   $('.remove', section).hidden = branch === null && !field.value;
   $('.map-link', section).hidden = !isOrigin && index > 1;
-  $('.helper', section).textContent = field.type === 'tel' ? 'Введите номер телефона получателя' : 'Введите полный адрес для более точного расчёта';
+  $('.helper', section).textContent =
+    field.type === 'tel'
+      ? 'Введите номер телефона получателя'
+      : 'Введите полный адрес для более точного расчёта';
   $('.helper', section).hidden = Boolean(endpoint(section));
+  decorate(section);
 }
-addressSections.forEach(section => {
-  const state = {mode:0, entries:[], branch:null};
+addressSections.forEach((section) => {
+  const state = { mode: 0, entries: [], branch: null };
   saved.set(section, state);
   const input = $('.address-input input', section);
   function refresh() {
@@ -136,7 +169,7 @@ addressSections.forEach(section => {
     refreshQuote();
   }
   input.oninput = () => {
-    state.entries[state.mode] = {text:input.value, confirmed:false};
+    state.entries[state.mode] = { text: input.value, confirmed: false };
     $('.remove', section).hidden = !input.value;
     $('.helper', section).hidden = false;
     refreshQuote();
@@ -144,16 +177,23 @@ addressSections.forEach(section => {
   function commitInput() {
     if (input.hidden) return;
     const value = input.value.trim();
-    const confirmed = input.type === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g,'')) : Boolean(value);
-    state.entries[state.mode] = {text:value, confirmed};
+    const confirmed =
+      input.type === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g, '')) : Boolean(value);
+    state.entries[state.mode] = { text: value, confirmed };
     refresh();
   }
   input.onblur = commitInput;
-  input.onkeydown = event => {
-    if (event.key === 'Enter') { event.preventDefault(); input.blur(); }
+  input.onkeydown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      input.blur();
+    }
   };
-  $$('.segments button', section).forEach((button,index) => {
-    button.onclick = () => { state.mode = index; refresh(); };
+  $$('.segments button', section).forEach((button, index) => {
+    button.onclick = () => {
+      state.mode = index;
+      refresh();
+    };
   });
   $('.remove', section).onclick = () => {
     state.branch = null;
@@ -162,11 +202,14 @@ addressSections.forEach(section => {
     input.focus();
   };
   $('.map-link', section).onclick = $('.change', section).onclick = () => openMap(section);
-  $$('.tags button', section).forEach(button => button.onclick = () => {
-    state.mode = 0;
-    state.entries[0] = {text:contacts[button.textContent.trim()], confirmed:true};
-    refresh();
-  });
+  $$('.tags button', section).forEach(
+    (button) =>
+      (button.onclick = () => {
+        state.mode = 0;
+        state.entries[0] = { text: contacts[button.textContent.trim()], confirmed: true };
+        refresh();
+      }),
+  );
 });
 
 function showOffice(index) {
@@ -175,67 +218,58 @@ function showOffice(index) {
   $('#detail').hidden = index === null;
   $$('.pin').forEach((pin, i) => pin.setAttribute('aria-pressed', String(index === i)));
   if (index === null) return;
-  $('#street').textContent = index === 0 ? 'Новопесчаная ул, 25/23' : 'Почта № ' + offices[index];
-  $('#office-address').textContent = 'Почтовое отделение № ' + offices[index] + ', Москва' + (index === 0 ? ', Новопесчаная ул, 25/23' : '');
-  $('.hours').hidden = index !== 0;
+  $('#street').textContent = streets[index];
+  $('#office-address').textContent = 'Почтовое отделение № ' + offices[index] + ', Москва, ' + streets[index];
 }
 function filterPins() {
   const term = $('#query').value.toLocaleLowerCase('ru').trim();
   const pins = $$('.pin');
   pins.forEach((pin, index) => {
-    const name = offices[index] + ' москва' + (index === 0 ? ' новопесчаная ул, 25/23' : '');
+    const name = offices[index] + ' москва ' + streets[index].toLowerCase();
     pin.hidden = !name.includes(term);
   });
-  const visible = pins.filter(pin => !pin.hidden).length;
+  const visible = pins.filter((pin) => !pin.hidden).length;
   $('#empty').hidden = visible !== 0;
   $('.map').classList.toggle('filtered', !!term && visible === 1);
 }
 function openMap(section) {
   activeSection = section;
   const origin = section.dataset.kind === 'origin';
-  $('#modal-heading').textContent = origin ? 'Откуда отправить' : 'Куда отправить';
+  $('#modal-heading').textContent = origin ? 'Откуда отправить' : 'Куда доставить';
   $('#hint').textContent = origin ? 'Выберите откуда отправить' : 'Выберите куда отправить';
   $('#return-note').hidden = !origin;
-  $('#apply').textContent = origin ? 'Отправить отсюда' : 'Отправить сюда';
+  $('#apply').textContent = origin ? 'Отправить отсюда' : 'Доставить сюда';
   $('#query').value = '';
   filterPins();
-  showOffice(saved.get(section).branch);
+  setMode(false);
+  if (saved.get(section).mode === 1) showOffice(saved.get(section).branch);
   picker.showModal();
-  $('#dismiss').focus({preventScroll:true});
+  $('#dismiss').focus({ preventScroll: true });
 }
-$$('.pin').forEach((pin, index) => pin.onclick = () => showOffice(index));
+$$('.pin').forEach((pin, index) => (pin.onclick = () => showOffice(index)));
 $('#query').oninput = filterPins;
 $('#back').onclick = () => showOffice(null);
 $('#dismiss').onclick = () => picker.close();
 $('#apply').onclick = () => {
   const state = saved.get(activeSection);
-  state.mode = 1; state.branch = selectedOffice;
+  state.box = false;
+  state.mode = 1;
+  state.branch = selectedOffice;
   updateAddress(activeSection);
   refreshQuote();
   picker.close();
-  activeSection.scrollIntoView({block:'center'});
+  activeSection.scrollIntoView({ block: 'center' });
 };
-$('#continue').onclick = () => {
-  if (readDeclaredValue() === null) {
-    validateValue();
-    declaredField.focus();
-    return;
-  }
-  const missing = addressSections.find(section => !endpoint(section));
-  if (missing) $('.address-input input', missing).focus();
-  else if ($('#breakdown').hidden) $('#toggle-total').click();
-};
-
 // Touch and trackpad scrolling are native. A mouse can drag the same row.
 for (const rail of $$('.sizes')) {
   let drag = null;
   let suppressClick = false;
-  rail.addEventListener('pointerdown', event => {
+  rail.addEventListener('pointerdown', (event) => {
     suppressClick = false;
     if (event.pointerType === 'mouse' && event.button === 0)
-      drag = {x:event.clientX, start:rail.scrollLeft};
+      drag = { x: event.clientX, start: rail.scrollLeft };
   });
-  rail.addEventListener('pointermove', event => {
+  rail.addEventListener('pointermove', (event) => {
     if (!drag || !event.buttons) return;
     const distance = event.clientX - drag.x;
     if (Math.abs(distance) < 5 && !suppressClick) return;
@@ -244,20 +278,381 @@ for (const rail of $$('.sizes')) {
     suppressClick = true;
     rail.scrollLeft = drag.start - distance;
   });
-  const stop = () => { drag = null; rail.classList.remove('dragging'); };
+  const stop = () => {
+    drag = null;
+    rail.classList.remove('dragging');
+  };
   rail.addEventListener('pointerup', stop);
   rail.addEventListener('pointercancel', stop);
-  rail.addEventListener('click', event => {
-    if (suppressClick) { event.stopImmediatePropagation(); suppressClick = false; }
-  }, true);
-  rail.addEventListener('keydown', event => {
-    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
-    const next = event.key === 'ArrowLeft' ? event.target.previousElementSibling : event.target.nextElementSibling;
+  rail.addEventListener(
+    'click',
+    (event) => {
+      if (suppressClick) {
+        event.stopImmediatePropagation();
+        suppressClick = false;
+      }
+    },
+    true,
+  );
+  rail.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const next =
+      event.key === 'ArrowLeft' ? event.target.previousElementSibling : event.target.nextElementSibling;
     if (!next) return;
     event.preventDefault();
-    next.focus({preventScroll:true});
-    next.scrollIntoView({block:'nearest',inline:'nearest'});
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     next.click();
   });
 }
-refreshQuote();
+let checkout = false,
+  courier = false;
+const [origin, dest] = addressSections;
+const desktop = matchMedia('(min-width: 960px)');
+const field = (name, type = 'text') =>
+  '<label>' + name + '<input autocomplete="off" type="' + type + '"></label>';
+$('#custom').innerHTML = ['Длина, см', 'Ширина, см', 'Высота, см', 'Вес, кг']
+  .map((n) => field(n, 'number'))
+  .join('');
+const summary = $$('.summary'),
+  rates = $$('.rates button');
+
+const streets = [
+  'Новопесчаная ул., 25/23',
+  'ул. Свободы, 36',
+  'ул. Героев Панфиловцев, 10',
+  'ул. Вишнёвая, 2',
+];
+function weight() {
+  return letter() ? '20 г' : $('#custom').hidden ? '0,2 кг' : ($$('#custom input')[3].value || '0') + ' кг';
+}
+const letter = () => $('.parcel .type button:last-child').ariaPressed === 'true';
+function paint() {
+  const ready = !$('#receipt').hidden;
+  const pay =
+    $('#extras .segments button:last-child').ariaPressed !== 'true' &&
+    $('.pay button:last-child').ariaPressed !== 'true';
+  const btn = $('#continue');
+  $('#route-prompt').textContent = 'Заполните форму для расчёта сроков и стоимости пересылки';
+  if (!ready) $('#total').textContent = '— ₽';
+  if (ready) {
+    const rate = $('.rates [aria-pressed=true]').dataset;
+    const amount = Math.round(rate.base * 0.85) + (checkout && $('#express').checked ? 21930 : 0);
+    $('#total').textContent = money(amount);
+    $('#eta').textContent = 'В течение ' + rate.days + ' дней';
+    $('#route').textContent = addressSections
+      .map((s) =>
+        saved.get(s).mode === 3
+          ? 'По телефону'
+          : saved.get(s).mode === 2
+            ? $('.country input', s).value
+            : endpoint(s),
+      )
+      .join(' — ');
+    $('#receipt .receipt-line:nth-child(2)').lastChild.textContent = weight();
+    $('#bonus-value').parentElement.hidden = checkout && !pay;
+    $('#surcharge').hidden = !checkout || !$('#express').checked;
+  }
+  btn.textContent = checkout
+    ? pay
+      ? 'Оплатить ' + $('#total').textContent
+      : 'Получить трек-номер'
+    : ready && desktop.matches
+      ? 'Перейти к оформлению'
+      : 'Продолжить';
+  $('.terms').hidden = !checkout;
+  $('.links').hidden = checkout;
+  summary[0].querySelector('p').textContent =
+    $('#route').textContent +
+    ' · ' +
+    weight() +
+    ' · ' +
+    (letter() ? 'Письмо' : $('.sizes [aria-pressed=true] span').textContent);
+  summary[1].querySelector('p').textContent =
+    $('.rates [aria-pressed=true]').dataset.name + ', ' + $('#eta').textContent.toLowerCase();
+}
+$('.search img').setAttribute('alt', 'Моё местоположение');
+$('.search img').tabIndex = 0;
+$('.search img').onkeydown = (e) => {
+  if (e.key === 'Enter') e.target.click();
+};
+$('#receipt').insertAdjacentHTML(
+  'beforeend',
+  '<div id="surcharge" hidden>Ускорение и упаковка　219,30 ₽</div>',
+);
+for (const [i, s] of addressSections.entries()) {
+  const st = saved.get(s),
+    buttons = $$('.segments button', s);
+  $('.segments', s).insertAdjacentHTML('beforeend', '<button class="box" hidden></button>');
+  $('.box', s).onclick = () => {
+    buttons[1].click();
+    st.box = true;
+    decorate(s);
+    select($('.box', s));
+  };
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      st.box = false;
+      decorate(s);
+    }),
+  );
+  $('.address-input', s).insertAdjacentHTML(
+    'beforebegin',
+    '<div class="country" hidden>' +
+      field('Страна') +
+      field('Населённый пункт') +
+      '</div><p class="caption"></p>',
+  );
+  $('.address-input', s).insertAdjacentHTML('afterend', '<div class="suggest" hidden></div>');
+  s.insertAdjacentHTML(
+    'beforeend',
+    '<div class="more" hidden><div class="mailbox" hidden>' +
+      field('Абонементный ящик') +
+      '</div><div class="near notice" hidden><img src="assets/shop.svg" alt=""><div><b>Ваше ближайшее отделение</b><p></p><button>Выбрать другое отделение</button></div></div><h3>' +
+      (i ? 'Кому' : 'От кого') +
+      '</h3><div class="pair">' +
+      field('ФИО') +
+      field(i ? 'Телефон' : 'Телефон (необязательно)', 'tel') +
+      '</div><label><input type="checkbox" role="switch"> Уведомление получателю</label></div>',
+  );
+  $('.near button', s).onclick = () => openMap(s);
+  const input = $('.address-input input', s),
+    suggest = $('.suggest', s);
+  function list() {
+    const q = input.value.toLowerCase().trim();
+    const options =
+      st.mode === 1
+        ? offices.map((o, j) => o + ' · Москва, ' + streets[j])
+        : [
+            ...new Set([
+              ...(st.history || []),
+              ...Object.values(contacts),
+              'г. Санкт-Петербург, ул. Ленина, д. 105/12',
+              'г. Москва, ул. Грина, д. 24',
+            ]),
+          ];
+    suggest.replaceChildren();
+    if (st.mode < 2)
+      options.forEach((v, j) => {
+        if (!v.toLowerCase().includes(q)) return;
+        const b = document.createElement('button');
+        b.textContent = v;
+        b.onpointerdown = (e) => e.preventDefault();
+        b.onclick = () => {
+          input.value = v;
+          input.blur();
+          if (st.mode === 1) st.branch = j;
+          st.entries[st.mode] = { text: v, confirmed: true };
+          updateAddress(s);
+          refreshQuote();
+          suggest.hidden = true;
+        };
+        suggest.append(b);
+      });
+    suggest.hidden = !suggest.childElementCount;
+  }
+  input.addEventListener('focus', list);
+  input.addEventListener('input', list);
+  input.addEventListener('blur', () => {
+    suggest.hidden = true;
+    if (input.value.trim() && st.mode === 0) st.history = [input.value, ...(st.history || [])].slice(0, 4);
+  });
+}
+function decorate(s) {
+  const i = s === dest,
+    st = saved.get(s),
+    b = st.mode === 1;
+  if (!b) st.box = false;
+  const box = $('.box', s);
+  box.hidden = !checkout || st.mode === 2;
+  box.textContent = i
+    ? desktop.matches
+      ? 'В абонементный ящик'
+      : 'В абон. ящик'
+    : desktop.matches
+      ? 'Из абонементного ящика'
+      : 'Из абон. ящика';
+  box.ariaPressed = String(!!st.box);
+  if (st.box && checkout) select(box);
+  $('.mailbox', s).hidden = !st.box;
+  $('.more', s).hidden = !checkout;
+  $('.country', s).hidden = st.mode !== 2;
+  $('.country', s).oninput = refreshQuote;
+  $('.caption', s).textContent = checkout
+    ? (b ? 'Индекс ' : 'Адрес ') + (i ? 'получателя' : 'отправителя')
+    : '';
+  $('.address-input input', s).placeholder =
+    st.mode === 2 ? 'Улица, дом, квартира' : $('.address-input input', s).placeholder;
+  $('h2', s).textContent = checkout ? (i ? 'Получить' : 'Отправить') : i ? 'Куда' : 'Откуда';
+  if (i) {
+    const bs = $$('.segments button', s);
+    bs[2].hidden = checkout;
+    bs[3].hidden = checkout;
+    bs[0].parentElement.hidden = checkout && st.mode === 2;
+  }
+  $('.near', s).hidden = i || !checkout;
+  $('.near p', s).textContent =
+    b && st.branch !== null
+      ? offices[st.branch] + ' · Москва, ' + streets[st.branch]
+      : '125368 · Москва, ' + streets[0];
+  if (b && st.branch !== null)
+    $('.branch-label', s).textContent =
+      'Отделение ' + offices[st.branch] + ' · Москва, ' + streets[st.branch];
+  $('.tags', s).hidden = !checkout && b;
+  if (b && i && !checkout) {
+    $('.helper', s).hidden = false;
+    $('.helper', s).textContent =
+      'Посылка будет ждать получателя в отделении до востребования. Сообщите ему трек-номер.';
+  }
+}
+function step(next, focus) {
+  checkout = next;
+  document.body.classList.toggle('checkout', next);
+  const st = saved.get(dest);
+  if (next && st.mode === 3) {
+    $('.pair input[type=tel]', dest).value = st.entries[3].text;
+    st.phone = true;
+    st.mode = 1;
+    st.branch = 0;
+    $('.pair input', dest).value ||= 'Иванов Иван Иванович';
+  } else if (!next && st.phone) {
+    if (st.mode === 1 && st.branch === 0) {
+      const number = $('.pair input[type=tel]', dest).value;
+      st.entries[3] = { text: number, confirmed: /^\d{10,15}$/.test(number.replace(/\D/g, '')) };
+      st.mode = 3;
+    }
+    st.phone = false;
+  }
+  summary.forEach((s) => (s.hidden = !next));
+  $('.parcel').hidden = $('.delivery').hidden = next;
+  $('#extras').hidden = !next;
+  addressSections.forEach(updateAddress);
+  $('#breakdown').hidden = true;
+  $('#toggle-total').ariaExpanded = 'false';
+  refreshQuote();
+  if (focus) focus.scrollIntoView({ block: 'center' });
+  else scrollTo(0, 0);
+}
+summary.forEach((s, i) => ($('button', s).onclick = () => step(false, i ? $('.delivery') : null)));
+function fail(el, msg) {
+  el.focus();
+  el.setCustomValidity(msg);
+  el.reportValidity();
+  el.addEventListener('input', () => el.setCustomValidity(''), { once: true });
+}
+$('#continue').onclick = () => {
+  if (!$('#custom').hidden) {
+    for (const x of $$('#custom input')) if (!(x.value > 0)) return fail(x, 'Укажите значение больше нуля');
+  }
+  if (readDeclaredValue() === null) {
+    validateValue();
+    declaredField.focus();
+    return;
+  }
+  for (const s of addressSections) {
+    if (saved.get(s).mode === 2)
+      for (const x of $$('.country input', s)) if (!x.value.trim()) return fail(x, 'Заполните поле');
+    if (!endpoint(s))
+      return fail($('.address-input input', s), 'Укажите адрес или корректный номер телефона');
+    if (checkout) {
+      const [name, tel] = $$('.pair input', s);
+      if (saved.get(s).box && !$('.mailbox input', s).value)
+        return fail($('.mailbox input', s), 'Укажите номер ящика');
+      if (!name.value.trim()) return fail(name, 'Укажите ФИО');
+      if ((s === dest || tel.value) && !/^\d{10,15}$/.test(tel.value.replace(/\D/g, '')))
+        return fail(tel, 'Проверьте номер телефона');
+    }
+  }
+  if (!checkout) return step(true);
+  if (!$('#agree').checked) return fail($('#agree'), 'Подтвердите согласие');
+  $('#success').showModal();
+};
+$('#extras').onchange = refreshQuote;
+$$('#extras button').forEach(
+  (b) =>
+    (b.onclick = () => {
+      select(b);
+      $('.pay').hidden = $('#extras .segments button:last-child').ariaPressed === 'true';
+      refreshQuote();
+    }),
+);
+function packageChange() {
+  $('.sizes').hidden = letter();
+  $('#custom').hidden = letter() || $('.sizes button').ariaPressed !== 'true';
+  refreshQuote();
+}
+$$('.parcel .choice button').forEach((b) => b.addEventListener('click', packageChange));
+$('#custom').oninput = refreshQuote;
+function resize() {
+  $('h1').textContent = desktop.matches ? 'Оформить посылку или письмо' : 'Оформить отправление';
+  addressSections.forEach(decorate);
+  refreshQuote();
+}
+desktop.onchange = resize;
+resize();
+const query = $('#query'),
+  mode = $$('#mode button'),
+  house = $('#house');
+function setMode(isCourier) {
+  courier = isCourier;
+  select(mode[+courier]);
+  $('.markers').hidden = courier;
+  house.hidden = $('#courier').hidden = !courier;
+  query.placeholder = courier ? 'Улица, дом' : 'Адрес, индекс';
+  query.value = courier ? saved.get(activeSection).entries[0]?.text || '' : '';
+  $('#courier button').textContent = activeSection === origin ? 'Забрать отсюда' : 'Доставить сюда';
+  $('#courier h2').textContent = activeSection === origin ? 'Адрес отправителя' : 'Адрес доставки';
+  query.oninput();
+}
+mode.forEach((b, i) => (b.onclick = () => setMode(!!i)));
+query.oninput = () => {
+  if (courier) {
+    $('#overview').hidden = $('#detail').hidden = true;
+    $('#courier p').textContent = query.value.trim() || 'Введите любой адрес или выберите дом на карте';
+    $('#courier button').disabled = !query.value.trim();
+  } else {
+    showOffice(null);
+    filterPins();
+    const pins = $$('.pin:not([hidden])');
+    if (query.value && pins.length === 1) showOffice(+pins[0].dataset.index);
+  }
+};
+$('.map').onclick = (e) => {
+  if (!courier) return;
+  const r = $('.map').getBoundingClientRect(),
+    x = (e.clientX - r.left) / r.width,
+    y = (e.clientY - r.top) / r.height;
+  house.style.left = x * 100 + '%';
+  house.style.top = y * 100 + '%';
+  query.value =
+    'Москва, ' +
+    ['ул. Грина', 'ул. Новопесчаная', 'ул. Свободы'][Math.min(2, Math.floor(x * 3))] +
+    ', д. ' +
+    Math.max(1, Math.round(y * 40));
+  query.oninput();
+};
+$('.search img').onclick = () => {
+  query.value = courier ? 'Москва, ул. Грина, д. 24' : '125368';
+  query.oninput();
+};
+$('#courier button').onclick = () => {
+  const st = saved.get(activeSection);
+  st.mode = 0;
+  st.entries[0] = { text: query.value.trim(), confirmed: true };
+  st.box = false;
+  updateAddress(activeSection);
+  refreshQuote();
+  picker.close();
+};
+$('#back').onclick = () => {
+  query.value = '';
+  query.oninput();
+};
+query.onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    if (courier) $('#courier button').click();
+    else if (selectedOffice !== null) $('#apply').click();
+    else $('.pin:not([hidden])')?.click();
+  }
+};
+
