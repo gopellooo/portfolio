@@ -802,9 +802,7 @@ input[role='switch']:checked:before {
 #extras p {
   margin: 16px 0;
 }
-#extras span {
-  float: right;
-}
+
 .pay,
 #custom {
   display: grid;
@@ -1376,7 +1374,35 @@ button:disabled {
 .checkout .address .tags{display:flex}
 .checkout .booking .slots[hidden]{display:none}
 .checkout .address .map-link{color:var(--blue)}
-.checkout .payment .instructions .wide div+div{margin-top:33px}
-.checkout .payment .instructions .wide div:last-child{margin-top:33px}
+.checkout .payment .instructions .wide div+div{margin-top:35px}
+.checkout .payment .instructions .wide div:last-child{margin-top:35px}
 @media(min-width:960px){.booking{padding-bottom:18px}}
 @media(max-width:959px){.checkout .more .booking{padding-bottom:14px}.checkout .summary+.summary{min-height:123px}}
+
+#extras span{float:none}
+#extras #express{padding:0;border:0;border-radius:0;background-size:24px 24px}
+#extras .service details{padding-top:10px}
+#extras .service summary{margin:0}
+#extras .service input:disabled{background: url(assets/step-check.svg) center no-repeat, linear-gradient(#f2f2fa,#f2f2fa) center/18px 18px no-repeat}
+#extras .counter{padding-right:10px}
+#extras .counter span{white-space:nowrap}
+.checkout .pair label input{font-family:Golos,Arial,sans-serif}
+.checkout .address .map-link{line-height:18px}
+@media(min-width:960px){
+#extras .fast label{padding-bottom:0}
+.booking{padding-bottom:16px}
+.checkout footer{padding-bottom:32px}
+.checkout .terms{margin-top:16px}
+.checkout .bonus-note{padding-bottom:22px}
+.checkout .total-bar{padding-top:12px}
+}
+@media(max-width:959px){
+#extras .service details{padding-top:7px}
+#extras .payment>label{padding-bottom:2px}
+#extras .service:has(#notify) label{margin-right:-12px}
+.checkout .address h2{line-height:24px}
+.checkout .summary{padding-top:23px;padding-bottom:23px}
+.checkout .more .booking{padding-bottom:8px}
+.checkout .address .segments button{letter-spacing:0}
+.checkout .instructions{padding-bottom:18px}
+}
