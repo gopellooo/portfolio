@@ -550,18 +550,24 @@ for (const [i, s] of addressSections.entries()) {
     'beforeend',
     '<div class="more" hidden><div class="mailbox" hidden>' +
       field('Номер абонементного ящика') +
-      '</div><div class="near"><button class="call-courier">Вызвать курьера</button></div><h3>' +
+      '</div><div class="near"><div class="booking office-card"><strong>Запишитесь в отделение, чтобы избежать очередей</strong><p></p><button class="book">Записаться в отделение</button><button class="another">Выбрать другое отделение</button><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div><div class="booking courier-card">Укажите дополнительные данные для вызова курьера<button class="primary call-courier">Вызвать курьера</button><div class="details" hidden><label>Дата и время приезда<input type="datetime-local"></label><label>Комментарий для курьера<input type="text" placeholder="Например, код домофона"></label></div></div></div><h3>' +
       (i ? 'Кому' : 'От кого') +
       '</h3><div class="pair">' +
       field('ФИО') +
       field(i ? 'Телефон' : 'Телефон <span>(необязательно)</span>', 'tel') +
       '</div><label><input type="checkbox" role="switch">Уведомление получателю<img src="assets/step-help.svg" title="Получатель получит уведомление об отправлении" alt=""></label></div>',
   );
-  $('.call-courier', s).onclick = () => {
-    openMap(s);
-    setMode(true);
-    query.focus();
-  };
+  $('.another',s).onclick=()=>openMap(s);
+  for(const [button,body] of [['.book','.slots'],['.call-courier','.details']]){
+    const trigger=$(button,s), panel=$(body,s), title=trigger.textContent;
+    trigger.setAttribute('aria-expanded','false');
+    trigger.onclick=()=>{
+      panel.hidden=!panel.hidden;
+      trigger.setAttribute('aria-expanded',String(!panel.hidden));
+      trigger.textContent=panel.hidden?title:'Свернуть';
+      if(!panel.hidden)$('input',panel).focus();
+    };
+  }
   const input = $('.address-input input', s),
     suggest = $('.suggest', s);
   function list() {
@@ -688,7 +694,19 @@ function decorate(s) {
     bs[3].hidden = checkout;
     bs[0].parentElement.hidden = checkout && st.mode === 2;
   }
-  $('.near', s).hidden = i || !checkout;
+  $('.near', s).hidden = i || !checkout || (!st.box && !endpoint(s));
+  $('.office-card',s).hidden=!b||st.box;
+  $('.courier-card',s).hidden=b||st.box;
+  if(st.box)$('.near',s).hidden=true;
+  const card=$('.office-card',s);
+  if(card.dataset.branch!==String(st.branch)){
+    card.dataset.branch=String(st.branch);
+    $('.slots input',card).value='';
+    $('.slots',card).hidden=true;
+    $('.book',card).textContent='Записаться в отделение';
+    $('.book',card).setAttribute('aria-expanded','false');
+  }
+  $('p',card).textContent=b&&st.branch!==null?offices[st.branch]+' · г. Москва, '+streets[st.branch]:'';
 
   if (b && st.branch !== null)
     $('.branch-label', s).textContent = offices[st.branch] + ' · Москва, ' + streets[st.branch];

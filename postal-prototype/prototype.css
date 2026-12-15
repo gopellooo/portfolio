@@ -1444,3 +1444,12 @@ button:disabled {
 .route-fields .mailbox label{display:block;font:400 14px/18px Golos,Arial,sans-serif;margin:16px 0 0}
 .route-fields .caption:not(:empty){margin-top:16px}
 @media(min-width:960px){.route-fields:has(.mailbox:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:20px;align-items:start}}
+
+.checkout .near .booking{padding:18px 16px 16px 56px;background-size:24px 24px;line-height:20px}
+.checkout .near .courier-card{background-image:url(assets/step-postman.svg)}
+.checkout .near .booking button{display:block;width:100%;margin:0;padding:7px 4px;font:500 14px/18px Golos,Arial,sans-serif}
+.checkout .near .booking .another{margin-top:8px;color:var(--blue)}
+.checkout .near .booking .call-courier{margin-top:12px;color:white;background:var(--blue);text-decoration:none}
+.checkout .near .booking label{margin-bottom:0}
+.checkout .near .booking input{min-width:0;max-width:100%}
+@media(min-width:960px){.checkout .near .booking button{display:inline-block;width:auto;padding-inline:16px}.checkout .near .booking .call-courier{display:block}}
