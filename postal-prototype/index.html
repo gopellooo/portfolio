@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=21" />
-    <script defer src="./prototype.js?v=21"></script>
+    <link rel="stylesheet" href="./prototype.css?v=22" />
+    <script defer src="./prototype.js?v=22"></script>
   </head>
   <body>
     <main>
@@ -95,8 +95,8 @@
             </div>
             <div class="rail">
               <div class="segments" role="group" aria-label="Откуда">
-                <button aria-pressed="true">С адреса</button
-                ><button aria-pressed="false">Из отделения</button>
+                <button aria-pressed="true">Из отделения</button
+                ><button aria-pressed="false">Курьером</button>
               </div>
             </div>
             <div class="field address-input">
@@ -124,7 +124,7 @@
             </div>
             <div class="rail">
               <div class="segments" role="group" aria-label="Куда">
-                <button aria-pressed="true">На адрес</button><button aria-pressed="false">В отделение</button
+                <button aria-pressed="true">В отделение</button><button aria-pressed="false">Курьером</button
                 ><button aria-pressed="false">За границу</button
                 ><button aria-pressed="false">По телефону</button>
               </div>
@@ -149,8 +149,8 @@
         <section class="delivery">
           <h2>Вид доставки</h2>
           <div class="rates choice" role="group" aria-label="Вид доставки">
-            <button aria-pressed="true" data-name="Базовый" data-base="25400" data-days="2">
-              Базовый, 2 дня<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong>
+            <button aria-pressed="true" data-name="Базовый" data-base="25400" data-days="7">
+              Базовый, 7 дня<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong>
             </button>
             <button aria-pressed="false" data-name="Экспресс" data-base="36000" data-days="4">
               Экспресс, 4 дня<small>От пункта отправки до пункта выдачи</small><strong>от 180 ₽</strong>
@@ -311,5 +311,5 @@
         </div>
       </div>
     </dialog>
-  <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog></body>
+  <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog><dialog id="route-change" aria-labelledby="change-heading"><h2 id="change-heading"></h2><p id="change-note"></p><div id="route-options"></div><div class="row"><button onclick="this.closest('dialog').close()">Отмена</button><button class="primary" id="change-confirm"></button></div></dialog></body>
 </html>

@@ -1420,11 +1420,6 @@ button:disabled {
 #save-address p{margin:16px 0;overflow-wrap:anywhere}
 #save-address .row{margin-top:24px}
 #save-address .primary{padding:10px 24px}
-.rates.direct{grid-template-columns:1fr}
-.rates:not(.direct){grid-template-columns:repeat(2,minmax(0,1fr))}
-.rates:not(.direct) button:first-child{grid-column:auto}
-.rates.direct button{width:100%}
-.rates.direct small{max-width:100%}
 .clearable{position:relative;display:block}
 .clearable input{padding-right:44px!important}
 .erase{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
@@ -1435,3 +1430,17 @@ button:disabled {
 
 .checkout .pair .clearable{color:inherit}
 .search .remove{order:1}.search .field>img{order:2}
+
+#route-change{inset:0;margin:auto;width:min(440px,100% - 32px);height:fit-content;padding:24px;border-radius:16px}
+#change-note{margin:12px 0;color:var(--muted)}
+#route-options label{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
+#route-options input{width:22px;height:22px;accent-color:var(--blue)}
+#route-change .row{margin-top:20px;justify-content:space-between}
+#change-confirm{padding:10px 24px}
+#change-confirm:disabled{opacity:.45}
+@media(max-width:600px){#route-change{margin:auto auto 0;width:100%;border-radius:20px 20px 0 0}}
+
+.route-fields>div{min-width:0}
+.route-fields .mailbox label{display:block;font:400 14px/18px Golos,Arial,sans-serif;margin:16px 0 0}
+.route-fields .caption:not(:empty){margin-top:16px}
+@media(min-width:960px){.route-fields:has(.mailbox:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:20px;align-items:start}}
