@@ -161,7 +161,7 @@ function updateAddress(section) {
   const field = $('.address-input input', section);
   const label = $('.branch-label', section);
   select($$('.segments button', section)[[1, 0, 2, 3][index]]);
-  field.hidden = branch !== null;
+  field.hidden = false;
   field.type = !isOrigin && index === 3 ? 'tel' : 'text';
   field.placeholder = (
     isOrigin
@@ -170,7 +170,8 @@ function updateAddress(section) {
   )[index];
   const entry = state.entries[index];
   field.value = index === 0 && entry?.confirmed ? stripPostalPrefix(entry.text) : entry?.text || '';
-  label.hidden = branch === null;
+  label.hidden = true;
+  if (branch !== null) field.value = offices[branch] + ' · Москва, ' + streets[branch];
   label.textContent =
     branch === null
       ? ''
@@ -191,6 +192,7 @@ addressSections.forEach((section) => {
     refreshQuote();
   }
   input.oninput = () => {
+    if (state.mode === 1) state.branch = null;
     state.entries[state.mode] = { text: input.value, confirmed: false };
     $('.remove', section).hidden = !input.value;
     updateAddressHelper(section);
@@ -199,7 +201,7 @@ addressSections.forEach((section) => {
   function commitInput() {
     if (input.hidden || state.ignoreBlur) return;
     const value = state.mode === 0 ? stripPostalPrefix(input.value.trim()) : input.value.trim();
-    if (state.mode === 1) state.branch = officeIndexForInput(value);
+    if (state.mode === 1 && state.branch === null) state.branch = officeIndexForInput(value);
     const confirmed =
       input.type === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g, '')) : Boolean(value);
     state.entries[state.mode] = { text: value, confirmed };

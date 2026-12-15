@@ -1434,6 +1434,7 @@ button:disabled {
 .sizes em{position:absolute;left:8px;top:80px;background:white;border-radius:10px;font:400 11px/16px Golos,Arial,sans-serif;padding:0 5px}
 #pages{display:none}
 .measure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.parcel .measure{margin-bottom:24px}
 .measure label{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:14px;line-height:18px}
 .measure .field{margin:0;width:100%}
 .measure input{min-width:0}

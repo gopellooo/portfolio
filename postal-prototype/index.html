@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=35" />
-    <script defer src="./prototype.js?v=36"></script>
+    <link rel="stylesheet" href="./prototype.css?v=37" />
+    <script defer src="./prototype.js?v=37"></script>
   </head>
   <body>
     <main>
@@ -112,6 +112,21 @@
         </div>
         <section class="parcel" aria-labelledby="parcel-title">
           <h2 id="parcel-title">Параметры посылки</h2>
+<div class="measure"><div>
+          <label for="value">Ценность <img src="./assets/question.svg" alt="" /></label>
+          <div class="field">
+            <input
+              id="value"
+              placeholder="0 ₽"
+              inputmode="decimal"
+              autocomplete="off"
+              required
+              aria-describedby="value-message"
+            /><button id="clear-value" type="button" hidden aria-label="Очистить ценность">
+              <img src="./assets/clear.svg" alt="" />
+            </button>
+          </div>
+          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="2 кг" placeholder="кг"><button class="remove" id="clear-mass" aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
           <div class="sizes rail choice" aria-label="Размер">
             <button aria-pressed="false">
               <img class="art" src="./assets/custom.png?v=9" alt="" /><b>Свой размер</b
@@ -130,21 +145,6 @@
             </button>
           <button aria-pressed="false"><img class="art" src="assets/luggage-s.webp" alt=""><b>Размер S</b><span>55×20×40 см</span><em>Для ручной клади</em></button><button aria-pressed="false"><img class="art" src="assets/luggage-m.webp" alt=""><b>Размер M</b><span>65×25×45 см</span><em>Для отпуска</em></button><button aria-pressed="false"><img class="art" src="assets/luggage-l.webp" alt=""><b>Размер L</b><span>75×30×50 см</span><em>Для долгих путешествий</em></button></div>
 <div role="group" id="pages" aria-label="Прокрутка размеров"><button aria-label="Назад"><img src="assets/size-prev.svg" alt=""></button><i></i><i></i><button aria-label="Вперёд"><img src="assets/size-next.svg" alt=""></button></div>
-<div class="measure"><div>
-          <label for="value">Ценность <img src="./assets/question.svg" alt="" /></label>
-          <div class="field">
-            <input
-              id="value"
-              placeholder="0 ₽"
-              inputmode="decimal"
-              autocomplete="off"
-              required
-              aria-describedby="value-message"
-            /><button id="clear-value" type="button" hidden aria-label="Очистить ценность">
-              <img src="./assets/clear.svg" alt="" />
-            </button>
-          </div>
-          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="2 кг" placeholder="кг"><button class="remove" id="clear-mass" aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
           <div class="notice">
             <img src="./assets/wallet.svg" alt="" />
             <p>Вес и габариты уточним при приёме в отделении, цена может измениться</p>
