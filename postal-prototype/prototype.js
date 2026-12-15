@@ -772,6 +772,7 @@ function updateAddressHelper(s) {
   let message = !checkout && st.mode < 2 ? 'Введите полный адрес для более точного расчёта' : '';
   if (st.mode === 0 && typed)
     message = full ? 'Доставим курьером' : 'Введите полный адрес для более точного расчёта';
+  if (!checkout && s === origin && st.mode === 0) message = 'Заберёт курьер';
   if (st.mode === 1 && st.branch !== null)
     message =
       s === origin ? 'Отнесите посылку в это отделение' : 'Получатель заберёт посылку в этом отделении';
@@ -832,11 +833,15 @@ function decorate(s) {
   const fieldName =
     (i && st.mode === 3 ? 'Телефон ' : b ? 'Индекс ' : 'Адрес ') + (i ? 'получателя' : 'отправителя');
   caption.textContent = st.mode === 3 ? '' : b ? 'Индекс или адрес отделения' : 'Адрес';
-  caption.hidden = st.mode === 3;
+  caption.hidden = !checkout || st.mode === 3;
+  if (i) {
+    $('.country-choice label', s).hidden = !checkout;
+    $('#country-name', s).placeholder = checkout ? 'Выберите страну' : 'Страна получателя';
+  }
   addressField.setAttribute('aria-label', fieldName);
   if (st.mode !== 3) {
     addressField.setAttribute('aria-labelledby', caption.id);
-    addressField.placeholder = 'Введите значение';
+    addressField.placeholder = checkout ? 'Введите значение' : caption.textContent;
   } else addressField.removeAttribute('aria-labelledby');
   $('.mailbox input', s).placeholder = 'Введите значение';
   $('.mailbox', s).hidden = !checkout || !st.box;
