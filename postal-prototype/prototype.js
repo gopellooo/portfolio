@@ -464,6 +464,8 @@ function updateAddressHelper(s) {
   let message = '';
   if (st.mode === 2) {
     if (!checkout && !endpoint(s)) message = prompt;
+  } else if (st.mode === 3) {
+    if (!checkout && !endpoint(s)) message = 'Введите номер телефона получателя';
   } else if (st.mode === 1 && st.branch !== null) {
     message = recipient
       ? 'Получатель заберёт посылку в этом отделении'
