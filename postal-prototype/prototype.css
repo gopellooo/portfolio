@@ -1584,3 +1584,18 @@ button:disabled {
 }
 
 .address:has(.suggest:not([hidden])){overflow:visible;position:relative;z-index:5}
+
+.shipment{padding:0 16px 24px}
+.shipment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.shipment-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:80px;padding:16px;background:#f2f2fa;border-radius:12px;font:400 16px/20px Golos,Arial,sans-serif}
+.shipment-options button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+.shipment-options button:disabled{opacity:.5;cursor:default}
+.shipment-options img{width:24px;height:24px}
+.parcel{padding-top:20px;border-bottom:8px solid var(--soft)}
+.parcel .sizes{padding-top:32px}
+@media(min-width:960px){
+.shipment{padding:0 0 24px}
+.shipment-options{margin-top:24px}
+.parcel{border-top:1px solid var(--edge);border-bottom:0;padding-block:24px}
+.parcel .sizes{padding-top:36px}
+}

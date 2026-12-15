@@ -465,7 +465,7 @@ function massValue() {
 function weight() {
   return massValue().toLocaleString('ru-RU') + ' кг';
 }
-const letter = () => $('.parcel .type button:last-child').ariaPressed === 'true';
+const letter = () => $('.shipment-options button:last-child').ariaPressed === 'true';
 function paint() {
   const ready = !$('#receipt').hidden;
   const pay =
@@ -866,7 +866,7 @@ function step(next, focus) {
     st.phone = false;
   }
   summary.forEach((s) => (s.hidden = !next));
-  $('.parcel').hidden = $('.delivery').hidden = next;
+  $('.shipment').hidden = $('.parcel').hidden = $('.delivery').hidden = next;
   $('#extras').hidden = !next;
   if (next) syncServices();
   addressSections.forEach(updateAddress);
