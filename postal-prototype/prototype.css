@@ -1418,6 +1418,9 @@ button:disabled {
 @media(min-width:960px){.checkout .near .booking button{display:inline-block;width:auto;padding-inline:16px}.checkout .near .booking .call-courier{display:block}}
 
 .address .segments button,.checkout .address .segments button{font:400 16px/20px Golos,Arial,sans-serif;padding:8px 12px}
+@media(max-width:959px){
+  .address .segments button,.checkout .address .segments button{font-size:14px;line-height:18px;padding:5px 10px}
+}
 .address .tags button[aria-pressed=true]{background:#fa6200;color:white;border-color:transparent}
 .address[data-kind=destination] .tags button[aria-pressed=true]{background:#75409b}
 .tags button[aria-pressed=true] img{filter:brightness(0) invert(1)}
