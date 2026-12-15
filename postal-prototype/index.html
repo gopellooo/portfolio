@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=9" />
-    <script defer src="./prototype.js?v=13"></script>
+    <link rel="stylesheet" href="./prototype.css?v=21" />
+    <script defer src="./prototype.js?v=21"></script>
   </head>
   <body>
     <main>
@@ -104,13 +104,13 @@
               <span class="branch-label" hidden></span
               ><button class="remove" aria-label="Очистить адрес" hidden>
                 <img src="./assets/clear.svg" alt="" /></button
-              ><button class="change" aria-label="Выбрать другое отделение" hidden>
+              ><button class="change" aria-label="Добавить в адресную книгу" title="Добавить в адресную книгу" hidden>
                 <img src="./assets/add.svg" alt="" />
               </button>
             </div>
             <p class="helper">Введите полный адрес для более точного расчёта</p>
             <div class="tags rail">
-              <button><img src="./assets/step-home.svg" alt="" />Работа</button
+              <button><img src="./assets/step-home.svg" alt="" />Дом</button><button><img src="./assets/step-person.svg" alt="" />Работа</button
               ><button><img src="./assets/step-person.svg" alt="" />Бабушка</button
               ><button><img src="./assets/step-person.svg" alt="" />Подруга</button>
             </div>
@@ -134,13 +134,13 @@
               <span class="branch-label" hidden></span
               ><button class="remove" aria-label="Очистить адрес" hidden>
                 <img src="./assets/clear.svg" alt="" /></button
-              ><button class="change" aria-label="Выбрать другое отделение" hidden>
+              ><button class="change" aria-label="Добавить в адресную книгу" title="Добавить в адресную книгу" hidden>
                 <img src="./assets/add.svg" alt="" />
               </button>
             </div>
             <p class="helper">Введите полный адрес для более точного расчёта</p>
             <div class="tags rail">
-              <button><img src="./assets/step-home.svg" alt="" />Работа</button
+              <button><img src="./assets/step-home.svg" alt="" />Дом</button><button><img src="./assets/step-person.svg" alt="" />Работа</button
               ><button><img src="./assets/step-person.svg" alt="" />Бабушка</button
               ><button><img src="./assets/step-person.svg" alt="" />Подруга</button>
             </div>
@@ -155,9 +155,7 @@
             <button aria-pressed="false" data-name="Экспресс" data-base="36000" data-days="4">
               Экспресс, 4 дня<small>От пункта отправки до пункта выдачи</small><strong>от 180 ₽</strong>
             </button>
-            <button aria-pressed="false" data-name="Курьер экспресс" data-base="41000" data-days="4">
-              Курьер экспресс, 4 дня<small>От пункта отправки до двери</small><strong>от 137 ₽</strong>
-            </button>
+            <button aria-pressed="false" data-name="Курьер" data-base="25400" data-days="2">Курьер, 2 дня<small>От двери до двери</small><strong>+700 ₽ за маршрут</strong></button>
           </div>
           <p>Сроки доставки указаны без учёта дня приёма</p>
         </section>
@@ -204,7 +202,7 @@
               <p class="receipt-line">
                 <img src="./assets/reward.svg" alt="" /><span id="bonus-value"></span>
               </p>
-              <div class="bonus-note">
+              <div class="receipt-line subline" id="courier-fee">Курьер<span class="amount">+700,00 ₽</span></div><div class="bonus-note">
                 <img src="./assets/bonus.svg" alt="" />
                 <div>
                   Бонусы доступны только при онлайн-оплате отправителем.
@@ -313,6 +311,5 @@
         </div>
       </div>
     </dialog>
-  </body>
+  <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog></body>
 </html>
-

@@ -1406,3 +1406,32 @@ button:disabled {
 .checkout .address .segments button{letter-spacing:0}
 .checkout .instructions{padding-bottom:18px}
 }
+
+/* Адресная книга и способы доставки */
+.address .address-input .change:not([hidden]){display:flex;align-items:center;padding-left:8px;flex:none}
+.address .change img,.address .remove img,.erase img{width:24px;height:24px}
+.address .helper{margin:4px 0 16px}
+.address .tags:not([hidden]){display:flex;overflow-x:auto;margin-top:0}
+.address .tags button{white-space:nowrap}
+.checkout .near{margin:16px 0 0}
+.checkout .near .call-courier{color:var(--blue);font:400 14px/18px Golos,Arial,sans-serif}
+.checkout .near .call-courier:hover{text-decoration:underline}
+#save-address{inset:0;margin:auto;max-width:min(440px,100% - 32px);height:fit-content;padding:24px;border-radius:16px}
+#save-address p{margin:16px 0;overflow-wrap:anywhere}
+#save-address .row{margin-top:24px}
+#save-address .primary{padding:10px 24px}
+.rates.direct{grid-template-columns:1fr}
+.rates:not(.direct){grid-template-columns:repeat(2,minmax(0,1fr))}
+.rates:not(.direct) button:first-child{grid-column:auto}
+.rates.direct button{width:100%}
+.rates.direct small{max-width:100%}
+.clearable{position:relative;display:block}
+.clearable input{padding-right:44px!important}
+.erase{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+@media(min-width:960px){
+.field:not(:hover) .remove:not(:focus-visible),.field:not(:hover) #clear-value:not(:focus-visible),.clearable:not(:hover) .erase:not(:focus-visible){opacity:0;pointer-events:none}
+}
+@media(max-width:959px){.rates.direct button{grid-column:1/-1}.rates:not(.direct) button{padding:12px}}
+
+.checkout .pair .clearable{color:inherit}
+.search .remove{order:1}.search .field>img{order:2}
