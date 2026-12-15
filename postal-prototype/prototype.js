@@ -240,6 +240,7 @@ function showOffice(index) {
   $('#detail').hidden = index === null;
   $$('.pin').forEach((pin, i) => pin.setAttribute('aria-pressed', String(index === i)));
   if (index === null) return;
+  syncMap();
   $('#street').textContent = streets[index];
   $('#office-address').textContent = 'Почтовое отделение № ' + offices[index] + ', Москва, ' + streets[index];
 }
@@ -252,7 +253,7 @@ function filterPins() {
   });
   const visible = pins.filter((pin) => !pin.hidden).length;
   $('#empty').hidden = visible !== 0;
-  $('.map').classList.toggle('filtered', !!term && visible === 1);
+  syncMap();
 }
 function openMap(section) {
   activeSection = section;
@@ -266,6 +267,7 @@ function openMap(section) {
   setMode(saved.get(section).mode === 0);
   if (saved.get(section).mode === 1) showOffice(saved.get(section).branch);
   picker.showModal();
+  startMap();
   $('#dismiss').focus({ preventScroll: true });
 }
 $$('.pin').forEach((pin, index) => (pin.onclick = () => showOffice(index)));
@@ -644,6 +646,13 @@ for (const [i, s] of addressSections.entries()) {
         start = at + q.length;
       }
       b.append(text.slice(start));
+      if (!cls) {
+        const label = document.createElement('span');
+        label.append(...b.childNodes);
+        b.append(label);
+        b.classList.add('lookup');
+        if (st.mode === 1) b.classList.add('office');
+      }
       parent.append(b);
     }
     function manual() {
@@ -969,10 +978,13 @@ const query = $('#query'),
   mode = $$('#mode button'),
   house = $('#house');
 function setMode(isCourier) {
+  cancelLookup();
+  point = null;
   courier = isCourier;
   select(mode[+courier]);
-  $('.markers').hidden = courier;
-  house.hidden = $('#courier').hidden = !courier;
+  $('.markers').hidden = courier || !cityMap;
+  house.hidden = true;
+  $('#courier').hidden = !courier;
   query.placeholder = courier ? 'Улица, дом' : 'Адрес, индекс';
   query.value = courier ? saved.get(activeSection).entries[0]?.text || '' : '';
   $('#courier button').textContent = activeSection === origin ? 'Забрать отсюда' : 'Доставить сюда';
@@ -991,12 +1003,20 @@ clearSearch.onclick = () => {
   query.oninput();
   query.focus();
 };
-query.oninput = () => {
+query.oninput = (fromPoint) => {
+  if (fromPoint !== true) cancelLookup();
   clearSearch.hidden = !query.value;
   if (courier) {
     $('#overview').hidden = $('#detail').hidden = true;
     $('#courier p').textContent = query.value.trim() || 'Введите любой адрес или выберите дом на карте';
     $('#courier button').disabled = !query.value.trim();
+    if (fromPoint !== true) {
+      const index = nearby(query.value);
+      if (!query.value) point = null;
+      else if (index !== null) point = officePoints[index];
+      if (cityMap && point && index !== null) syncMap();
+      else drawPins();
+    }
   } else {
     showOffice(null);
     filterPins();
@@ -1004,20 +1024,7 @@ query.oninput = () => {
     if (query.value && pins.length === 1) showOffice(+pins[0].dataset.index);
   }
 };
-$('.map').onclick = (e) => {
-  if (!courier) return;
-  const r = $('.map').getBoundingClientRect(),
-    x = (e.clientX - r.left) / r.width,
-    y = (e.clientY - r.top) / r.height;
-  house.style.left = x * 100 + '%';
-  house.style.top = y * 100 + '%';
-  query.value =
-    'Москва, ' +
-    ['ул. Грина', 'ул. Новопесчаная', 'ул. Свободы'][Math.min(2, Math.floor(x * 3))] +
-    ', д. ' +
-    Math.max(1, Math.round(y * 40));
-  query.oninput();
-};
+
 $('.search img').onclick = () => {
   query.value = courier ? 'Москва, ул. Грина, д. 24' : '125368';
   query.oninput();
@@ -1244,3 +1251,192 @@ manualForm.onsubmit = (e) => {
   manualDialog.close();
   saveManual(text, parts[7].value);
 };
+
+// Locations for the five demo offices.
+const officePoints = [
+  [55.7874, 37.5157],
+  [55.8419, 37.4558],
+  [55.8601, 37.4254],
+  [55.8297, 37.4413],
+  [55.717, 37.6901],
+];
+const geo = $('#geo'),
+  mapBox = $('.map'),
+  statusBox = $('#geo-status');
+let cityMap,
+  loadingMap,
+  point = null,
+  reverseRequest,
+  renderToken = 0;
+function mapStatus(message) {
+  statusBox.textContent = message;
+  statusBox.hidden = !message;
+}
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (!loadingMap)
+    loadingMap = Promise.all(
+      ['css', 'js'].map(
+        (ext) =>
+          new Promise((resolve, reject) => {
+            const style = ext === 'css',
+              node = document.createElement(style ? 'link' : 'script');
+            node.crossOrigin = 'anonymous';
+            node.integrity =
+              'sha256-' +
+              (style
+                ? 'p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='
+                : '20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=');
+            const url = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.' + ext;
+            if (style) {
+              node.rel = 'stylesheet';
+              node.href = url;
+            } else node.src = url;
+            node.onload = resolve;
+            node.onerror = () => {
+              node.remove();
+              reject(new Error('Leaflet'));
+            };
+            document.head.append(node);
+          }),
+      ),
+    ).catch((err) => {
+      loadingMap = null;
+      throw err;
+    });
+  return loadingMap;
+}
+function drawPins() {
+  if (!cityMap || !cityMap.getZoom()) return;
+  const positions = officePoints.map((pt) => cityMap.latLngToContainerPoint(pt));
+  const pins = $$('.pin');
+  mapBox.classList.toggle(
+    'compact',
+    positions.some((a, i) =>
+      positions.some(
+        (b, j) =>
+          j > i &&
+          !pins[i].hidden &&
+          !pins[j].hidden &&
+          Math.abs(a.x - b.x) < 155 &&
+          Math.abs(a.y - b.y) < 50,
+      ),
+    ),
+  );
+  function position(node, pos) {
+    node.style.left = pos.x + 'px';
+    node.style.top = pos.y + 'px';
+  }
+  pins.forEach((pin, i) => position(pin, positions[i]));
+  house.hidden = !courier || !point;
+  if (!house.hidden) position(house, cityMap.latLngToContainerPoint(point));
+}
+function syncMap() {
+  if (!picker.open || !cityMap) return;
+  cityMap.invalidateSize({ pan: false });
+  const visible = $$('.pin:not([hidden])').map((pin) => officePoints[+pin.dataset.index]);
+  if (courier) {
+    if (point) cityMap.setView(point, Math.max(cityMap.getZoom() || 15, 15), { animate: false });
+    else if (!cityMap.getZoom()) cityMap.setView(officePoints[0], 13);
+  } else if (selectedOffice !== null) cityMap.setView(officePoints[selectedOffice], 16, { animate: false });
+  else if (visible.length)
+    cityMap.fitBounds(visible, {
+      paddingTopLeft: [32, 54],
+      paddingBottomRight: [mapBox.clientWidth > 600 ? 125 : 32, 28],
+      maxZoom: 15,
+      animate: false,
+    });
+  drawPins();
+}
+function cancelLookup() {
+  reverseRequest?.abort();
+  reverseRequest = null;
+}
+async function pickPoint(latlng) {
+  if (!courier) return;
+  cancelLookup();
+  point = latlng;
+  drawPins();
+  query.value = '';
+  clearSearch.hidden = true;
+  $('#courier button').disabled = true;
+  $('#courier p').textContent = 'Определяем адрес…';
+  const req = (reverseRequest = new AbortController()),
+    timeout = setTimeout(() => req.abort(), 7000);
+  try {
+    const url = new URL('https://photon.komoot.io/reverse');
+    url.search = new URLSearchParams({
+      lat: latlng.lat,
+      lon: latlng.lng,
+      lang: 'ru',
+      limit: 1,
+      radius: 0.15,
+    });
+    const res = await fetch(url, { signal: req.signal, credentials: 'omit' });
+    if (!res.ok) throw Error('lookup');
+    const p = (await res.json()).features?.[0]?.properties;
+    if (reverseRequest !== req) return;
+    if (!p?.street || !p.housenumber) throw Error('address');
+    query.value = [p.city || p.town || p.village, p.street, 'д. ' + p.housenumber].filter(Boolean).join(', ');
+    query.oninput(true);
+  } catch {
+    if (reverseRequest === req) {
+      $('#courier p').textContent = 'Точка выбрана. Введите улицу и номер дома.';
+      query.focus({ preventScroll: true });
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (reverseRequest === req) reverseRequest = null;
+  }
+}
+async function startMap() {
+  const token = ++renderToken;
+  $('.markers').hidden = true;
+  house.hidden = true;
+  if (!cityMap) mapStatus('Загружаем карту…');
+  try {
+    await loadLeaflet();
+    if (token !== renderToken || !picker.open) return;
+    if (!cityMap) {
+      cityMap = L.map(geo, {
+        zoomAnimation: false,
+        fadeAnimation: false,
+        attributionControl: true,
+        minZoom: 3,
+        maxZoom: 19,
+      });
+      cityMap.attributionControl.setPrefix(false);
+      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      });
+      let painted = false;
+      tiles.on('tileload', () => {
+        painted = true;
+        mapStatus('');
+      });
+      tiles.on('tileerror', () => {
+        if (!painted) mapStatus('Карта недоступна. Воспользуйтесь поиском.');
+      });
+      tiles.addTo(cityMap);
+      cityMap.on('move zoom resize', drawPins);
+      cityMap.on('click', (e) => pickPoint(e.latlng));
+      new ResizeObserver(() => {
+        if (picker.open) {
+          cityMap.invalidateSize();
+          drawPins();
+        }
+      }).observe(geo);
+    }
+    $('.markers').hidden = courier;
+    syncMap();
+  } catch {
+    mapStatus('Карта недоступна. Введите адрес или индекс в поиске.');
+  }
+}
+picker.addEventListener('close', () => {
+  renderToken++;
+  cancelLookup();
+});
+$$('.pin').forEach((pin, i) => pin.setAttribute('aria-label', 'Почтовое отделение ' + offices[i]));

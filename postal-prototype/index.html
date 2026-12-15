@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=28" />
-    <script defer src="./prototype.js?v=27"></script>
+    <link rel="stylesheet" href="./prototype.css?v=29" />
+    <script defer src="./prototype.js?v=29"></script>
   </head>
   <body>
     <main>
@@ -241,7 +241,7 @@
         </div>
         <button id="dismiss" aria-label="Закрыть карту"><img src="./assets/close.svg" alt="" /></button>
       </div>
-      <div class="map">
+      <div class="map"><div id="geo" aria-label="Интерактивная карта Москвы"></div><div id="geo-status" role="status" hidden></div>
         <img id="house" hidden src="assets/house.svg" alt="" />
         <div class="markers">
           <button class="pin" data-index="0">
@@ -253,6 +253,7 @@
           ><button class="pin" data-index="3">
             <span><b>Почта № 125362</b><small>До 20:00</small></span>
           </button>
+          <button class="pin" data-index="4"><span><b>Почта № 115088</b><small>До 20:00</small></span></button>
         </div>
       </div>
       <div class="side">

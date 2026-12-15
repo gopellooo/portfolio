@@ -453,7 +453,7 @@ body:has(dialog[open]) {
   flex: 1;
   min-height: 100px;
   overflow: hidden;
-  background: #e6e5df url('./assets/map.jpg?v=2') center top / 620px 768px no-repeat;
+  background:#e8ebf1;
 }
 .markers {
   position: absolute;
@@ -497,27 +497,6 @@ body:has(dialog[open]) {
 .pin[aria-pressed='true'] {
   background-image: url('./assets/selected.svg');
   z-index: 1;
-}
-.pin:nth-child(1) {
-  top: 162px;
-  left: 150px;
-}
-.pin:nth-child(2) {
-  top: 319px;
-  left: 24px;
-}
-.pin:nth-child(3) {
-  top: 111px;
-  left: 47px;
-}
-.pin:nth-child(4) {
-  top: -38px;
-  left: 299px;
-}
-.map.filtered .pin:not([hidden]) {
-  left: 50%;
-  top: 32px;
-  transform: translateX(-50%);
 }
 .panel {
   flex: none;
@@ -925,22 +904,6 @@ button:disabled {
 .markers {
   height: 100%;
   width: 100%;
-}
-.pin:nth-child(1) {
-  top: 44%;
-  left: 47%;
-}
-.pin:nth-child(2) {
-  top: 70%;
-  left: 9%;
-}
-.pin:nth-child(3) {
-  top: 21%;
-  left: 7%;
-}
-.pin:nth-child(4) {
-  top: 5%;
-  left: 51%;
 }
 .search img {
   cursor: pointer;
@@ -1601,4 +1564,39 @@ button:disabled {
 .parcel h2{margin-bottom:24px}
 .parcel .sizes{margin-top:-24px;padding-top:24px}
 .parcel .sizes em{top:-16px}
+}
+
+.address .suggest{border-radius:12px;padding-bottom:10px;scrollbar-color:#c5c8dc transparent}
+.address .suggest .manual-link{color:var(--muted);padding-block:15px}
+.address .suggest .manual-link:hover{color:var(--blue)}
+.address .suggest button.lookup{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;line-height:20px}
+.lookup::before{content:"";flex:0 0 24px;height:24px;background:url(assets/address-pin.svg) center/24px no-repeat}
+.lookup.office::before{background-image:url(assets/address-office.svg)}
+.lookup span{min-width:0}
+#picker[open]{inset:0;width:calc(100% - 48px);max-width:none;height:100dvh;max-height:100dvh;margin:0 24px;border-radius:0}
+#picker .map{isolation:isolate;min-width:0}
+#geo{position:absolute;inset:0;z-index:0;font-family:Golos,Arial,sans-serif}
+#geo .leaflet-control-attribution{font-size:11px;line-height:16px}
+#geo .leaflet-control-zoom{border:0;box-shadow:0 2px 8px #11142a26;border-radius:10px;overflow:hidden}
+#geo .leaflet-control-zoom a{width:36px;height:36px;line-height:36px;color:var(--ink)}
+#geo-status{position:absolute;z-index:5;left:50%;top:12px;transform:translateX(-50%);background:white;box-shadow:0 2px 8px #11142a22;padding:8px 12px;border-radius:10px;font-size:13px;width:max-content;max-width:80%;text-align:center}
+#picker .markers{pointer-events:none;z-index:2;inset:0;transform:none}
+#picker .pin{pointer-events:auto;transform:translate(-17px,-44px);min-width:34px;width:34px;display:grid;align-items:center}
+#picker .pin span{pointer-events:auto}
+#picker .pin[aria-pressed=true]{z-index:4}
+#house{z-index:3}
+#picker .map.compact .pin[aria-pressed=false] span{display:none}
+#picker .side{min-width:0}
+#picker .panel{max-height:none}
+@media(min-width:960px){#picker[open]{grid-template-columns:minmax(0,1fr) min(425px,42vw)}}
+@media(max-width:959px){
+#picker .map{min-height:0;flex:1}
+#picker .side{max-height:55%;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+#picker .search{padding:12px 16px}
+#picker .type button{padding:7px 4px;font-size:15px;line-height:20px}
+#picker .modal-head{padding:12px 16px}
+#picker .modal-head h2{font-size:18px;line-height:22px}
+#picker .callout{margin:12px}
+#picker .pin span{display:none}
+#picker .pin[aria-pressed=true] span{display:flex}
 }
