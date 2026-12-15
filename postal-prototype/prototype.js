@@ -431,7 +431,7 @@ function chooseRate(rate) {
     refreshQuote();
     if (missing) {
       missing.scrollIntoView({ block: 'center' });
-      $(saved.get(missing).mode === 2 && !checkout ? '.country select' : '.address-input input', missing).focus();
+      $(saved.get(missing).mode === 2 && !checkout ? '#country-name' : '.address-input input', missing).focus();
     }
   };
   modal.showModal();
@@ -546,7 +546,7 @@ for (const [i, s] of addressSections.entries()) {
   $('.address-input', s).insertAdjacentHTML(
     'beforebegin',
     '<div class="country" hidden>' +
-      '<label>Страна<select required><option value="">Выберите страну</option></select></label>' +
+      '<select hidden><option value=""></option></select>' +
       field('Населённый пункт') +
       '</div><p class="caption" id="address-caption-' +
       s.dataset.kind +
@@ -559,6 +559,7 @@ for (const [i, s] of addressSections.entries()) {
     for (const name of codes.split(' ').map(code => countries.of(code)).sort((a,b) => a.localeCompare(b,'ru')))
       picker.add(new Option(name, name));
     picker.onchange = refreshQuote;
+    setupCountry(picker);
   }
   $('.address-input', s).insertAdjacentHTML('afterend', '<div class="suggest" hidden></div>');
   s.insertAdjacentHTML(
@@ -589,7 +590,7 @@ for (const [i, s] of addressSections.entries()) {
     };
   }
   const input = $('.address-input input', s),
-    suggest = $('.suggest', s);
+    suggest = $('.address-input + .suggest', s);
   const history = [['обл Тверская, ргт. Пено', 'г Москва', 'г Москва, ул. Ленина, д.1'], []];
   const clean = (x) => x.toLowerCase().replaceAll('ё', 'е');
   let active = -1;
@@ -822,7 +823,7 @@ function decorate(s) {
   $('.mailbox', s).hidden = !st.box;
   $('.more', s).hidden = !checkout;
   $('.country', s).hidden = st.mode !== 2;
-  $('.country input', s).closest('label').hidden = !checkout;
+  $('.country label input', s).closest('label').hidden = !checkout;
   const row = $('.route-fields', s);
   if (row) row.hidden = !checkout && st.mode === 2;
   $('.country', s).oninput = refreshQuote;
@@ -913,9 +914,9 @@ $('#continue').onclick = () => {
   for (const s of addressSections) {
     if (saved.get(s).mode === 2) {
       const country = $('.country select', s);
-      if (!country.value) return fail(country, 'Выберите страну');
+      if (!country.value) return fail($('#country-name'), 'Выберите страну');
       if (!checkout) continue;
-      const city = $('.country input', s);
+      const city = $('.country label input', s);
       if (!city.value.trim()) return fail(city, 'Заполните поле');
     }
     if (!endpoint(s))
@@ -985,7 +986,7 @@ for (const s of addressSections) {
   row.className = 'route-fields';
   caption.before(row);
   row.append(col, $('.mailbox', s));
-  col.append(caption, $('.address-input', s), $('.suggest', s));
+  col.append(caption, $('.address-input', s), $('.address-input + .suggest', s));
 }
 addressSections.forEach(updateAddress);
 desktop.onchange = resize;
@@ -1456,3 +1457,76 @@ picker.addEventListener('close', () => {
   cancelLookup();
 });
 $$('.pin').forEach((pin, i) => pin.setAttribute('aria-label', 'Почтовое отделение ' + offices[i]));
+
+function setupCountry(select) {
+  select.insertAdjacentHTML('afterend',
+    '<div class="country-choice"><label for="country-name">Страна получателя</label>' +
+    '<input id="country-name" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" placeholder="Выберите страну">' +
+    '<div class="suggest" id="country-list" role="listbox" aria-label="Страны" hidden></div></div>');
+  const input = $('#country-name'), list = $('#country-list');
+  const names = Array.from(select.options, o => o.value).filter(Boolean);
+  let index = -1;
+  function close() {
+    input.value = select.value;
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function choose(name) {
+    select.value = name;
+    input.setCustomValidity('');
+    close();
+    refreshQuote();
+  }
+  function highlight(i) {
+    list.children[index]?.classList.remove('highlight');
+    index = i;
+    const item = list.children[i];
+    if (!item) return;
+    item.classList.add('highlight');
+    input.setAttribute('aria-activedescendant', item.id);
+    item.scrollIntoView({block:'nearest'});
+  }
+  function open(query = '') {
+    const matches = names.filter(name => name.toLowerCase().includes(query.trim().toLowerCase()));
+    list.replaceChildren();
+    index = -1;
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'true');
+    list.hidden = false;
+    matches.forEach((name, i) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.tabIndex = -1;
+      row.id = 'country-option-' + i;
+      row.setAttribute('role','option');
+      row.setAttribute('aria-selected', String(name === select.value));
+      row.textContent = name;
+      row.onclick = () => choose(name);
+      list.append(row);
+    });
+    if (!matches.length) list.textContent = 'Страна не найдена';
+    list.scrollTop = 0;
+    if (query && matches.length) highlight(0);
+    else if (select.value && matches.includes(select.value)) highlight(matches.indexOf(select.value));
+  }
+  list.onmousedown = e => e.preventDefault();
+  input.onfocus = () => { open(); input.select(); };
+  input.onclick = () => { if (list.hidden) open(); if (input.value === select.value) input.select(); };
+  input.oninput = () => open(input.value);
+  input.onblur = close;
+  input.onkeydown = e => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (list.hidden) open();
+      else if (list.children.length) choose(list.children[Math.max(0,index)].textContent);
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (list.hidden) open();
+      const n = list.children.length;
+      if (n) highlight(index < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (index + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+    }
+  };
+}
