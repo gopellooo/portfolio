@@ -1603,3 +1603,9 @@ button:disabled {
 #picker .pin span{display:none}
 #picker .pin[aria-pressed=true] span{display:flex}
 }
+
+.country select{display:block;width:100%;height:44px;margin-top:8px;padding:0 12px;border:2px solid #dcdce8;border-radius:8px;background:white;color:var(--ink);font:400 16px/20px Golos,Arial,sans-serif}
+.country select:invalid{color:#858699}
+.country select option{color:var(--ink)}
+.country select:focus{outline:none;border-color:var(--blue)}
+.country [hidden],.route-fields[hidden]{display:none!important}

@@ -18,6 +18,7 @@ const money = (kopecks) => currency.format(kopecks / 100) + ' ₽';
 
 function endpoint(section) {
   const { mode, branch, entries } = saved.get(section);
+  if (mode === 2 && !checkout) return $('.country select', section).value;
   if (mode === 1) return branch === null ? '' : 'Москва';
   const entry = entries[mode];
   if (!entry?.confirmed) return '';
@@ -430,7 +431,7 @@ function chooseRate(rate) {
     refreshQuote();
     if (missing) {
       missing.scrollIntoView({ block: 'center' });
-      $('.address-input input', missing).focus();
+      $(saved.get(missing).mode === 2 && !checkout ? '.country select' : '.address-input input', missing).focus();
     }
   };
   modal.showModal();
@@ -486,7 +487,7 @@ function paint() {
         saved.get(s).mode === 3
           ? 'По телефону'
           : saved.get(s).mode === 2
-            ? $('.country input', s).value
+            ? $('.country select', s).value
             : endpoint(s),
       )
       .join(' — ');
@@ -545,12 +546,20 @@ for (const [i, s] of addressSections.entries()) {
   $('.address-input', s).insertAdjacentHTML(
     'beforebegin',
     '<div class="country" hidden>' +
-      field('Страна') +
+      '<label>Страна<select required><option value="">Выберите страну</option></select></label>' +
       field('Населённый пункт') +
       '</div><p class="caption" id="address-caption-' +
       s.dataset.kind +
       '"></p>',
   );
+  if (s === dest) {
+    const countries = new Intl.DisplayNames(['ru'], { type: 'region' });
+    const codes = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW';
+    const picker = $('.country select', s);
+    for (const name of codes.split(' ').map(code => countries.of(code)).sort((a,b) => a.localeCompare(b,'ru')))
+      picker.add(new Option(name, name));
+    picker.onchange = refreshQuote;
+  }
   $('.address-input', s).insertAdjacentHTML('afterend', '<div class="suggest" hidden></div>');
   s.insertAdjacentHTML(
     'beforeend',
@@ -767,7 +776,6 @@ function updateAddressHelper(s) {
       s === origin ? 'Отнесите посылку в это отделение' : 'Получатель заберёт посылку в этом отделении';
   if (st.mode === 1 && st.branch === null && typed) message = 'Выберите отделение из списка или на карте';
   if (st.mode === 3 && !endpoint(s)) message = 'Введите номер телефона получателя';
-  if (st.mode === 2 && !checkout && !endpoint(s)) message = 'Введите полный адрес для более точного расчёта';
   helper.textContent = message;
   helper.hidden = !message;
 }
@@ -814,6 +822,9 @@ function decorate(s) {
   $('.mailbox', s).hidden = !st.box;
   $('.more', s).hidden = !checkout;
   $('.country', s).hidden = st.mode !== 2;
+  $('.country input', s).closest('label').hidden = !checkout;
+  const row = $('.route-fields', s);
+  if (row) row.hidden = !checkout && st.mode === 2;
   $('.country', s).oninput = refreshQuote;
   const caption = $('.caption', s);
   const addressField = $('.address-input input', s);
@@ -900,8 +911,13 @@ $('#continue').onclick = () => {
     return;
   }
   for (const s of addressSections) {
-    if (saved.get(s).mode === 2)
-      for (const x of $$('.country input', s)) if (!x.value.trim()) return fail(x, 'Заполните поле');
+    if (saved.get(s).mode === 2) {
+      const country = $('.country select', s);
+      if (!country.value) return fail(country, 'Выберите страну');
+      if (!checkout) continue;
+      const city = $('.country input', s);
+      if (!city.value.trim()) return fail(city, 'Заполните поле');
+    }
     if (!endpoint(s))
       return fail($('.address-input input', s), 'Укажите адрес или корректный номер телефона');
     if (checkout) {
