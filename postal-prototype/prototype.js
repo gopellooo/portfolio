@@ -1,7 +1,7 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const picker = $('#picker');
-const offices = ['125368', '125364', '125360', '125362'];
+const offices = ['125368', '125364', '125360', '125362', '115088'];
 let activeSection;
 let selectedOffice = null;
 const saved = new WeakMap();
@@ -196,7 +196,7 @@ addressSections.forEach((section) => {
     refreshQuote();
   };
   function commitInput() {
-    if (input.hidden) return;
+    if (input.hidden || state.ignoreBlur) return;
     const value = state.mode === 0 ? stripPostalPrefix(input.value.trim()) : input.value.trim();
     if (state.mode === 1) state.branch = officeIndexForInput(value);
     const confirmed =
@@ -219,6 +219,7 @@ addressSections.forEach((section) => {
   });
   $('.remove', section).onclick = () => {
     if (state.mode === 1) state.branch = null;
+    state.manual = null;
     state.entries[state.mode] = null;
     refresh();
     input.focus();
@@ -341,13 +342,14 @@ const streets = [
   'ул. Свободы, 36',
   'ул. Героев Панфиловцев, 10',
   'ул. Вишнёвая, 2',
+  'ул. Угрешская, д. 12, стр. 4',
 ];
 function courierSides() {
   return addressSections.filter((s) => saved.get(s).mode === 0);
 }
 function nearby(value) {
   if (!value) return null;
-  const patterns = [/новопесчан/i, /свободы/i, /панфиловцев/i, /вишн[её]в/i];
+  const patterns = [/новопесчан/i, /свободы/i, /панфиловцев/i, /вишн[её]в/i, /угрешск/i];
   const i = patterns.findIndex((p) => p.test(value.toLowerCase()));
   return i < 0 ? null : i;
 }
@@ -577,44 +579,160 @@ for (const [i, s] of addressSections.entries()) {
   }
   const input = $('.address-input input', s),
     suggest = $('.suggest', s);
+  const history = [['обл Тверская, ргт. Пено', 'г Москва', 'г Москва, ул. Ленина, д.1'], []];
+  const clean = (x) => x.toLowerCase().replaceAll('ё', 'е');
+  let active = -1;
+  suggest.id = 'suggest-' + s.dataset.kind;
+  input.setAttribute('aria-controls', suggest.id);
+  function hideList() {
+    suggest.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+  function remember(v) {
+    const i = st.mode;
+    history[i] = [v, ...history[i].filter((x) => x !== v)].slice(0, 4);
+  }
+  function choose(v) {
+    const branch = st.mode === 1 ? officeIndexForInput(v) : null;
+    if (st.mode === 1 && branch === null) return;
+    st.ignoreBlur = true;
+    input.blur();
+    st.ignoreBlur = false;
+    if (st.mode === 1) st.branch = branch;
+    st.entries[st.mode] = { text: v, confirmed: true };
+    remember(v);
+    hideList();
+    updateAddress(s);
+    refreshQuote();
+  }
   function list() {
-    const q = input.value.toLowerCase().trim();
+    hideList();
+    if (st.mode > 1 || input.hidden) return;
+    const q = clean(input.value.trim());
     const options =
       st.mode === 1
-        ? offices.map((o, j) => o + ' · Москва, ' + streets[j])
+        ? offices.map((o, i) => o + ' · Москва, ' + streets[i])
         : [
-            ...new Set([
-              ...(st.history || []),
-              ...Object.values(contacts),
-              'г. Санкт-Петербург, ул. Ленина, д. 105/12',
-              'г. Москва, ул. Грина, д. 24',
-            ]),
+            '115088 г. Москва, ул. Угрешская, д. 12, стр. 4',
+            'обл. Московская',
+            'г. Москва',
+            'край Краснодарский, р-н Мостовский',
+            'обл. Омская, р-н Москаленский',
+            ...Object.values(contacts),
+            'г. Санкт-Петербург, ул. Ленина, д. 105/12',
+            'г. Москва, ул. Грина, д. 24',
           ];
+    const matches = (x) => clean(x).includes(q);
+    const recent = history[st.mode].filter(matches);
+    const results = [...new Set(options.filter((x) => matches(x) && !recent.includes(x)))];
     suggest.replaceChildren();
-    if (st.mode < 2)
-      options.forEach((v, j) => {
-        if (!v.toLowerCase().includes(q)) return;
-        const b = document.createElement('button');
-        b.textContent = v;
-        b.onpointerdown = (e) => e.preventDefault();
-        b.onclick = () => {
-          input.value = v;
-          input.blur();
-          if (st.mode === 1) st.branch = j;
-          st.entries[st.mode] = { text: v, confirmed: true };
-          updateAddress(s);
-          refreshQuote();
-          suggest.hidden = true;
-        };
-        suggest.append(b);
+    function action(text, fn, cls = '', parent = suggest) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = fn;
+      let start = 0,
+        at;
+      while (!cls && q && (at = clean(text).indexOf(q, start)) !== -1) {
+        b.append(text.slice(start, at));
+        let strong = document.createElement('strong');
+        strong.textContent = text.slice(at, at + q.length);
+        b.append(strong);
+        start = at + q.length;
+      }
+      b.append(text.slice(start));
+      parent.append(b);
+    }
+    function manual() {
+      hideList();
+      st.ignoreBlur = true;
+      input.blur();
+      st.ignoreBlur = false;
+      openManual(s, (text, index) => {
+        if (st.mode === 1) {
+          const branch = offices.indexOf(index);
+          if (branch === -1) {
+            openMap(s);
+            query.value = '';
+            query.oninput();
+            $('#hint').textContent = 'Выберите отделение для адреса ' + text;
+            return;
+          }
+          st.entries[0] = { text, confirmed: true };
+          choose(index + ' · Москва, ' + streets[branch]);
+        } else choose(text);
       });
-    suggest.hidden = !suggest.childElementCount;
+    }
+    if (!recent.length && !results.length) {
+      const msg = document.createElement('div');
+      msg.className = 'no-match';
+      msg.append(
+        'Мы не можем найти какой-либо объект по указанному запросу.',
+        document.createElement('br'),
+        'Воспользуйтесь ',
+      );
+      suggest.append(msg);
+      action('ручным вводом адреса', manual, 'inline-manual', msg);
+    } else {
+      action('Ручной ввод адреса', manual, 'manual-link');
+      if (recent.length) {
+        const label = document.createElement('div');
+        label.className = 'history-title';
+        label.textContent = 'История';
+        suggest.append(label);
+        recent.forEach((v) => action(v, () => choose(v)));
+        if (results.length) suggest.append(document.createElement('hr'));
+      }
+      results.forEach((v) => action(v, () => choose(v)));
+    }
+    $$('button', suggest).forEach((b, i) => {
+      b.id = suggest.id + '-' + i;
+      b.tabIndex = -1;
+    });
+    suggest.hidden = false;
+    suggest.scrollTop = 0;
+    input.setAttribute('aria-expanded', 'true');
   }
   input.addEventListener('focus', list);
+  input.addEventListener('click', list);
   input.addEventListener('input', list);
+  input.addEventListener(
+    'keydown',
+    (e) => {
+      if (st.mode > 1) return;
+      if (e.key === 'Escape') {
+        hideList();
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (suggest.hidden) list();
+        const buttons = $$('button', suggest);
+        active =
+          active === -1
+            ? e.key === 'ArrowDown'
+              ? 0
+              : buttons.length - 1
+            : (active + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons.forEach((b, i) => b.classList.toggle('highlight', i === active));
+        input.setAttribute('aria-activedescendant', buttons[active].id);
+        buttons[active].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && active !== -1 && !suggest.hidden) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        $$('button', suggest)[active].click();
+      }
+    },
+    true,
+  );
   input.addEventListener('blur', () => {
-    suggest.hidden = true;
-    if (input.value.trim() && st.mode === 0) st.history = [input.value, ...(st.history || [])].slice(0, 4);
+    hideList();
+    if (!st.ignoreBlur && st.mode < 2 && input.value.trim() && (st.mode === 0 || st.branch !== null))
+      remember(input.value.trim());
   });
 }
 function updateAddressHelper(s) {
@@ -1024,3 +1142,105 @@ next.onclick = () => strip.scrollTo({ left: strip.scrollWidth, behavior: 'smooth
 strip.onscroll = pager;
 window.addEventListener('resize', pager);
 pager();
+
+const manualDialog = $('#manual'),
+  manualForm = $('form', manualDialog),
+  parts = Array.from({ length: 8 }, (_, i) => $('#part' + i)),
+  absent = $$('.absent input', manualDialog);
+let saveManual;
+function postalCode() {
+  const place = [parts[0], parts[2], parts[3]].map((x) => x.value.trim()).join(' ');
+  let branch = /москв/i.test(place) ? nearby(parts[4].value) : null;
+  parts[7].value = branch === null ? '' : offices[branch];
+}
+function openManual(s, onSave) {
+  const state = saved.get(s),
+    cached = state.manual;
+  const raw = $('.address-input input', s).value;
+  manualForm.reset();
+  saveManual = (text, code) => {
+    state.manual = { values: parts.map((x) => x.value), absent: absent.map((x) => x.checked) };
+    onSave(text, code);
+  };
+  const city = /моск|^115088|^12536/i.test(raw) ? 'г. Москва' : '';
+  const street = streets.find((v, i) => raw.includes(offices[i]) || nearby(raw) === i);
+  const preset = [city, '', city, '', street?.split(',')[0] || '', street?.split(', ')[1] || '', ''];
+  parts.slice(0, 7).forEach((el, i) => {
+    el.value = cached?.values[i] ?? preset[i];
+    el.disabled = false;
+    el.removeAttribute('aria-invalid');
+    el.nextElementSibling.hidden = !el.value;
+  });
+  absent.forEach((box, i) => {
+    box.checked = cached?.absent[i] || false;
+    parts[5 + i].disabled = box.checked;
+  });
+  $('[role=alert]', manualDialog).textContent = '';
+  postalCode();
+  manualDialog.showModal();
+  parts[0].focus();
+}
+parts.slice(0, 7).forEach((el, i) => {
+  const btn = el.nextElementSibling;
+  el.oninput = () => {
+    btn.hidden = !el.value;
+    el.removeAttribute('aria-invalid');
+    postalCode();
+  };
+  btn.onclick = () => {
+    el.value = '';
+    el.oninput();
+    el.focus();
+  };
+  if (!i)
+    el.onblur = () => {
+      if (/^(г\.?\s*)?(москва|санкт-петербург|севастополь)$/i.test(el.value.trim()) && !parts[2].value) {
+        parts[2].value = el.value;
+        parts[2].oninput();
+      }
+    };
+});
+absent.forEach((box, i) => {
+  box.onchange = () => {
+    const el = parts[5 + i];
+    el.disabled = box.checked;
+    if (box.checked) el.value = '';
+    el.oninput();
+    if (!box.checked) el.focus();
+  };
+});
+$('.manual-close').onclick = $('.manual-cancel').onclick = () => manualDialog.close();
+manualForm.onsubmit = (e) => {
+  e.preventDefault();
+  const [region, district, city, village, street, house, flat] = parts.map((x) => x.value.trim());
+  const missing = !region ? 0 : !city && !village ? 2 : !street ? 4 : !house && !absent[0].checked ? 5 : -1;
+  if (missing >= 0) {
+    parts[missing].setAttribute('aria-invalid', 'true');
+    parts[missing].focus();
+    $('[role=alert]', manualDialog).textContent = [
+      'Укажите субъект РФ',
+      '',
+      'Укажите город или населённый пункт',
+      '',
+      'Укажите улицу',
+      'Укажите номер дома или выберите «Отсутствует»',
+    ][missing];
+    return;
+  }
+  const prefix = (v, p, pattern) => (!v || pattern.test(v) ? v : p + v);
+  const norm = (v) => v.toLowerCase().replace(/^г\.?\s*/, '');
+  const text = [
+    norm(city) === norm(region) ? '' : region,
+    district,
+    prefix(city, 'г. ', /^г[ .]/i),
+    village,
+    prefix(street, 'ул. ', /^(ул|пер|пр|наб|б-р|ш|аллея|площадь|тракт|пл)[ .-]/i),
+    prefix(house, 'д. ', /^(д|дом)[ .]/i),
+    prefix(flat, 'кв. ', /^кв[ .]/i),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  postalCode();
+  manualDialog.close();
+  saveManual(text, parts[7].value);
+};
