@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=27" />
+    <link rel="stylesheet" href="./prototype.css?v=28" />
     <script defer src="./prototype.js?v=27"></script>
   </head>
   <body>
@@ -29,9 +29,8 @@
           <h1>Оформить отправление</h1>
           <p class="subtitle">Рассчитайте срок и стоимость доставки</p>
         </section>
-        <section class="shipment" aria-labelledby="shipment-title">
-          <h2 id="shipment-title">Тип отправления</h2>
-          <div class="shipment-options" role="group" aria-labelledby="shipment-title">
+        <section class="shipment">
+          <div class="shipment-options" role="group" aria-label="Тип отправления">
             <button type="button" aria-pressed="true"><img src="assets/box.svg" alt="">Посылка</button>
             <button type="button" aria-pressed="false" disabled><img src="assets/letter.svg" alt="">Письмо</button>
           </div>
