@@ -35,8 +35,9 @@ function refreshQuote() {
   const locations = addressSections.map(endpoint);
   const hasRoute = locations.every(Boolean);
   const hasValue = readDeclaredValue() !== null;
-  const ready =
-    hasRoute && hasValue && ($('#custom').hidden || $$('#custom input').every((x) => x.value > 0));
+  const ready = hasRoute && hasValue && massValue() > 0;
+  rates.forEach((r) => (r.disabled = !hasRoute));
+  $('#promo').hidden = !hasRoute;
   $('#route-prompt').textContent = hasRoute
     ? 'Введите ценность отправления, чтобы увидеть расчёт.'
     : hasValue
@@ -48,12 +49,12 @@ function refreshQuote() {
   if (!ready) return paint();
   const rate = $('.rates [aria-pressed=true]').dataset;
   const base = Number(rate.base);
-  const discount = Math.round(base * 0.15);
+  const discount = base - Number(rate.price);
   const total = money(base - discount);
   $('#total').textContent = $('#fare').textContent = total;
   $('#route').textContent = locations.join(' — ');
   $('#rate-name').textContent = courierSides().length ? 'Пересылка' : rate.name;
-  $('#eta').textContent = 'В течение ' + rate.days + ' дней';
+  $('#eta').textContent = rate.days;
   $('#base').textContent = money(base);
   $('#discount').textContent = '– ' + money(discount);
   $('#bonus-value').textContent =
@@ -331,9 +332,7 @@ const [origin, dest] = addressSections;
 const desktop = matchMedia('(min-width: 960px)');
 const field = (name, type = 'text') =>
   '<label>' + name + '<input autocomplete="off" type="' + type + '"></label>';
-$('#custom').innerHTML = ['Длина, см', 'Ширина, см', 'Высота, см', 'Вес, кг']
-  .map((n) => field(n, 'number'))
-  .join('');
+$('#custom').innerHTML = ['Длина, см', 'Ширина, см', 'Высота, см'].map((n) => field(n, 'number')).join('');
 const summary = $$('.summary'),
   rates = $$('.rates button');
 
@@ -384,7 +383,7 @@ function chooseRate(rate) {
     ? 'Где нужен курьер?'
     : 'Перейти на тариф «' + rate.dataset.name + '»?';
   $('#change-note').textContent = toCourier
-    ? 'Доплата 700 ₽ за маршрут, даже если курьер нужен с обеих сторон.'
+    ? 'Стоимость по тарифу «Курьер экспресс» — от 715,70 ₽.'
     : 'Курьера заменят отделения. Проверьте их после перехода. Адреса сохранятся.';
   const changes = [];
   for (const s of addressSections) {
@@ -443,7 +442,7 @@ function syncRoute() {
 
   select(home ? rates[2] : lastOfficeRate);
   const detail = !home
-    ? 'Забор или доставка по адресу'
+    ? 'Курьером от двери до двери'
     : sides.length === 2
       ? 'От двери до двери'
       : sides[0] === origin
@@ -451,11 +450,18 @@ function syncRoute() {
         : 'Курьер доставит посылку получателю';
   $('small', rates[2]).textContent = detail;
 
-  $('#courier-fee').hidden = !home;
+  $('#courier-fee').hidden = true;
   $('#rate-name').textContent = home ? 'Пересылка' : lastOfficeRate.dataset.name;
 }
+function massValue() {
+  return Number(
+    $('#mass')
+      .value.replace(/\s*кг$/, '')
+      .replace(',', '.'),
+  );
+}
 function weight() {
-  return letter() ? '20 г' : $('#custom').hidden ? '0,2 кг' : ($$('#custom input')[3].value || '0') + ' кг';
+  return massValue().toLocaleString('ru-RU') + ' кг';
 }
 const letter = () => $('.parcel .type button:last-child').ariaPressed === 'true';
 function paint() {
@@ -468,12 +474,9 @@ function paint() {
   if (!ready) $('#total').textContent = '— ₽';
   if (ready) {
     const rate = $('.rates [aria-pressed=true]').dataset;
-    const amount =
-      Math.round(rate.base * 0.85) +
-      (courierSides().length ? 70000 : 0) +
-      (checkout && $('#express').checked ? 21930 : 0);
+    const amount = Number(rate.price) + (checkout && $('#express').checked ? 21930 : 0);
     $('#total').textContent = money(amount);
-    $('#eta').textContent = 'В течение ' + rate.days + ' дней';
+    $('#eta').textContent = rate.days;
     $('#route').textContent = addressSections
       .map((s) =>
         saved.get(s).mode === 3
@@ -506,9 +509,8 @@ function paint() {
   summary[1].querySelector('p').textContent =
     $('.rates [aria-pressed=true]').dataset.name +
     ', ' +
-    'до ' +
     $('.rates [aria-pressed=true]').dataset.days +
-    ' дней. ' +
+    '. ' +
     $('.rates [aria-pressed=true] small').textContent;
 }
 $('.search img').setAttribute('alt', 'Моё местоположение');
@@ -557,15 +559,20 @@ for (const [i, s] of addressSections.entries()) {
       field(i ? 'Телефон' : 'Телефон <span>(необязательно)</span>', 'tel') +
       '</div><label><input type="checkbox" role="switch">Уведомление получателю<img src="assets/step-help.svg" title="Получатель получит уведомление об отправлении" alt=""></label></div>',
   );
-  $('.another',s).onclick=()=>openMap(s);
-  for(const [button,body] of [['.book','.slots'],['.call-courier','.details']]){
-    const trigger=$(button,s), panel=$(body,s), title=trigger.textContent;
-    trigger.setAttribute('aria-expanded','false');
-    trigger.onclick=()=>{
-      panel.hidden=!panel.hidden;
-      trigger.setAttribute('aria-expanded',String(!panel.hidden));
-      trigger.textContent=panel.hidden?title:'Свернуть';
-      if(!panel.hidden)$('input',panel).focus();
+  $('.another', s).onclick = () => openMap(s);
+  for (const [button, body] of [
+    ['.book', '.slots'],
+    ['.call-courier', '.details'],
+  ]) {
+    const trigger = $(button, s),
+      panel = $(body, s),
+      title = trigger.textContent;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.onclick = () => {
+      panel.hidden = !panel.hidden;
+      trigger.setAttribute('aria-expanded', String(!panel.hidden));
+      trigger.textContent = panel.hidden ? title : 'Свернуть';
+      if (!panel.hidden) $('input', panel).focus();
     };
   }
   const input = $('.address-input input', s),
@@ -616,11 +623,18 @@ function updateAddressHelper(s) {
     entry = st.entries[st.mode];
   const typed = entry?.text.trim(),
     full = st.mode === 0 && !!typed && entry.confirmed;
+  for (const chip of $$('.tags button', s)) {
+    const value = contacts[chip.textContent.trim()];
+    chip.ariaPressed = String(
+      !!value &&
+        (st.mode === 1 ? st.branch !== null && nearby(value) === st.branch : full && typed === value),
+    );
+  }
   $('.tags', s).hidden = st.mode > 1 || !!st.box;
   $('.change', s).hidden = !full;
   let message = !checkout && st.mode < 2 ? 'Введите полный адрес для более точного расчёта' : '';
   if (st.mode === 0 && typed)
-    message = full ? 'Доставим курьером +700 ₽' : 'Введите полный адрес для более точного расчёта';
+    message = full ? 'Доставим курьером' : 'Введите полный адрес для более точного расчёта';
   if (st.mode === 1 && st.branch !== null)
     message =
       s === origin ? 'Отнесите посылку в это отделение' : 'Получатель заберёт посылку в этом отделении';
@@ -695,18 +709,19 @@ function decorate(s) {
     bs[0].parentElement.hidden = checkout && st.mode === 2;
   }
   $('.near', s).hidden = i || !checkout || (!st.box && !endpoint(s));
-  $('.office-card',s).hidden=!b||st.box;
-  $('.courier-card',s).hidden=b||st.box;
-  if(st.box)$('.near',s).hidden=true;
-  const card=$('.office-card',s);
-  if(card.dataset.branch!==String(st.branch)){
-    card.dataset.branch=String(st.branch);
-    $('.slots input',card).value='';
-    $('.slots',card).hidden=true;
-    $('.book',card).textContent='Записаться в отделение';
-    $('.book',card).setAttribute('aria-expanded','false');
+  $('.office-card', s).hidden = !b || st.box;
+  $('.courier-card', s).hidden = b || st.box;
+  if (st.box) $('.near', s).hidden = true;
+  const card = $('.office-card', s);
+  if (card.dataset.branch !== String(st.branch)) {
+    card.dataset.branch = String(st.branch);
+    $('.slots input', card).value = '';
+    $('.slots', card).hidden = true;
+    $('.book', card).textContent = 'Записаться в отделение';
+    $('.book', card).setAttribute('aria-expanded', 'false');
   }
-  $('p',card).textContent=b&&st.branch!==null?offices[st.branch]+' · г. Москва, '+streets[st.branch]:'';
+  $('p', card).textContent =
+    b && st.branch !== null ? offices[st.branch] + ' · г. Москва, ' + streets[st.branch] : '';
 
   if (b && st.branch !== null)
     $('.branch-label', s).textContent = offices[st.branch] + ' · Москва, ' + streets[st.branch];
@@ -751,9 +766,7 @@ function fail(el, msg) {
   el.addEventListener('input', () => el.setCustomValidity(''), { once: true });
 }
 $('#continue').onclick = () => {
-  if (!$('#custom').hidden) {
-    for (const x of $$('#custom input')) if (!(x.value > 0)) return fail(x, 'Укажите значение больше нуля');
-  }
+  if (!(massValue() > 0)) return fail($('#mass'), 'Укажите вес в килограммах');
   if (readDeclaredValue() === null) {
     validateValue();
     declaredField.focus();
@@ -812,11 +825,11 @@ $$('#extras .segments button, .pay button').forEach(
 );
 function packageChange() {
   $('.sizes').hidden = letter();
-  $('#custom').hidden = letter() || $('.sizes button').ariaPressed !== 'true';
+  $('#pages').hidden = letter();
   refreshQuote();
 }
 $$('.parcel .choice button').forEach((b) => b.addEventListener('click', packageChange));
-$('#custom').oninput = refreshQuote;
+
 function resize() {
   $('h1').textContent = desktop.matches ? 'Оформить посылку или письмо' : 'Оформить отправление';
   addressSections.forEach(decorate);
@@ -937,3 +950,77 @@ for (const input of $$(
     input.focus();
   };
 }
+
+const mass = $('#mass'),
+  clearMass = $('#clear-mass');
+mass.onfocus = () => (mass.value = mass.value.replace(/\s*кг$/, ''));
+mass.oninput = () => {
+  clearMass.hidden = !mass.value;
+  mass.setCustomValidity('');
+  refreshQuote();
+};
+mass.onblur = () => {
+  if (massValue() > 0) mass.value = weight();
+  else if (mass.value) mass.setCustomValidity('Укажите вес больше нуля');
+  refreshQuote();
+};
+clearMass.onclick = () => {
+  mass.value = '';
+  mass.oninput();
+  mass.focus();
+};
+const strip = $('.sizes'),
+  custom = $('.sizes button'),
+  modal = $('#dimensions'),
+  fields = $$('#custom input');
+let savedSize = [];
+const err = document.createElement('p');
+err.setAttribute('role', 'alert');
+$('#custom').append(err);
+fields.forEach((x) => {
+  x.placeholder = 'см';
+  x.min = '0.01';
+  x.step = 'any';
+  x.inputMode = 'decimal';
+  x.oninput = () => {
+    err.textContent = '';
+    x.removeAttribute('aria-invalid');
+  };
+});
+custom.onclick = () => {
+  fields.forEach((f, i) => {
+    f.value = savedSize[i] || '';
+    f.removeAttribute('aria-invalid');
+    f.dispatchEvent(new Event('input'));
+  });
+  modal.showModal();
+  fields[0].focus();
+};
+$('#dismiss-size').onclick = () => modal.close();
+$('#dimensions form').onsubmit = (e) => {
+  e.preventDefault();
+  const invalid = fields.find((x) => !(x.valueAsNumber > 0));
+  if (invalid) {
+    err.textContent = 'Необходимо указать габариты';
+    invalid.setAttribute('aria-invalid', 'true');
+    invalid.focus();
+    return;
+  }
+  savedSize = fields.map((f) => f.value);
+  $('span', custom).textContent = savedSize.join('×') + ' см';
+  select(custom);
+  modal.close();
+  refreshQuote();
+};
+const [prev, next] = $$('#pages button');
+function pager() {
+  let end = strip.scrollWidth - strip.clientWidth;
+  prev.disabled = strip.scrollLeft < 2;
+  next.disabled = strip.scrollLeft >= end - 2;
+  $('#pages').classList.toggle('last', strip.scrollLeft > end / 2);
+}
+prev.onclick = () => strip.scrollTo({ left: 0, behavior: 'smooth' });
+next.onclick = () => strip.scrollTo({ left: strip.scrollWidth, behavior: 'smooth' });
+strip.onscroll = pager;
+window.addEventListener('resize', pager);
+pager();

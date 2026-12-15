@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Оформить отправление</title>
-    <link rel="stylesheet" href="./prototype.css?v=23" />
-    <script defer src="./prototype.js?v=23"></script>
+    <link rel="stylesheet" href="./prototype.css?v=24" />
+    <script defer src="./prototype.js?v=24"></script>
   </head>
   <body>
     <main>
@@ -43,15 +43,16 @@
               ><span>26×18×10 см</span></button
             ><button aria-pressed="false">
               <img class="art" src="./assets/medium.png?v=8" alt="" /><b>Размер M</b
-              ><span>26×18×10 см</span></button
+              ><span>30×23×17 см</span></button
             ><button aria-pressed="false">
               <img class="art" src="./assets/large.png?v=8" alt="" /><b>Размер L</b
               ><span>40×29×19 см</span></button
             ><button aria-pressed="false">
               <img class="art" src="./assets/xl.png?v=8" alt="" /><b>Размер XL</b><span>50×36×23 см</span>
             </button>
-          </div>
-          <div id="custom" hidden></div>
+          <button aria-pressed="false"><img class="art" src="assets/bag.png" alt=""><b>Размер S</b><span>55×20×40 см</span><em>Для ручной клади</em></button><button aria-pressed="false"><img class="art" src="assets/bag.png" alt=""><b>Размер M</b><span>65×25×45 см</span><em>Для отпуска</em></button><button aria-pressed="false"><img class="art" src="assets/bag.png" alt=""><b>Размер L</b><span>75×30×50 см</span><em>Для долгих путешествий</em></button></div>
+<nav id="pages" aria-label="Прокрутка размеров"><button aria-label="Назад">‹</button><i></i><i></i><button aria-label="Вперёд">›</button></nav>
+<div class="measure"><div>
           <label for="value">Ценность <img src="./assets/question.svg" alt="" /></label>
           <div class="field">
             <input
@@ -65,7 +66,7 @@
               <img src="./assets/clear.svg" alt="" />
             </button>
           </div>
-          <p id="value-message" hidden></p>
+          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="2 кг" placeholder="кг"><button class="remove" id="clear-mass" aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
           <div class="notice">
             <img src="./assets/wallet.svg" alt="" />
             <p>Вес и габариты уточним при приёме в отделении, цена может измениться</p>
@@ -148,15 +149,7 @@
         </div>
         <section class="delivery">
           <h2>Вид доставки</h2>
-          <div class="rates choice" role="group" aria-label="Вид доставки">
-            <button aria-pressed="true" data-name="Базовый" data-base="25400" data-days="7">
-              Базовый, 7 дня<small>От пункта отправки до пункта выдачи</small><strong>от 68 ₽</strong>
-            </button>
-            <button aria-pressed="false" data-name="Экспресс" data-base="36000" data-days="4">
-              Экспресс, 4 дня<small>От пункта отправки до пункта выдачи</small><strong>от 180 ₽</strong>
-            </button>
-            <button aria-pressed="false" data-name="Курьер" data-base="25400" data-days="2">Курьер, 2 дня<small>От двери до двери</small><strong>+700 ₽ за маршрут</strong></button>
-          </div>
+          <p id="promo" hidden>Цены указаны с учётом вашей персональной скидки</p><div class="rates choice" role="group" aria-label="Вид доставки"><button aria-pressed="true" data-name="Базовый" data-base="46899" data-price="39865" data-days="1–2 дня" disabled><b>−15%</b>Базовый<span>1–2 дня</span><small>От пункта отправки до пункта выдачи</small><strong>от 398,65 ₽</strong><del>468,99 ₽</del></button><button aria-pressed="false" data-name="Экспресс" data-base="49600" data-price="42160" data-days="1 день" disabled><b>−15%</b>Экспресс<span>1 день</span><small>От пункта отправки до пункта выдачи</small><strong>от 421,60 ₽</strong><del>496,00 ₽</del></button><button aria-pressed="false" data-name="Курьер экспресс" data-base="84200" data-price="71570" data-days="1 день" disabled><b>−15%</b>Курьер экспресс<span>1 день</span><small>Курьером от двери до двери</small><em>Бесплатная упаковка</em><strong>от 715,70 ₽<img src="assets/step-help.svg" alt="Стоимость включает курьера"></strong><del>842,00 ₽</del></button></div>
           <p>Сроки доставки указаны без учёта дня приёма</p>
         </section>
         <section id="extras" hidden>
@@ -311,5 +304,5 @@
         </div>
       </div>
     </dialog>
-  <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog><dialog id="route-change" aria-labelledby="change-heading"><h2 id="change-heading"></h2><p id="change-note"></p><div id="route-options"></div><div class="row"><button onclick="this.closest('dialog').close()">Отмена</button><button class="primary" id="change-confirm"></button></div></dialog></body>
+  <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog><dialog id="route-change" aria-labelledby="change-heading"><h2 id="change-heading"></h2><p id="change-note"></p><div id="route-options"></div><div class="row"><button onclick="this.closest('dialog').close()">Отмена</button><button class="primary" id="change-confirm"></button></div></dialog><dialog id="dimensions" aria-labelledby="dimension-title"><form novalidate><h2 id="dimension-title">Укажите свой размер посылки</h2><button type="button" aria-label="Закрыть" id="dismiss-size"><img src="assets/clear.svg" alt=""></button><div class="dimension-row"><img src="assets/dimensions.webp" alt="Длина, ширина и высота коробки"><div id="custom"></div></div><button class="primary">Сохранить</button></form></dialog></body>
 </html>
