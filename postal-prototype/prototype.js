@@ -772,7 +772,7 @@ function updateAddressHelper(s) {
   let message = !checkout && st.mode < 2 ? 'Введите полный адрес для более точного расчёта' : '';
   if (st.mode === 0 && typed)
     message = full ? 'Доставим курьером' : 'Введите полный адрес для более точного расчёта';
-  if (!checkout && s === origin && st.mode === 0) message = 'Заберёт курьер';
+  if (!checkout && s === origin && full) message = 'Заберёт курьер';
   if (st.mode === 1 && st.branch !== null)
     message =
       s === origin ? 'Отнесите посылку в это отделение' : 'Получатель заберёт посылку в этом отделении';
