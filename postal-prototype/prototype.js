@@ -127,6 +127,25 @@ $('#clear-value').onclick = () => {
   declaredField.focus();
 };
 
+function stripPostalPrefix(value) {
+  return value.replace(/^\s*\d{6}(?:\s*[·,;—-]\s*|\s+)(?=[а-яёa-z])/iu, '');
+}
+function officeIndexForInput(value) {
+  if (/^\d{6}$/.test(value)) {
+    const index = offices.indexOf(value);
+    return index < 0 ? null : index;
+  }
+  const normalize = text => stripPostalPrefix(text.toLowerCase().replace(/ё/g, 'е'))
+    .replace(/^(?:г\.?\s*)?москва(?:\s*[·,]\s*|\s+)/u, '')
+    .replace(/(?:^|[\s,])(?:ул(?:ица)?|дом|д)\.?(?=\s|[0-9])/gu, ' ')
+    .replace(/[\s.,·]+/g, '');
+  const normalized = normalize(value);
+  const indexInValue = value.match(/^\s*(\d{6})\b/u)?.[1];
+  const matches = streets.map((street, index) => normalize(street) === normalized ? index : -1)
+    .filter(index => index >= 0 && (!indexInValue || offices[index] === indexInValue));
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function updateAddress(section) {
   const state = saved.get(section);
   const index = state.mode;
@@ -142,7 +161,8 @@ function updateAddress(section) {
       ? ['Город или адрес отправителя', 'Индекс или адрес отделения']
       : ['Адрес в России', 'Индекс или адрес отделения', 'Страна и адрес получателя', '+7 (___) ___-__-__']
   )[index];
-  field.value = state.entries[index]?.text || '';
+  const entry = state.entries[index];
+  field.value = index === 0 && entry?.confirmed ? stripPostalPrefix(entry.text) : entry?.text || '';
   label.hidden = branch === null;
   label.textContent =
     branch === null
@@ -171,7 +191,8 @@ addressSections.forEach((section) => {
   };
   function commitInput() {
     if (input.hidden) return;
-    const value = input.value.trim();
+    const value = state.mode === 0 ? stripPostalPrefix(input.value.trim()) : input.value.trim();
+    if (state.mode === 1) state.branch = officeIndexForInput(value);
     const confirmed =
       input.type === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g, '')) : Boolean(value);
     state.entries[state.mode] = { text: value, confirmed };
@@ -191,7 +212,7 @@ addressSections.forEach((section) => {
     };
   });
   $('.remove', section).onclick = () => {
-    state.branch = null;
+    if (state.mode === 1) state.branch = null;
     state.entries[state.mode] = null;
     refresh();
     input.focus();
@@ -685,7 +706,7 @@ $('.search img').onclick = () => {
 $('#courier button').onclick = () => {
   const st = saved.get(activeSection);
   st.mode = 0;
-  st.entries[0] = { text: query.value.trim(), confirmed: true };
+  st.entries[0] = { text: stripPostalPrefix(query.value.trim()), confirmed: true };
   st.box = false;
   updateAddress(activeSection);
   refreshQuote();
