@@ -1504,11 +1504,13 @@ button:disabled {
 .parcel .sizes button{flex-basis:164px;height:192px;padding:16px}
 .sizes .art{height:104px}
 .sizes b{font-size:16px;line-height:20px}
-#pages{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 12px}
+#pages{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 12px;height:32px}
+#pages button:first-child{margin-right:12px}
+#pages button:last-child{margin-left:12px}
 #pages button{background:var(--soft);width:32px;height:32px;border-radius:50%;font:24px/32px Arial}
-#pages button:disabled{opacity:.35}
+#pages button:disabled{opacity:.5}
 #pages i{width:8px;height:8px;background:#f2f2fa;border-radius:50%}
-#pages:not(.last) i:first-of-type,#pages.last i:last-of-type{background:#c9d6ff}
+#pages:not(.last) i:first-of-type,#pages.last i:last-of-type{background:#c5d4ff}
 .measure{width:calc(50% - 8px)}
 .delivery .rates button{height:317px;padding:24px 12px;gap:6px}
 .delivery .rates button:disabled{height:250px}
@@ -1536,7 +1538,7 @@ button:disabled {
 .parcel .sizes em{position:absolute;top:-20px;left:-10px;z-index:1;transform:rotate(-4deg);background:#32333c;color:white;border-radius:8px;white-space:nowrap;padding:4px 8px;font:400 14px/18px Golos,Arial,sans-serif}
 .parcel .sizes button:last-child em{left:auto;right:2px}
 #pages button{display:grid;place-items:center;padding:0}
-#pages button img{width:18px;height:18px}
+#pages button img{display:block;width:18px;height:18px;margin:0}
 .route-fields>div:first-child{position:relative}
 .address .suggest{position:absolute;inset:auto 0 auto;z-index:20;margin:2px 0 0;background:white;max-height:min(300px,42dvh);overflow-y:auto;overscroll-behavior:contain;border-radius:8px;padding:0 0 8px;box-shadow:0 2px 6px #1013401a,0 8px 20px #10134014;scrollbar-color:#c5c8dc transparent;scrollbar-width:thin}
 .suggest::-webkit-scrollbar{width:8px}
