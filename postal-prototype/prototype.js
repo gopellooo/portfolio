@@ -139,8 +139,8 @@ function updateAddress(section) {
   field.type = !isOrigin && index === 3 ? 'tel' : 'text';
   field.placeholder = (
     isOrigin
-      ? ['Город или адрес отправителя', 'Адрес или индекс отделения']
-      : ['Адрес в России', 'Адрес или индекс отделения', 'Страна и адрес получателя', 'Номер телефона']
+      ? ['Город или адрес отправителя', 'Индекс или адрес отделения']
+      : ['Адрес в России', 'Индекс или адрес отделения', 'Страна и адрес получателя', '+7 (___) ___-__-__']
   )[index];
   field.value = state.entries[index]?.text || '';
   label.hidden = branch === null;
@@ -153,11 +153,6 @@ function updateAddress(section) {
   $('.change', section).hidden = branch === null;
   $('.remove', section).hidden = branch === null && !field.value;
   $('.map-link', section).hidden = !isOrigin && index > 1;
-  $('.helper', section).textContent =
-    field.type === 'tel'
-      ? 'Введите номер телефона получателя'
-      : 'Введите полный адрес для более точного расчёта';
-  $('.helper', section).hidden = Boolean(endpoint(section));
   decorate(section);
 }
 addressSections.forEach((section) => {
@@ -171,7 +166,7 @@ addressSections.forEach((section) => {
   input.oninput = () => {
     state.entries[state.mode] = { text: input.value, confirmed: false };
     $('.remove', section).hidden = !input.value;
-    $('.helper', section).hidden = false;
+    updateAddressHelper(section);
     refreshQuote();
   };
   function commitInput() {
@@ -459,6 +454,33 @@ for (const [i, s] of addressSections.entries()) {
     if (input.value.trim() && st.mode === 0) st.history = [input.value, ...(st.history || [])].slice(0, 4);
   });
 }
+function updateAddressHelper(s) {
+  const st = saved.get(s);
+  const helper = $('.helper', s);
+  const recipient = s === dest;
+  const entry = st.entries[st.mode];
+  const value = entry?.text.trim() || '';
+  const prompt = 'Введите полный адрес для более точного расчёта';
+  let message = '';
+  if (st.mode === 2) {
+    if (!checkout && !endpoint(s)) message = prompt;
+  } else if (st.mode === 1 && st.branch !== null) {
+    message = recipient
+      ? 'Получатель заберёт посылку в этом отделении'
+      : 'Отнесите посылку в это отделение';
+  } else if (st.mode === 0 && value) {
+    const hasHouse = /(?:^|[\s,])(?:д(?:ом)?\.?|корп(?:ус)?\.?|к\.)\s*\d/iu.test(value)
+      || /(?:,\s*|\s+)[0-9]+(?:[а-яa-z]|[/-]\d+)?(?:\s*,|$)/iu.test(value);
+    if (entry.confirmed && hasHouse) {
+      message = recipient ? 'Курьер доставит по этому адресу' : 'Заберёт курьер';
+    } else {
+      message = prompt;
+    }
+  }
+  helper.textContent = message;
+  helper.hidden = !message;
+}
+
 function decorate(s) {
   const i = s === dest,
     st = saved.get(s),
@@ -481,10 +503,14 @@ function decorate(s) {
   $('.country', s).oninput = refreshQuote;
   const caption = $('.caption', s);
   const addressField = $('.address-input input', s);
-  caption.textContent =
+  const fieldName =
     (i && st.mode === 3 ? 'Телефон ' : b ? 'Индекс ' : 'Адрес ') +
     (i ? 'получателя' : 'отправителя');
-  addressField.setAttribute('aria-labelledby', caption.id);
+  caption.textContent = st.mode === 2 ? fieldName : '';
+  caption.hidden = st.mode !== 2;
+  if (st.mode === 2) addressField.setAttribute('aria-labelledby', caption.id);
+  else addressField.removeAttribute('aria-labelledby');
+  addressField.setAttribute('aria-label', fieldName);
   $('.address-input input', s).placeholder =
     st.mode === 2 ? 'Улица, дом, квартира' : $('.address-input input', s).placeholder;
   $('h2', s).textContent = checkout ? (i ? 'Получить' : 'Отправить') : i ? 'Куда' : 'Откуда';
@@ -501,13 +527,9 @@ function decorate(s) {
       : '125368 · Москва, ' + streets[0];
   if (b && st.branch !== null)
     $('.branch-label', s).textContent =
-      'Отделение ' + offices[st.branch] + ' · Москва, ' + streets[st.branch];
-  $('.tags', s).hidden = !checkout && b;if(checkout)$('.helper',s).hidden=true;
-  if (b && i && !checkout) {
-    $('.helper', s).hidden = false;
-    $('.helper', s).textContent =
-      'Посылка будет ждать получателя в отделении до востребования. Сообщите ему трек-номер.';
-  }
+      offices[st.branch] + ' · Москва, ' + streets[st.branch];
+  $('.tags', s).hidden = !checkout && b;
+  updateAddressHelper(s);
 }
 function step(next, focus) {
   checkout = next;
