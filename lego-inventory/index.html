@@ -12,12 +12,14 @@ dialog{color:var(--ink);background:#fff;border:1px solid var(--line);border-radi
 @media(max-width:355px){main{padding-inline:10px}.hero{padding:18px}.row{grid-template-columns:48px minmax(0,1fr) auto;gap:6px;padding:6px}.art{width:48px}.art svg{width:46px}.counter input{width:31px}.desc strong{font-size:.83rem}.cta{padding-inline:10px}.dock{padding-inline:10px}}
 
 .more-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:12px}.more-wrap button{width:100%;max-width:340px}.more-wrap small{color:var(--quiet);font-size:.77rem}.more-wrap small:empty{display:none}.sprite{display:block;width:48px;height:48px;background-repeat:no-repeat;background-size:768px 576px}.no-art{font-size:.7rem;color:var(--quiet);text-align:center;line-height:1.15}.desc strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+
+.art-button{border:1px solid transparent;padding:0;position:relative;touch-action:manipulation}.art-button:hover{border-color:#a9c5ad}.art-button:active{background:#e2efd9}.art-zoom{position:absolute;bottom:2px;right:2px;display:grid;place-items:center;width:16px;height:16px;border:1px solid #d5e5d7;background:#f8fcf6;color:var(--green);border-radius:50%;pointer-events:none}.art-zoom svg{width:11px;height:11px}.zoom-dialog{width:min(440px,calc(100vw - 24px));padding:16px}.zoom-dialog h2{overflow-wrap:anywhere;line-height:1.13}.zoom-dialog .dialog-head{align-items:flex-start}.zoom-dialog .close{flex:none}.zoom-meta{margin:4px 0 11px}.zoom-stage{min-height:180px;height:min(340px,57dvh);border:1px solid #deeadf;border-radius:15px;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 42%,#fafcf7,#e7efe4);overflow:hidden}.zoom-stage canvas,.zoom-fallback,.zoom-fallback svg{width:min(92%,310px,54dvh);height:auto;max-height:100%;aspect-ratio:1}.zoom-fallback{display:grid;place-items:center}.zoom-fallback svg{width:100%;height:100%}.zoom-feedback{min-height:1.2em;margin:8px 0 0}.zoom-dialog .zoom-feedback:empty{display:none}
 </style></head>
 <body><main><header class="hero"><div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5zm0 0v7l9 5 9-5V9m-9 5v7"/></svg>LEGO · ИНВЕНТАРЬ</div><h1>Коробка деталей</h1><p><span id="catalog-total">Каталог</span> по LEGO Brick Labels. Считай детали без привязки к цвету.</p></header>
 <div class="filters"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.3 15.3 5.2 5.2"/></svg><span class="sr">Поиск деталей</span><input id="query" type="search" placeholder="Поиск: 2×4, 3001, шарнир" autocomplete="off"></label><nav id="chips" class="chips" aria-label="Категории деталей"></nav></div>
 <div id="catalog"></div><div class="more-wrap"><button id="more" class="secondary" hidden>Показать ещё</button><small id="found" aria-live="polite"></small></div><p id="empty" class="empty" hidden></p><p class="note"><span id="save-note">Счёт сохраняется в этом браузере. Для переноса выгрузи список.</span><br>Справочник: <a href="https://brickarchitect.com/files/LEGO_BRICK_LABELS-CONTACT_SHEET.pdf#page=1" target="_blank" rel="noopener noreferrer">Tom Alphin · LEGO Brick Labels v40</a>. Изображения деталей отрисованы из <a href="https://library.ldraw.org/" target="_blank" rel="noopener noreferrer">LDraw</a> (<a href="credits.html">авторы и лицензии</a>), не в масштабе.</p></main>
 <footer class="dock"><div class="dock-inner"><div class="stats" aria-live="polite"><strong id="total">0 деталей</strong><small id="types">0 позиций</small></div><button id="export" class="cta primary-dock" disabled>Выгрузить список</button></div></footer>
-<dialog id="exports" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Твой список</h2><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form></div><p id="export-info"></p><textarea id="export-text" aria-label="Список деталей" readonly></textarea><div class="actions"><button id="copy" class="cta">Копировать</button><button id="csv" class="secondary">Скачать CSV</button></div><p id="export-status" role="status"></p></dialog><div class="toast" id="toast" role="status"></div>
+<dialog id="exports" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Твой список</h2><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form></div><p id="export-info"></p><textarea id="export-text" aria-label="Список деталей" readonly></textarea><div class="actions"><button id="copy" class="cta">Копировать</button><button id="csv" class="secondary">Скачать CSV</button></div><p id="export-status" role="status"></p></dialog><dialog id="part-preview" class="zoom-dialog" aria-labelledby="preview-title"><div class="dialog-head"><div><h2 id="preview-title">Деталь</h2><p id="preview-meta" class="zoom-meta"></p></div><form method="dialog"><button class="close" type="submit" aria-label="Закрыть фото" autofocus>×</button></form></div><div class="zoom-stage"><canvas id="preview-canvas" width="384" height="384" role="img"></canvas><div id="preview-fallback" class="zoom-fallback" hidden></div></div><p id="preview-status" class="zoom-feedback" role="status"></p></dialog><div class="toast" id="toast" role="status"></div>
 <script src="catalog-v40.js"></script>
 <script>
 'use strict';
@@ -158,9 +160,14 @@ const chipList=[['all','Все'],['mine','Только мои'],...Object.entrie
 el('chips').innerHTML=chipList.map(([id,n])=>'<button type="button" data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+n+'</button>').join('');
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/([0-9])\s*[xх×*]\s*(?=[0-9])/g,'$1×').trim();
 for(const p of parts){p.search=norm([p.id,p.name,p.altName,p.terms,p.group,...findWords.filter(([r])=>r.test(p.altName||p.name)).map(([,w])=>w),p.w&&p.w+'×'+p.d].filter(Boolean).join(' '));const pairs=p.search.matchAll(/([0-9]+)×([0-9]+)/g);p.search+=' '+Array.from(pairs,m=>m[2]+'×'+m[1]).join(' ');}
+const zoomGlyph='<span class="art-zoom" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25M5 7h4M7 5v4" stroke-linecap="round"/></svg></span>';
+function artControl(p){
+ if(!p.sprite&&!p.shape)return '<div class="art">'+artwork(p)+'</div>';
+ return '<button class="art art-button" type="button" aria-haspopup="dialog" data-preview aria-label="Увеличить изображение: '+esc(p.name)+' № '+p.id+'">'+artwork(p)+zoomGlyph+'</button>';
+}
 function row(p){
  const n=counts[p.id]||0, name=esc(p.name);
- return '<article class="row '+(n?'filled':'')+'" data-id="'+p.id+'"><div class="art">'+artwork(p)+'</div><div class="desc"><strong title="'+name+'">'+name+'</strong><small>№ '+p.id+'</small></div><div class="counter"><button type="button" data-delta="-1" aria-label="Уменьшить: '+name+'" '+(!n?'disabled':'')+'>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0" aria-label="Количество: '+name+' № '+p.id+'" value="'+(n||'')+'"><button type="button" data-delta="1" aria-label="Добавить: '+name+'">+</button></div></article>';
+ return '<article class="row '+(n?'filled':'')+'" data-id="'+p.id+'">'+artControl(p)+'<div class="desc"><strong title="'+name+'">'+name+'</strong><small>№ '+p.id+'</small></div><div class="counter"><button type="button" data-delta="-1" aria-label="Уменьшить: '+name+'" '+(!n?'disabled':'')+'>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0" aria-label="Количество: '+name+' № '+p.id+'" value="'+(n||'')+'"><button type="button" data-delta="1" aria-label="Добавить: '+name+'">+</button></div></article>';
 }
 
 function render(){
@@ -183,6 +190,49 @@ function set(r,v,sync=true){
  r.querySelector('button[data-delta="-1"]').disabled=!n;
  if(sync)r.querySelector('input').value=n||'';
 }
+const atlasCache=new Map();
+let previewVersion=0, previewTrigger=null;
+const previewDialog=el('part-preview');
+function loadAtlas(path){
+ if(atlasCache.has(path)){const previous=atlasCache.get(path);atlasCache.delete(path);atlasCache.set(path,previous);return previous;}
+ const request=new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=path;});
+ atlasCache.set(path,request);
+ if(atlasCache.size>5)atlasCache.delete(atlasCache.keys().next().value);
+ request.catch(()=>{if(atlasCache.get(path)===request)atlasCache.delete(path);});
+ return request;
+}
+async function previewPart(p,trigger){
+ if(!p || (!p.sprite&&!p.shape))return;
+ const ver=++previewVersion, canvas=el('preview-canvas'), fallback=el('preview-fallback'), status=el('preview-status');
+ const ctx=canvas.getContext('2d');
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ el('preview-title').textContent=p.name;
+ el('preview-meta').textContent='№ '+p.id+' · '+categories[p.cat];
+ canvas.setAttribute('aria-label','Изображение детали '+p.name);
+ canvas.hidden=!p.sprite;fallback.hidden=!!p.sprite;fallback.innerHTML=!p.sprite&&p.shape?icon({...p,cat:baseById.get(p.id)?.cat||'fit'}):'';
+ status.textContent=p.sprite?'Загружаю изображение…':'';
+ previewTrigger=trigger;previewDialog.showModal();
+ if(!p.sprite)return;
+ const [sheet,position]=p.sprite, x=position%16,y=Math.floor(position/16);
+ let shown=0;
+ const draw=(img,size)=>{
+  if(ver!==previewVersion||!previewDialog.open||size<=shown)return;
+  shown=size;ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(img,x*size,y*size,size,size,0,0,canvas.width,canvas.height);
+  status.textContent='';
+ };
+ const results=await Promise.allSettled([
+  loadAtlas('parts-'+sheet+'.webp').then(img=>draw(img,64)),
+  loadAtlas('zoom-'+sheet+'.webp').then(img=>draw(img,128))
+ ]);
+ if(ver===previewVersion && previewDialog.open && !shown && results.every(r=>r.status==='rejected')){
+  status.textContent='Не удалось загрузить изображение.';
+ }
+}
+previewDialog.addEventListener('close',()=>{previewVersion++;const last=previewTrigger;previewTrigger=null;if(last?.isConnected)last.focus({preventScroll:true});});
+previewDialog.addEventListener('click',e=>{if(e.target!==previewDialog)return;const r=previewDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)previewDialog.close();});
+el('catalog').addEventListener('click',e=>{const b=e.target.closest('button[data-preview]');if(!b)return;const id=b.closest('.row')?.dataset.id;previewPart(byId.get(id),b);});
 el('catalog').addEventListener('click',e=>{const b=e.target.closest('button[data-delta]');if(!b)return;const r=b.closest('.row');set(r,Math.max(0,(counts[r.dataset.id]||0)+Number(b.dataset.delta)));if(filter==='mine'&&!counts[r.dataset.id])render()});
 el('catalog').addEventListener('input',e=>{if(!e.target.matches('input'))return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;set(e.target.closest('.row'),v,false)});
 el('catalog').addEventListener('focusout',e=>{if(!e.target.matches('input'))return;const r=e.target.closest('.row');e.target.value=counts[r.dataset.id]||'';if(filter==='mine'&&!counts[r.dataset.id]&&!e.relatedTarget?.closest('.row[data-id="'+r.dataset.id+'"]'))setTimeout(()=>{if(!r.contains(document.activeElement)&&!counts[r.dataset.id]&&filter==='mine')render()},0)});
