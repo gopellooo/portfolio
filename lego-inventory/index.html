@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#eff4ee"><title>Коробка · Счётчик деталей LEGO</title>
+<style>
+:root{color-scheme:light;--bg:#eff4ee;--paper:#fff;--ink:#172620;--quiet:#506358;--line:#dce7dc;--green:#204d3d;--lime:#d9f4ad;--shade:#eaf1ea;font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #347b5c;outline-offset:3px}main{max-width:680px;margin:auto;padding:20px 16px 140px}
+.hero{background:#193c31;color:#f5fff0;border-radius:26px;padding:24px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 58%;background:radial-gradient(circle,#a6d78d25 1.6px,transparent 1.7px) 0 0/19px 19px;mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}.tag{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.13em;color:var(--lime)}.tag svg{width:20px;height:20px}h1{font-size:clamp(2rem,7vw,2.85rem);line-height:1.04;letter-spacing:-.05em;margin:12px 0 8px}p{margin:0}.hero p{color:#d8e8d8;font-size:.91rem;max-width:28ch}
+.filters{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 8px;margin-top:8px}.search{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:0 12px;color:var(--quiet)}.search svg{flex:none}.search input{width:100%;height:46px;border:0;background:transparent;color:var(--ink);min-width:0}.search input:focus{outline:none}.search:focus-within{outline:2px solid #347b5c;outline-offset:1px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:9px 2px 3px;scrollbar-width:thin}.chips button{white-space:nowrap;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:0 13px;font-size:.83rem;font-weight:650}.chips button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.section-title{font-size:1.14rem;margin:14px 0 8px;letter-spacing:-.025em}.rows{display:grid;gap:6px}.row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:15px;min-height:72px;padding:7px 8px}.row.filled{border-color:#9fc7a5}.art{width:58px;height:54px;display:grid;place-items:center;background:#edf3e9;border-radius:11px}.art svg{width:53px;height:45px}.desc{min-width:0}.desc strong{display:block;font-size:.92rem;line-height:1.18}.desc small{color:var(--quiet);font-size:.77rem;display:block;margin-top:3px}.counter{display:flex;align-items:center;gap:1px;background:#f0f5ef;border-radius:11px;overflow:clip}.counter button{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--green);font-size:1.32rem;touch-action:manipulation}.counter button:active:not(:disabled){background:var(--lime)}.counter input{border:0;background:transparent;color:var(--ink);text-align:center;width:44px;height:44px;padding:0 1px;font-weight:700;font-variant-numeric:tabular-nums;appearance:none}.counter input:focus-visible{outline-offset:-2px}.counter input::placeholder{color:#64776a;opacity:1}
+.empty{padding:25px 14px;text-align:center;border:1px dashed #a8bca9;border-radius:14px;color:var(--quiet);margin-top:12px}.note{font-size:.78rem;color:var(--quiet);margin:18px 4px;line-height:1.55}.note a{color:var(--green)}
+.dock{position:fixed;inset:auto 0 0;z-index:3;background:#eff4eef2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px 16px max(10px,env(safe-area-inset-bottom))}.dock-inner{max-width:648px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.stats strong{display:block;font-size:1rem}.stats small{color:var(--quiet);font-size:.77rem}.cta,.secondary{min-height:46px;border:1px solid transparent;border-radius:12px;padding:0 15px;font-weight:750}.cta{background:var(--green);color:white}.primary-dock{background:var(--lime);color:#163924;border-color:#cfe99b;white-space:nowrap}.secondary{background:var(--shade);color:var(--green)}
+dialog{color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:21px;padding:18px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 26px);box-shadow:0 10px 60px #253c3252}dialog::backdrop{background:#142c24a0}dialog h2{margin:0;font-size:1.35rem;letter-spacing:-.03em}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.close{min-width:44px;min-height:44px;border:0;border-radius:11px;background:var(--shade);font-size:1.4rem}dialog p{margin:4px 0 12px;color:var(--quiet);font-size:.86rem}textarea{display:block;width:100%;height:min(240px,34dvh);min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#f5f8f3;padding:11px;color:var(--ink);font-size:.9rem}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1;white-space:nowrap}.toast{position:fixed;z-index:4;bottom:79px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 30px);text-align:center;background:#172e24;color:#fff;padding:7px 12px;border-radius:9px;font-size:.85rem}.toast:empty{display:none}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:355px){main{padding-inline:10px}.hero{padding:18px}.row{grid-template-columns:48px minmax(0,1fr) auto;gap:6px;padding:6px}.art{width:48px}.art svg{width:46px}.counter input{width:31px}.desc strong{font-size:.83rem}.cta{padding-inline:10px}.dock{padding-inline:10px}}
+</style></head>
+<body><main><header class="hero"><div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5zm0 0v7l9 5 9-5V9m-9 5v7"/></svg>LEGO · ИНВЕНТАРЬ</div><h1>Коробка деталей</h1><p>Посчитай детали из разных наборов. Цвет можно не учитывать.</p></header>
+<div class="filters"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.3 15.3 5.2 5.2"/></svg><span class="sr">Поиск деталей</span><input id="query" type="search" placeholder="Поиск: 2×4, 3001, шарнир" autocomplete="off"></label><nav id="chips" class="chips" aria-label="Категории деталей"></nav></div>
+<div id="catalog"></div><p id="empty" class="empty" hidden></p><p class="note"><span id="save-note">Счёт сохраняется в этом браузере. Для переноса выгрузи список.</span><br>Базовые номера: <a href="https://brickarchitect.com/files/LEGO_BRICK_LABELS-CONTACT_SHEET.pdf#page=1" target="_blank" rel="noopener noreferrer">Brick Architect · LEGO Brick Labels</a>. Рисунки схематичные, не в масштабе.</p></main>
+<footer class="dock"><div class="dock-inner"><div class="stats" aria-live="polite"><strong id="total">0 деталей</strong><small id="types">0 позиций</small></div><button id="export" class="cta primary-dock" disabled>Выгрузить список</button></div></footer>
+<dialog id="exports" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Твой список</h2><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form></div><p id="export-info"></p><textarea id="export-text" aria-label="Список деталей" readonly></textarea><div class="actions"><button id="copy" class="cta">Копировать</button><button id="csv" class="secondary">Скачать CSV</button></div><p id="export-status" role="status"></p></dialog><div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const categories = {brick:'Кирпичики',plate:'Пластины',tile:'Плитки',shape:'Скосы и форма',fit:'Крепления и Technic'};
+const names={brick:'Кирпичик',plate:'Пластина',tile:'Плитка'};
+const basic={
+brick:'3005:1x1 3004:2x1 3622:3x1 3010:4x1 3009:6x1 3008:8x1 6111:10x1 6112:12x1 2465:16x1 3003:2x2 3002:3x2 3001:4x2 2456:6x2 3007:8x2 3006:10x2',
+plate:'3024:1x1 3023:2x1 3623:3x1 3710:4x1 78329:5x1 3666:6x1 3460:8x1 4477:10x1 60479:12x1 3022:2x2 3021:3x2 3020:4x2 3795:6x2 3034:8x2 3832:10x2 2445:12x2 91988:14x2 4282:16x2 11212:3x3 3031:4x4 3032:6x4 3035:8x4 3958:6x6 3036:8x6 41539:8x8 91405:16x16',
+tile:'3070:1x1 3069:2x1 63864:3x1 2431:4x1 6636:6x1 4162:8x1 3068:2x2 26603:3x2 87079:4x2 69729:6x2 1751:4x4 10202:6x6'};
+const parts=Object.entries(basic).flatMap(([cat,code])=>code.split(' ').map(item=>{
+ const [id,sz]=item.split(':'); const [w,d]=sz.split('x').map(Number);
+ return {id,w,d,cat,shape:cat,name:names[cat]+' '+d+'×'+w};
+}));
+[
+['2357','Угловой кирпичик 2×2','brick','cornerBrick',2,2],
+['3062b','Круглый кирпичик 1×1','brick','roundBrick',1,1],
+['3941','Круглый кирпичик 2×2','brick','roundBrick',2,2],
+['2420','Угловая пластина 2×2','plate','cornerPlate',2,2],
+['6141','Круглая пластина 1×1','plate','roundPlate',1,1],
+['4032','Круглая пластина 2×2','plate','roundPlate',2,2],
+['14719','Угловая плитка 2×2','tile','cornerTile',2,2],
+['98138','Круглая плитка 1×1','tile','roundTile',1,1],
+['14769','Круглая плитка 2×2','tile','roundTile',2,2],
+['54200','Малый скос 1×1','shape','smallSlope',1,1],
+['3040','Скос 45° 1×2','shape','slope',1,2],['3039','Скос 45° 2×2','shape','slope',2,2],
+['3298','Скос 33° 2×3','shape','slope',2,3],['3037','Скос 45° 2×4','shape','slope',4,2],
+['3665','Перевёрнутый скос 1×2','shape','inverse',1,2],
+['11477','Изогнутый скос 1×2','shape','curve',1,2],['15068','Изогнутый скос 2×2','shape','curve',2,2],
+['50305','Крыло 8×3, левое','shape','wedgeL',8,3],['50304','Крыло 8×3, правое','shape','wedgeR',8,3],
+['4070','Кирпичик с боковым шипом, углублённый','fit','side',1,1],
+['87087','Кирпичик с боковым шипом 1×1','fit','side',1,1],
+['30414','Кирпичик с 4 боковыми шипами','fit','side',4,1],
+['15573','Пластина 1×2 с шипом по центру','fit','jumper',2,1],
+['2540','Пластина 1×2 с ручкой','fit','bar',2,1],
+['60470b','Пластина 1×2 с двумя клипсами','fit','clip',2,1],
+['3937','Основание шарнира 1×2','fit','hinge',2,1],
+['3938','Верх шарнира 1×2','fit','hingeTop',2,1],
+['3700','Кирпичик Technic 1×2 с отверстием','fit','hole',2,1],
+['2780','Пин Technic 2L с трением','fit','pin',2,1],
+['6558','Пин Technic 3L с трением','fit','pin',3,1],
+['32062','Ось Technic 2L','fit','axle',2,1],
+['32073','Ось Technic 5L','fit','axle',5,1],
+].forEach(([id,name,cat,shape,w,d])=>parts.push({id,name,cat,shape,w,d}));
+const byId=new Map(parts.map(p=>[p.id,p]));
+const palettes={brick:['#d4ecaf','#9dcf75','#7fa861','#4c7040'],plate:['#ccdefe','#92afe8','#758ec7','#456398'],tile:['#ffe6b4','#edba72','#cf9c5e','#946733'],shape:['#f9d1c2','#ec9e83','#cc805f','#955a49'],fit:['#ded9fb','#b3a5e8','#8e7ac9','#675695']};
+function icon(p){
+ const [a,b,c,k]=palettes[p.cat];const {w,d,shape:t}=p;
+ const wrap=s=>'<svg aria-hidden="true" focusable="false" viewBox="0 0 80 66">'+s+'</svg>';
+ const e=(x,y,rx,ry,col)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'" stroke="'+k+'" stroke-width=".8"/>';
+ const polygon=(ps,col)=>'<polygon points="'+ps.map(z=>z.map(v=>v.toFixed(2)).join(',')).join(' ')+'" fill="'+col+'" stroke="'+k+'" stroke-width=".8" stroke-linejoin="round"/>';
+ if(t==='pin'||t==='axle'){
+  const l=Math.min(52,21+6*w);
+  return wrap('<g transform="translate(40 33) rotate(-17)"><rect x="'+(-l/2)+'" y="-7" width="'+l+'" height="14" rx="5" fill="'+b+'" stroke="'+k+'"/><path d="M'+(-l/2+6)+' -3 h'+(l-12)+'" stroke="'+a+'" stroke-width="2"/>'+e(l/2,0,4.6,7,c)+(t==='pin'?e(l/2,0,2.4,4,a):'<path d="M'+(l/2-2.5)+' 0h5m-2.5-4v8" stroke="'+a+'" stroke-width="1.2"/>')+'</g>');
+ }
+ const h=/brick|side|hole|Slope|slope|inverse|curve/i.test(t)? (t==='smallSlope'?.8:1.22):.39;
+ const s=Math.min(19,63/(.86*(w+d)),48/(.41*(w+d)+h+.19));
+ const P=(x,y,z=0)=>[40-.43*(w-d)*s+.86*(x-y)*s,32-.50*h*s+.205*(w+d)*s-.41*(x+y)*s+z*s];
+ const poly=(ps,col)=>polygon(ps.map(z=>P(...z)),col);
+ const stud=(x,y,z)=>{const [i,j]=P(x,y,z);return e(i,j+.10*s,.275*s,.143*s,b)+e(i,j+.22*s,.275*s,.143*s,a)};
+ // SVG y points down, while the planar projection uses screen-up coordinates.
+ const flipped=s=>wrap('<g transform="translate(0 66) scale(1 -1)">'+s+'</g>');
+ if(t.startsWith('round')){
+  const [x,y]=P(w/2,d/2,0),r=w*.53*s,ry=w*.25*s;
+  let o=e(x,y,r,ry,c)+polygon([[x-r,y],[x+r,y],[x+r,y+h*s],[x-r,y+h*s]],b)+e(x,y+h*s,r,ry,a);
+  if(t!=='roundTile')for(let i=0;i<w;i++)for(let j=0;j<d;j++)o+=stud(i+.5,j+.5,h);
+  return flipped(o);
+ }
+ const sl=['slope','smallSlope','curve'].includes(t),wp=t.startsWith('wedge'), co=t.startsWith('corner');
+ const yBreak=t==='smallSlope'?0:sl?1:0;
+ const Z=y=>sl&&y>yBreak?.30+(h-.30)*(t==='curve'?Math.cos((y-yBreak)/(d-yBreak)*Math.PI/2):1-(y-yBreak)/(d-yBreak)):h;
+ const q=co?[[0,0],[w,0],[w,1],[1,1],[1,d],[0,d]]:t==='wedgeL'?[[0,0],[w,0],[w,1],[2,d],[0,d]]:t==='wedgeR'?[[0,0],[w,0],[w,d],[w-2,d],[0,1]]:[[0,0],[w,0],[w,d],[0,d]];
+ let o='';
+ if(t==='inverse'){
+  o+=poly([[0,1,0],[w,1,0],[w,d,.80],[w,d,h],[0,d,h]],b);
+  o+=poly([[w,0,0],[w,1,0],[w,d,.80],[w,d,h],[w,0,h]],c);
+ }else{
+  q.forEach(([x,y],i)=>{const [xx,yy]=q[(i+1)%q.length];if(xx<x||yy>y)o+=poly([[x,y,0],[xx,yy,0],[xx,yy,Z(yy)],[x,y,Z(y)]],xx===x?c:b)});
+ }
+ if(sl&&yBreak){o+=poly([[0,0,h],[w,0,h],[w,yBreak,h],[0,yBreak,h]],a);o+=poly([[0,yBreak,h],[w,yBreak,h],[w,d,Z(d)],[0,d,Z(d)]],b)}
+ else o+=poly(q.map(([x,y])=>[x,y,Z(y)]),a);
+ if(t==='jumper')o+=stud(w/2,d/2,h);
+ else if(t!=='tile'&&t!=='cornerTile'&&t!=='smallSlope')for(let i=0;i<w;i++)for(let j=0;j<d;j++){
+   if(co&&i>0&&j>0||sl&&j>=yBreak||t==='wedgeL'&&j+.5>1+(w-i-.5)*2/(w-2)||t==='wedgeR'&&j+.5>1+(i+.5)*2/(w-2))continue;
+   o+=stud(i+.5,j+.5,h);
+ }
+ if(t==='side')for(let i=0;i<w;i++){const [x,y]=P(i+.5,d,h*.5);o+=e(x-1,y,3.8,4.8,c)+e(x-2,y-.8,3.4,4.2,a)}
+ if(t==='hole'){const [x,y]=P(1,d,h*.48);o+=e(x,y,4.2,4.2,'#f7f5fd')}
+ if(['clip','bar','hinge','hingeTop'].includes(t)){
+  const [x,y]=P(w/2,d,h*.75);
+  if(t==='bar')o+='<path d="M'+(x-14)+' '+(y+3)+'l20 -9" stroke="'+k+'" stroke-width="5" stroke-linecap="round"/>';
+  else if(t==='clip')o+=e(x-8,y+1,4,5,c)+e(x-8,y+1,2.1,2.9,'#f7f5fd')+e(x+6,y-5,4,5,c)+e(x+6,y-5,2.1,2.9,'#f7f5fd');
+  else o+=e(x,y+3,8,4,t==='hinge'?c:a)+e(x,y+3,3,2,'#f7f5fd');
+ }
+ return flipped(o);
+}
+const key='gopellooo-brick-box-inventory-v1', max=99999;
+const el=id=>document.getElementById(id);
+let counts=Object.create(null),filter='all',timer;
+let storageOk=true;
+const normalizeCount=s=>Math.min(max,Number(String(s).replace(/[^0-9]/g,''))||0);
+try{const saved=JSON.parse(localStorage.getItem(key)||'{}');parts.forEach(p=>{const n=normalizeCount(saved?.[p.id]??0);if(n)counts[p.id]=n})}catch{storageOk=false;el('save-note').textContent='Автосохранение недоступно. Выгрузи список перед закрытием страницы.'}
+function save(){try{localStorage.setItem(key,JSON.stringify(counts))}catch{if(storageOk){storageOk=false;el('save-note').textContent='Автосохранение недоступно. Выгрузи список перед закрытием страницы.';flash('Сохранение недоступно. Выгрузи список.')}}}
+function flash(s){el('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>el('toast').textContent='',2900)}
+const picked=()=>parts.filter(p=>counts[p.id]>0);
+function plural(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c}
+function totals(){
+ const p=picked(), n=p.reduce((s,v)=>s+counts[v.id],0);
+ el('total').textContent=n.toLocaleString('ru-RU')+' '+plural(n,'деталь','детали','деталей');
+ el('types').textContent=p.length+' '+plural(p.length,'позиция','позиции','позиций');
+ el('export').disabled=!p.length;
+}
+const chipList=[['all','Все'],['mine','Только мои'],...Object.entries(categories)];
+el('chips').innerHTML=chipList.map(([id,n])=>'<button type="button" data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+n+'</button>').join('');
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/([0-9])\s*[xх×*]\s*(?=[0-9])/g,'$1×').trim();
+function row(p){
+ const n=counts[p.id]||0;
+ return '<article class="row '+(n?'filled':'')+'" data-id="'+p.id+'"><div class="art">'+icon(p)+'</div><div class="desc"><strong>'+p.name+'</strong><small>№ '+p.id+'</small></div><div class="counter"><button type="button" data-delta="-1" aria-label="Уменьшить: '+p.name+'" '+(!n?'disabled':'')+'>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0" aria-label="Количество: '+p.name+' № '+p.id+'" value="'+(n||'')+'"><button type="button" data-delta="1" aria-label="Добавить: '+p.name+'">+</button></div></article>';
+}
+function render(){
+ const q=norm(el('query').value).split(/\s+/).filter(Boolean);let n=0;
+ el('catalog').innerHTML=Object.entries(categories).map(([id,name])=>{
+  const list=parts.filter(p=>p.cat===id&&(filter==='all'||filter===id||filter==='mine'&&counts[p.id])&&q.every(x=>norm(p.id+' '+p.name+' '+name+' '+p.w+'×'+p.d).includes(x)));
+  n+=list.length;return list.length?'<section><h2 class="section-title">'+name+'</h2><div class="rows">'+list.map(row).join('')+'</div></section>':'';
+ }).join('');
+ const empty=el('empty');empty.hidden=!!n;empty.textContent=filter==='mine'&&!picked().length?'Пока ни одной детали. Нажми «Все» и впиши количество.':'Ничего не нашлось. Попробуй номер детали или другой размер.';
+}
+function set(r,v,sync=true){
+ const id=r.dataset.id;if(!byId.has(id))return;const n=normalizeCount(v);
+ if(n)counts[id]=n;else delete counts[id];save();totals();r.classList.toggle('filled',n>0);
+ r.querySelector('button[data-delta="-1"]').disabled=!n;
+ if(sync)r.querySelector('input').value=n||'';
+}
+el('catalog').addEventListener('click',e=>{const b=e.target.closest('button[data-delta]');if(!b)return;const r=b.closest('.row');set(r,Math.max(0,(counts[r.dataset.id]||0)+Number(b.dataset.delta)));if(filter==='mine'&&!counts[r.dataset.id])render()});
+el('catalog').addEventListener('input',e=>{if(!e.target.matches('input'))return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;set(e.target.closest('.row'),v,false)});
+el('catalog').addEventListener('focusout',e=>{if(!e.target.matches('input'))return;const r=e.target.closest('.row');e.target.value=counts[r.dataset.id]||'';if(filter==='mine'&&!counts[r.dataset.id]&&!e.relatedTarget?.closest('.row[data-id="'+r.dataset.id+'"]'))setTimeout(()=>{if(!r.contains(document.activeElement)&&!counts[r.dataset.id]&&filter==='mine')render()},0)});
+el('catalog').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
+el('query').addEventListener('input',render);
+el('chips').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;el('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();if(window.scrollY>el('chips').offsetTop)window.scrollTo(0,Math.max(0,document.querySelector('.hero').getBoundingClientRect().bottom+window.scrollY));});
+el('export').addEventListener('click',()=>{
+ const p=picked();if(!p.length)return;
+ el('export-text').value=p.map(x=>x.id+' — '+x.name+' — '+counts[x.id]+' шт.').join('\n');
+ el('export-info').textContent=el('total').textContent+' · '+el('types').textContent+'. Только позиции с количеством больше нуля.';
+ el('export-status').textContent='';
+ el('exports').showModal();
+});
+el('copy').addEventListener('click',async()=>{
+ const area=el('export-text'),status=el('export-status');
+ try{await navigator.clipboard.writeText(area.value);status.textContent='Список скопирован.'}
+ catch{area.focus();area.select();let ok=false;try{ok=document.execCommand('copy')}catch{}status.textContent=ok?'Список скопирован.':'Текст выделен. Скопируй его вручную.'}
+});
+el('csv').addEventListener('click',()=>{
+ const quote=x=>'"'+String(x).replaceAll('"','""')+'"';
+ const content='\uFEFF'+[['Номер детали','Деталь','Количество'],...picked().map(p=>[p.id,p.name,counts[p.id]])].map(line=>line.map(quote).join(';')).join('\r\n')+'\r\n';
+ const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='lego-inventory.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ el('export-status').textContent='Файл CSV подготовлен.';
+});
+render();totals();
+</script></body></html>
