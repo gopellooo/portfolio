@@ -19,7 +19,7 @@ dialog{color:var(--ink);background:#fff;border:1px solid var(--line);border-radi
 <div class="filters"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.3 15.3 5.2 5.2"/></svg><span class="sr">Поиск деталей</span><input id="query" type="search" placeholder="Поиск: 2×4, 3001, шарнир" autocomplete="off"></label><nav id="chips" class="chips" aria-label="Категории деталей"></nav></div>
 <div id="catalog"></div><div class="more-wrap"><button id="more" class="secondary" hidden>Показать ещё</button><small id="found" aria-live="polite"></small></div><p id="empty" class="empty" hidden></p><p class="note"><span id="save-note">Счёт сохраняется в этом браузере. Для переноса выгрузи список.</span><br>Справочник: <a href="https://brickarchitect.com/files/LEGO_BRICK_LABELS-CONTACT_SHEET.pdf#page=1" target="_blank" rel="noopener noreferrer">Tom Alphin · LEGO Brick Labels v40</a>. Изображения деталей отрисованы из <a href="https://library.ldraw.org/" target="_blank" rel="noopener noreferrer">LDraw</a> (<a href="credits.html">авторы и лицензии</a>), не в масштабе.</p></main>
 <footer class="dock"><div class="dock-inner"><div class="stats" aria-live="polite"><strong id="total">0 деталей</strong><small id="types">0 позиций</small></div><button id="export" class="cta primary-dock" disabled>Выгрузить список</button></div></footer>
-<dialog id="exports" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Твой список</h2><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form></div><p id="export-info"></p><textarea id="export-text" aria-label="Список деталей" readonly></textarea><div class="actions"><button id="copy" class="cta">Копировать</button><button id="csv" class="secondary">Скачать CSV</button></div><p id="export-status" role="status"></p></dialog><dialog id="part-preview" class="zoom-dialog" aria-labelledby="preview-title"><div class="dialog-head"><div><h2 id="preview-title">Деталь</h2><p id="preview-meta" class="zoom-meta"></p></div><form method="dialog"><button class="close" type="submit" aria-label="Закрыть фото" autofocus>×</button></form></div><div class="zoom-stage"><canvas id="preview-canvas" width="384" height="384" role="img"></canvas><div id="preview-fallback" class="zoom-fallback" hidden></div></div><p id="preview-status" class="zoom-feedback" role="status"></p></dialog><div class="toast" id="toast" role="status"></div>
+<dialog id="exports" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Твой список</h2><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form></div><p id="export-info"></p><textarea id="export-text" aria-label="Список деталей" readonly></textarea><div class="actions"><button id="copy" class="cta">Копировать</button><button id="csv" class="secondary">Скачать CSV</button></div><p id="export-status" role="status"></p></dialog><dialog id="part-preview" class="zoom-dialog" aria-labelledby="preview-title"><div class="dialog-head"><div><h2 id="preview-title">Деталь</h2><p id="preview-meta" class="zoom-meta"></p></div><form method="dialog"><button class="close" type="submit" aria-label="Закрыть фото" autofocus>×</button></form></div><div class="zoom-stage"><canvas id="preview-canvas" width="512" height="512" role="img"></canvas><div id="preview-fallback" class="zoom-fallback" hidden></div></div><p id="preview-status" class="zoom-feedback" role="status"></p></dialog><div class="toast" id="toast" role="status"></div>
 <script src="catalog-v40.js"></script>
 <script>
 'use strict';
@@ -197,7 +197,7 @@ function loadAtlas(path){
  if(atlasCache.has(path)){const previous=atlasCache.get(path);atlasCache.delete(path);atlasCache.set(path,previous);return previous;}
  const request=new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=path;});
  atlasCache.set(path,request);
- if(atlasCache.size>5)atlasCache.delete(atlasCache.keys().next().value);
+ if(atlasCache.size>3)atlasCache.delete(atlasCache.keys().next().value);
  request.catch(()=>{if(atlasCache.get(path)===request)atlasCache.delete(path);});
  return request;
 }
@@ -213,9 +213,10 @@ async function previewPart(p,trigger){
  status.textContent=p.sprite?'Загружаю изображение…':'';
  previewTrigger=trigger;previewDialog.showModal();
  if(!p.sprite)return;
- const [sheet,position]=p.sprite, x=position%16,y=Math.floor(position/16);
+ const [sheet,position]=p.sprite;
+ const ordinal=sheet*192+position, hdSheet=Math.floor(ordinal/96), hdPos=ordinal%96;
  let shown=0;
- const draw=(img,size)=>{
+ const draw=(img,size,x,y)=>{
   if(ver!==previewVersion||!previewDialog.open||size<=shown)return;
   shown=size;ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.imageSmoothingQuality='high';
@@ -223,8 +224,8 @@ async function previewPart(p,trigger){
   status.textContent='';
  };
  const results=await Promise.allSettled([
-  loadAtlas('parts-'+sheet+'.webp').then(img=>draw(img,64)),
-  loadAtlas('zoom-'+sheet+'.webp').then(img=>draw(img,128))
+  loadAtlas('parts-'+sheet+'.webp').then(img=>draw(img,64,position%16,Math.floor(position/16))),
+  loadAtlas('detail-hd-'+hdSheet+'.webp').then(img=>draw(img,256,hdPos%12,Math.floor(hdPos/12)))
  ]);
  if(ver===previewVersion && previewDialog.open && !shown && results.every(r=>r.status==='rejected')){
   status.textContent='Не удалось загрузить изображение.';
