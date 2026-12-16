@@ -10,15 +10,18 @@
 .dock{position:fixed;inset:auto 0 0;z-index:3;background:#eff4eef2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px 16px max(10px,env(safe-area-inset-bottom))}.dock-inner{max-width:648px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.stats strong{display:block;font-size:1rem}.stats small{color:var(--quiet);font-size:.77rem}.cta,.secondary{min-height:46px;border:1px solid transparent;border-radius:12px;padding:0 15px;font-weight:750}.cta{background:var(--green);color:white}.primary-dock{background:var(--lime);color:#163924;border-color:#cfe99b;white-space:nowrap}.secondary{background:var(--shade);color:var(--green)}
 dialog{color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:21px;padding:18px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 26px);box-shadow:0 10px 60px #253c3252}dialog::backdrop{background:#142c24a0}dialog h2{margin:0;font-size:1.35rem;letter-spacing:-.03em}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.close{min-width:44px;min-height:44px;border:0;border-radius:11px;background:var(--shade);font-size:1.4rem}dialog p{margin:4px 0 12px;color:var(--quiet);font-size:.86rem}textarea{display:block;width:100%;height:min(240px,34dvh);min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#f5f8f3;padding:11px;color:var(--ink);font-size:.9rem}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1;white-space:nowrap}.toast{position:fixed;z-index:4;bottom:79px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 30px);text-align:center;background:#172e24;color:#fff;padding:7px 12px;border-radius:9px;font-size:.85rem}.toast:empty{display:none}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:355px){main{padding-inline:10px}.hero{padding:18px}.row{grid-template-columns:48px minmax(0,1fr) auto;gap:6px;padding:6px}.art{width:48px}.art svg{width:46px}.counter input{width:31px}.desc strong{font-size:.83rem}.cta{padding-inline:10px}.dock{padding-inline:10px}}
+
+.more-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:12px}.more-wrap button{width:100%;max-width:340px}.more-wrap small{color:var(--quiet);font-size:.77rem}.more-wrap small:empty{display:none}.sprite{display:block;width:48px;height:48px;background-repeat:no-repeat;background-size:768px 576px}.no-art{font-size:.7rem;color:var(--quiet);text-align:center;line-height:1.15}.desc strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 </style></head>
-<body><main><header class="hero"><div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5zm0 0v7l9 5 9-5V9m-9 5v7"/></svg>LEGO · ИНВЕНТАРЬ</div><h1>Коробка деталей</h1><p>Посчитай детали из разных наборов. Цвет можно не учитывать.</p></header>
+<body><main><header class="hero"><div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5zm0 0v7l9 5 9-5V9m-9 5v7"/></svg>LEGO · ИНВЕНТАРЬ</div><h1>Коробка деталей</h1><p><span id="catalog-total">Каталог</span> по LEGO Brick Labels. Считай детали без привязки к цвету.</p></header>
 <div class="filters"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.3 15.3 5.2 5.2"/></svg><span class="sr">Поиск деталей</span><input id="query" type="search" placeholder="Поиск: 2×4, 3001, шарнир" autocomplete="off"></label><nav id="chips" class="chips" aria-label="Категории деталей"></nav></div>
-<div id="catalog"></div><p id="empty" class="empty" hidden></p><p class="note"><span id="save-note">Счёт сохраняется в этом браузере. Для переноса выгрузи список.</span><br>Базовые номера: <a href="https://brickarchitect.com/files/LEGO_BRICK_LABELS-CONTACT_SHEET.pdf#page=1" target="_blank" rel="noopener noreferrer">Brick Architect · LEGO Brick Labels</a>. Рисунки схематичные, не в масштабе.</p></main>
+<div id="catalog"></div><div class="more-wrap"><button id="more" class="secondary" hidden>Показать ещё</button><small id="found" aria-live="polite"></small></div><p id="empty" class="empty" hidden></p><p class="note"><span id="save-note">Счёт сохраняется в этом браузере. Для переноса выгрузи список.</span><br>Справочник: <a href="https://brickarchitect.com/files/LEGO_BRICK_LABELS-CONTACT_SHEET.pdf#page=1" target="_blank" rel="noopener noreferrer">Tom Alphin · LEGO Brick Labels v40</a>. Изображения деталей отрисованы из <a href="https://library.ldraw.org/" target="_blank" rel="noopener noreferrer">LDraw</a> (<a href="credits.html">авторы и лицензии</a>), не в масштабе.</p></main>
 <footer class="dock"><div class="dock-inner"><div class="stats" aria-live="polite"><strong id="total">0 деталей</strong><small id="types">0 позиций</small></div><button id="export" class="cta primary-dock" disabled>Выгрузить список</button></div></footer>
 <dialog id="exports" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title">Твой список</h2><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form></div><p id="export-info"></p><textarea id="export-text" aria-label="Список деталей" readonly></textarea><div class="actions"><button id="copy" class="cta">Копировать</button><button id="csv" class="secondary">Скачать CSV</button></div><p id="export-status" role="status"></p></dialog><div class="toast" id="toast" role="status"></div>
+<script src="catalog-v40.js"></script>
 <script>
 'use strict';
-const categories = {brick:'Кирпичики',plate:'Пластины',tile:'Плитки',shape:'Скосы и форма',fit:'Крепления и Technic'};
+const categories = {"brick": "Кирпичики", "plate": "Пластины", "tile": "Плитки", "WALL": "Стены, окна и двери", "SNOT": "Боковые крепления", "CLIP": "Клипсы и стержни", "HINGE": "Шарниры", "SOCKET": "Шаровые крепления", "ANGLE": "Углы и скосы", "CURVED": "Круглые и изогнутые", "VEHICLE": "Транспорт и колёса", "MINIFIG": "Минифигурки и аксессуары", "NATURE": "Природа", "TECHNIC": "Technic", "ELECTRONICS": "Электроника", "OTHER": "Прочее", "RETIRED": "Снятые с производства", "DUPLO": "Duplo", "shape": "Доп. скосы и форма", "fit": "Доп. крепления"};
 const names={brick:'Кирпичик',plate:'Пластина',tile:'Плитка'};
 const basic={
 brick:'3005:1x1 3004:2x1 3622:3x1 3010:4x1 3009:6x1 3008:8x1 6111:10x1 6112:12x1 2465:16x1 3003:2x2 3002:3x2 3001:4x2 2456:6x2 3007:8x2 3006:10x2',
@@ -58,7 +61,31 @@ const parts=Object.entries(basic).flatMap(([cat,code])=>code.split(' ').map(item
 ['32062','Ось Technic 2L','fit','axle',2,1],
 ['32073','Ось Technic 5L','fit','axle',5,1],
 ].forEach(([id,name,cat,shape,w,d])=>parts.push({id,name,cat,shape,w,d}));
+
+const baseById=new Map(parts.map(p=>[p.id,p]));
+const ordered=new Map();
+const aliases={brick:'кубик блок brick',plate:'тонкая plate',tile:'гладкая tile',SNOT:'боковой шип',TECHNIC:'техник',DUPLO:'дупло'};
+const findWords=[[/\b(?:tyre|tire)\b/i,'шина колесо'],[/\bwheel\b/i,'колесо диск'],[/\baxle\b/i,'ось оси'],[/\bpin\b/i,'пин'],[/\b(?:beam|liftarm)\b/i,'балка'],[/\bgear\b/i,'шестерня'],[/\bhinge\b/i,'шарнир петля'],[/\bclip\b/i,'клипса зажим'],[/\bwedge\b/i,'клин крыло'],[/\bslope\b/i,'скос наклон'],[/\bwindow\b/i,'окно'],[/\bdoor\b/i,'дверь'],[/\bbrick\b/i,'кирпичик кубик'],[/\bplate\b/i,'пластина'],[/\btile\b/i,'плитка'],[/\bminifig(?:ure)?\b/i,'минифигурка человечек'],[/\bball\b/i,'шарик шаровой'],[/\bround\b/i,'круглый'],[/\bpanel\b/i,'панель'],[/\bbar\b/i,'стержень ручка'],[/\bmotor\b/i,'мотор двигатель'],[/\barm\b/i,'рука'],[/\bhead\b/i,'голова'],[/\btread\b/i,'гусеница'],[/\barch\b/i,'арка']];
+const spriteMap=window.LEGO_SPRITES||{};
+for(const [id,n,cat,model,group] of (window.LEGO_V40||[])){
+ const base=baseById.get(id);
+ ordered.set(id,{...base,id,name:base?.name||n,altName:n,cat,model,group,sprite:spriteMap[model],terms:aliases[cat]||''});
+}
+for(const p of parts)if(!ordered.has(p.id))ordered.set(p.id,p);
+parts.splice(0,parts.length,...ordered.values());
 const byId=new Map(parts.map(p=>[p.id,p]));
+elReady();
+function elReady(){const x=document.getElementById('catalog-total');if(x)x.textContent=parts.length.toLocaleString('ru-RU')+' позиций';}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function artwork(p){
+ if(p.sprite){
+  const [sheet,pos]=p.sprite, x=-(pos%16)*48,y=-Math.floor(pos/16)*48;
+  return '<span class="sprite" aria-hidden="true" style="background-image:url(parts-'+sheet+'.webp);background-position:'+x+'px '+y+'px"></span>';
+ }
+ if(p.shape)return icon({...p,cat:baseById.get(p.id)?.cat||'fit'});
+ return '<span class="no-art" aria-hidden="true">Нет<br>модели</span>';
+}
+
 const palettes={brick:['#d4ecaf','#9dcf75','#7fa861','#4c7040'],plate:['#ccdefe','#92afe8','#758ec7','#456398'],tile:['#ffe6b4','#edba72','#cf9c5e','#946733'],shape:['#f9d1c2','#ec9e83','#cc805f','#955a49'],fit:['#ded9fb','#b3a5e8','#8e7ac9','#675695']};
 function icon(p){
  const [a,b,c,k]=palettes[p.cat];const {w,d,shape:t}=p;
@@ -112,6 +139,7 @@ function icon(p){
 }
 const key='gopellooo-brick-box-inventory-v1', max=99999;
 const el=id=>document.getElementById(id);
+const PAGE=84;let limit=PAGE;
 let counts=Object.create(null),filter='all',timer;
 let storageOk=true;
 const normalizeCount=s=>Math.min(max,Number(String(s).replace(/[^0-9]/g,''))||0);
@@ -129,17 +157,25 @@ function totals(){
 const chipList=[['all','Все'],['mine','Только мои'],...Object.entries(categories)];
 el('chips').innerHTML=chipList.map(([id,n])=>'<button type="button" data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+n+'</button>').join('');
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/([0-9])\s*[xх×*]\s*(?=[0-9])/g,'$1×').trim();
+for(const p of parts){p.search=norm([p.id,p.name,p.altName,p.terms,p.group,...findWords.filter(([r])=>r.test(p.altName||p.name)).map(([,w])=>w),p.w&&p.w+'×'+p.d].filter(Boolean).join(' '));const pairs=p.search.matchAll(/([0-9]+)×([0-9]+)/g);p.search+=' '+Array.from(pairs,m=>m[2]+'×'+m[1]).join(' ');}
 function row(p){
- const n=counts[p.id]||0;
- return '<article class="row '+(n?'filled':'')+'" data-id="'+p.id+'"><div class="art">'+icon(p)+'</div><div class="desc"><strong>'+p.name+'</strong><small>№ '+p.id+'</small></div><div class="counter"><button type="button" data-delta="-1" aria-label="Уменьшить: '+p.name+'" '+(!n?'disabled':'')+'>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0" aria-label="Количество: '+p.name+' № '+p.id+'" value="'+(n||'')+'"><button type="button" data-delta="1" aria-label="Добавить: '+p.name+'">+</button></div></article>';
+ const n=counts[p.id]||0, name=esc(p.name);
+ return '<article class="row '+(n?'filled':'')+'" data-id="'+p.id+'"><div class="art">'+artwork(p)+'</div><div class="desc"><strong title="'+name+'">'+name+'</strong><small>№ '+p.id+'</small></div><div class="counter"><button type="button" data-delta="-1" aria-label="Уменьшить: '+name+'" '+(!n?'disabled':'')+'>−</button><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0" aria-label="Количество: '+name+' № '+p.id+'" value="'+(n||'')+'"><button type="button" data-delta="1" aria-label="Добавить: '+name+'">+</button></div></article>';
 }
+
 function render(){
- const q=norm(el('query').value).split(/\s+/).filter(Boolean);let n=0;
+ const q=norm(el('query').value).split(/\s+/).filter(Boolean);
+ const exact=q.length===1&&byId.has(q[0])?q[0]:'';
+ let seen=0,total=0;
  el('catalog').innerHTML=Object.entries(categories).map(([id,name])=>{
-  const list=parts.filter(p=>p.cat===id&&(filter==='all'||filter===id||filter==='mine'&&counts[p.id])&&q.every(x=>norm(p.id+' '+p.name+' '+name+' '+p.w+'×'+p.d).includes(x)));
-  n+=list.length;return list.length?'<section><h2 class="section-title">'+name+'</h2><div class="rows">'+list.map(row).join('')+'</div></section>':'';
+   const full=parts.filter(p=>p.cat===id&&(filter==='all'||filter===id||filter==='mine'&&counts[p.id])&&(exact?p.id===exact:q.every(x=>p.search.includes(x))));
+   total+=full.length;
+   const list=filter==='mine'?full:full.slice(0,Math.max(0,limit-seen));
+   seen+=list.length;
+   return list.length?'<section><h2 class="section-title">'+name+'</h2><div class="rows">'+list.map(row).join('')+'</div></section>':'';
  }).join('');
- const empty=el('empty');empty.hidden=!!n;empty.textContent=filter==='mine'&&!picked().length?'Пока ни одной детали. Нажми «Все» и впиши количество.':'Ничего не нашлось. Попробуй номер детали или другой размер.';
+ const empty=el('empty');empty.hidden=!!total;empty.textContent=filter==='mine'&&!picked().length?'Пока ни одной детали. Нажми «Все» и впиши количество.':'Ничего не нашлось. Попробуй номер детали или другой размер.';
+ el('more').hidden=seen===total;el('found').textContent=seen<total?'Показано '+seen.toLocaleString('ru-RU')+' из '+total.toLocaleString('ru-RU'):'';
 }
 function set(r,v,sync=true){
  const id=r.dataset.id;if(!byId.has(id))return;const n=normalizeCount(v);
@@ -151,8 +187,9 @@ el('catalog').addEventListener('click',e=>{const b=e.target.closest('button[data
 el('catalog').addEventListener('input',e=>{if(!e.target.matches('input'))return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;set(e.target.closest('.row'),v,false)});
 el('catalog').addEventListener('focusout',e=>{if(!e.target.matches('input'))return;const r=e.target.closest('.row');e.target.value=counts[r.dataset.id]||'';if(filter==='mine'&&!counts[r.dataset.id]&&!e.relatedTarget?.closest('.row[data-id="'+r.dataset.id+'"]'))setTimeout(()=>{if(!r.contains(document.activeElement)&&!counts[r.dataset.id]&&filter==='mine')render()},0)});
 el('catalog').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
-el('query').addEventListener('input',render);
-el('chips').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;el('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();if(window.scrollY>el('chips').offsetTop)window.scrollTo(0,Math.max(0,document.querySelector('.hero').getBoundingClientRect().bottom+window.scrollY));});
+el('query').addEventListener('input',()=>{limit=PAGE;render()});
+el('more').addEventListener('click',()=>{limit+=PAGE;render()});
+el('chips').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;limit=PAGE;el('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();if(window.scrollY>el('chips').offsetTop)window.scrollTo(0,Math.max(0,document.querySelector('.hero').getBoundingClientRect().bottom+window.scrollY));});
 el('export').addEventListener('click',()=>{
  const p=picked();if(!p.length)return;
  el('export-text').value=p.map(x=>x.id+' — '+x.name+' — '+counts[x.id]+' шт.').join('\n');
