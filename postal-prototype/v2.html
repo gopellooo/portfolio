@@ -1696,8 +1696,15 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
 #address-tip::after{content:"";position:absolute;top:100%;left:var(--pointer);width:24px;height:12px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg%20width%3D%22155%22%20height%3D%2212%22%20viewBox%3D%220%200%20155%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M86.0407%200.401415C87.0633%200.0311958%2088.2393%200.0155007%2089.2901%200.00442179L89.5%200.00244141L65.5%200.00275849L65.7457%200.00503831C66.7959%200.0161171%2067.9722%200.0327354%2068.9951%200.402031C70.0994%200.802101%2070.8293%201.50161%2071.5664%202.32483C72.0964%202.91693%2073.1369%204.18023%2073.6429%204.79019C74.0579%205.28997%2074.8696%206.27906%2075.3127%206.75699C75.8703%207.35802%2076.5596%207.99752%2077.5174%207.99752C78.4753%207.99752%2079.1649%207.35802%2079.7228%206.75638C80.1659%206.27814%2080.9776%205.28966%2081.3923%204.78957C81.8989%204.17962%2082.9394%202.91632%2083.4691%202.32421C84.2049%201.50099%2084.9361%200.801485%2086.0407%200.401415Z%22%20fill%3D%22%23252630%22%20fill-opacity%3D%220.94%22%2F%3E%0A%3C%2Fsvg%3E%0A") center top no-repeat}
 .address .tags .save-chip,.checkout .address>.save-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd4ff;background:#f0f4ff;color:var(--blue);font:400 14px/18px Golos,Arial,sans-serif;white-space:nowrap;flex:none;border-radius:16px;padding:0 11px;height:32px}
 .address .save-chip img{height:18px;width:18px}
+.address-input textarea{flex:1 1 0;min-width:0;width:100%;margin:0;border:0;padding:2px 0;outline:none;resize:none;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;background:transparent;color:inherit;font:inherit;line-height:20px;min-height:24px}
+.address-input textarea::placeholder{color:#a5a8bf;opacity:1}
 .address .save-chip:hover{background:#e2eaff}
 .checkout .address>.save-chip{order:6;justify-self:start;margin-top:12px}
+@media(max-width:959px){
+  #save-address{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;height:auto;max-height:calc(100dvh - 16px);border-radius:16px 16px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+  #save-address form{width:100%;min-width:0;flex:none}
+  #save-address .row{gap:12px;flex-wrap:wrap}
+}
 </style>
     
   </head>
@@ -1758,7 +1765,7 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
               </div>
             </div>
             <div class="field address-input">
-              <input aria-label="Откуда" placeholder="Город или адрес отправителя" />
+              <textarea rows="1" aria-label="Откуда" placeholder="Город или адрес отправителя"></textarea>
               <span class="branch-label" hidden></span
               ><button class="remove" aria-label="Очистить адрес" hidden>
                 <img src="./assets/clear.svg" alt="" /></button
@@ -1788,7 +1795,7 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
               </div>
             </div>
             <div class="field address-input">
-              <input aria-label="Куда" placeholder="Адрес в России" />
+              <textarea rows="1" aria-label="Куда" placeholder="Адрес в России"></textarea>
               <span class="branch-label" hidden></span
               ><button class="remove" aria-label="Очистить адрес" hidden>
                 <img src="./assets/clear.svg" alt="" /></button
@@ -2167,11 +2174,11 @@ function updateAddress(section) {
   const index = state.mode;
   const isOrigin = section.dataset.kind === 'origin';
   const branch = index === 1 ? state.branch : null;
-  const field = $('.address-input input', section);
+  const field = $('.address-input textarea', section);
   const label = $('.branch-label', section);
   select($$('.segments button', section)[[1, 0, 2, 3][index]]);
   field.hidden = false;
-  field.type = !isOrigin && index === 3 ? 'tel' : 'text';
+  field.inputMode = !isOrigin && index === 3 ? 'tel' : 'text';
   field.placeholder = (
     isOrigin
       ? ['Город или адрес отправителя', 'Индекс или адрес отделения']
@@ -2195,12 +2202,20 @@ function updateAddress(section) {
 addressSections.forEach((section) => {
   const state = { mode: 0, entries: [], branch: null };
   saved.set(section, state);
-  const input = $('.address-input input', section);
+  const input = $('.address-input textarea', section);
   function refresh() {
     updateAddress(section);
     refreshQuote();
   }
+  let lastWidth;
+  new ResizeObserver(() => {
+    if (input.clientWidth !== lastWidth) {
+      lastWidth = input.clientWidth;
+      fitAddress(input);
+    }
+  }).observe(input);
   input.oninput = () => {
+    fitAddress(input);
     if (state.mode === 1) state.branch = null;
     state.entries[state.mode] = { text: input.value, confirmed: false };
     $('.remove', section).hidden = !input.value;
@@ -2212,7 +2227,7 @@ addressSections.forEach((section) => {
     const value = state.mode === 0 ? stripPostalPrefix(input.value.trim()) : input.value.trim().replace(/^Отделение\s+/, '');
     if (state.mode === 1 && state.branch === null) state.branch = officeIndexForInput(value);
     const confirmed =
-      input.type === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g, '')) : Boolean(value);
+      input.inputMode === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g, '')) : Boolean(value);
     state.entries[state.mode] = { text: value, confirmed };
     refresh();
   }
@@ -2520,7 +2535,7 @@ for (const [i, s] of addressSections.entries()) {
       if (!panel.hidden) $('input', panel).focus();
     };
   }
-  const input = $('.address-input input', s),
+  const input = $('.address-input textarea', s),
     suggest = $('.address-input + .suggest', s);
   const history = [['обл Тверская, ргт. Пено', 'г Москва', 'г Москва, ул. Ленина, д.1'], []];
   const clean = (x) => x.toLowerCase().replaceAll('ё', 'е');
@@ -2745,7 +2760,7 @@ function decorate(s) {
   if (row) row.hidden = !checkout && st.mode === 2;
   $('.country', s).oninput = refreshQuote;
   const caption = $('.caption', s);
-  const addressField = $('.address-input input', s);
+  const addressField = $('.address-input textarea', s);
   const fieldName =
     (i && st.mode === 3 ? 'Телефон ' : b ? 'Индекс ' : 'Адрес ') + (i ? 'получателя' : 'отправителя');
   caption.textContent = st.mode === 3 ? '' : b ? 'Индекс или адрес отделения' : 'Адрес';
@@ -2853,7 +2868,7 @@ $('#continue').onclick = () => {
       if (!city.value.trim()) return fail(city, 'Заполните поле');
     }
     if (!endpoint(s))
-      return fail($('.address-input input', s), 'Укажите адрес или корректный номер телефона');
+      return fail($('.address-input textarea', s), 'Укажите адрес или корректный номер телефона');
     if (checkout) {
       const [name, tel] = $$('.pair input', s);
       if (saved.get(s).box && !$('.mailbox input', s).value)
@@ -3115,7 +3130,7 @@ function postalCode() {
 function openManual(s, onSave) {
   const state = saved.get(s),
     cached = state.manual;
-  const raw = $('.address-input input', s).value;
+  const raw = $('.address-input textarea', s).value;
   manualForm.reset();
   saveManual = (text, code) => {
     state.manual = { values: parts.map((x) => x.value), absent: absent.map((x) => x.checked) };
@@ -3512,16 +3527,21 @@ function buildRoute(s){
   save.className='save-chip';
   save.hidden=true;
   save.setAttribute('aria-label','Сохранить в адресную книгу');
-  save.innerHTML='<img src="./assets/add.svg" alt="">Сохранить';
+  save.innerHTML='<img src="data:image/svg+xml,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M12%202C17.5228%202%2022%206.47715%2022%2012C22%2017.5228%2017.5228%2022%2012%2022C6.47715%2022%202%2017.5228%202%2012C2%206.47715%206.47715%202%2012%202ZM12%204C7.58172%204%204%207.58172%204%2012C4%2016.4183%207.58172%2020%2012%2020C16.4183%2020%2020%2016.4183%2020%2012C20%207.58172%2016.4183%204%2012%204ZM12%206.75781C12.5521%206.75781%2012.9998%207.20474%2013%207.75684V11H16.2422C16.7945%2011%2017.2422%2011.4477%2017.2422%2012C17.2421%2012.5522%2016.7944%2013%2016.2422%2013H13V16.2422C13%2016.7945%2012.5523%2017.2422%2012%2017.2422C11.4477%2017.2422%2011%2016.7945%2011%2016.2422V13H7.75781C7.20558%2013%206.75788%2012.5522%206.75781%2012C6.75782%2011.4477%207.20554%2011%207.75781%2011H11V7.75684C11.0002%207.20474%2011.4479%206.75782%2012%206.75781Z%22%20fill%3D%22%231937ff%22%20fill-opacity%3D%221%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="">Сохранить';
   save.onclick=()=>addAddress(s);
   $('.tags',s).prepend(save);
+}
+function fitAddress(input){
+  if (!input.clientWidth) return;
+  input.style.height='24px';
+  input.style.height=Math.max(24,input.scrollHeight)+'px';
 }
 function arrangeRoute(s,st){
   const tabs=$('.variant-tabs',s);
   if(!tabs)return;
   const to=s===dest, rail=$('.segments',s).parentElement;
   const buttons=$$('.segments button',s);
-  const field=$('.address-input input',s),caption=$('.caption',s),action=$('.entry-action',s);
+  const field=$('.address-input textarea',s),caption=$('.caption',s),action=$('.entry-action',s);
   $('.row h2',s).textContent=checkout?(to?'Данные получателя':'Данные отправителя'):(to?'Куда':'Откуда');
   rail.hidden=!checkout||st.mode===2;
   tabs.hidden=checkout||!to;
@@ -3542,6 +3562,7 @@ function arrangeRoute(s,st){
   if(!checkout && st.mode!==3)field.placeholder=st.mode===1?'Индекс отделения':to?'Адрес в России':'Город или адрес отправителя';
   if(checkout && st.mode===1 && st.branch!==null && document.activeElement!==field)field.value='Отделение '+offices[st.branch]+' · Москва, '+streets[st.branch];
   $('.tags',s).hidden=checkout?false:st.mode>1;
+  fitAddress(field);
   const save=$('.save-chip',s);
   if(checkout) $('.route-fields',s).after(save);
   else if(save.parentElement!==$('.tags',s)) $('.tags',s).prepend(save);
