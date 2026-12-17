@@ -1412,7 +1412,8 @@ button:disabled {
 .route-fields>div{min-width:0}
 .route-fields .mailbox label{display:block;font:400 14px/18px Golos,Arial,sans-serif;margin:16px 0 0}
 .route-fields .caption:not(:empty){margin-top:16px}
-@media(min-width:960px){.route-fields:has(.mailbox:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:20px;align-items:start}}
+.route-fields .mailbox input::placeholder{color:#a5a8bf;opacity:1}
+@media(min-width:960px){.route-fields .mailbox label{margin-top:0}.route-fields:has(.mailbox:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:20px;align-items:start}}
 
 .checkout .near .booking{padding:18px 16px 16px 56px;background-size:24px 24px;line-height:20px}
 .checkout .near .courier-card{background-image:url(assets/step-postman.svg)}
