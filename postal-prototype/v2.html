@@ -1705,6 +1705,8 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
   #save-address form{width:100%;min-width:0;flex:none}
   #save-address .row{gap:12px;flex-wrap:wrap}
 }
+.address .suggest .no-match .inline-manual{display:inline;width:auto;min-height:0;padding:0;color:var(--blue);font:inherit}
+.address .suggest .no-match .inline-manual:hover{background:none;text-decoration:underline}
 </style>
     
   </head>
@@ -2615,7 +2617,14 @@ for (const [i, s] of addressSections.entries()) {
     if (!recent.length && !results.length) {
       const msg = document.createElement('div');
       msg.className = 'no-match';
-      msg.textContent = 'Ничего не найдено. Проверьте адрес или индекс.';
+      msg.append('Мы не можем найти какой-либо объект по указанному запросу.',document.createElement('br'),'Воспользуйтесь ');
+      action('ручным вводом адреса',()=>{
+        hideList();
+        st.ignoreBlur=true;
+        input.blur();
+        st.ignoreBlur=false;
+        enterAddress(s);
+      },'inline-manual',msg);
       suggest.append(msg);
     } else {
       if (recent.length) {
@@ -3498,6 +3507,17 @@ function setupCountry(select) {
   };
 }
 
+function enterAddress(s){
+  const st=saved.get(s);
+    openManual(s,(text,code)=>{
+      st.entries[0]={text,confirmed:true};
+      if(st.mode===1) {
+        st.branch=offices.indexOf(code);
+        if(st.branch<0){st.branch=null;st.entries[1]={text:code,confirmed:false}}
+      }
+      updateAddress(s);refreshQuote();
+    });
+}
 function buildRoute(s){
   const to=s===dest, st=saved.get(s);
   const title=$('.row',s),rail=$('.segments',s).parentElement,field=$('.address-input',s);
@@ -3509,14 +3529,7 @@ function buildRoute(s){
   link.className='entry-action';
   link.onclick=()=> {
     if(checkout) return openMap(s);
-    openManual(s,(text,code)=>{
-      st.entries[0]={text,confirmed:true};
-      if(st.mode===1) {
-        st.branch=offices.indexOf(code);
-        if(st.branch<0){st.branch=null;st.entries[1]={text:code,confirmed:false}}
-      }
-      updateAddress(s);refreshQuote();
-    });
+    enterAddress(s);
   };
   const top=document.createElement('div');
   top.className='address-title';
