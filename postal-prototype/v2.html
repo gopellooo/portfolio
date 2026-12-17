@@ -1519,12 +1519,12 @@ button:disabled {
 .suggest::-webkit-scrollbar-thumb{background:#c5c8dc;border-radius:8px}
 .address .suggest button{font:400 16px/20px Golos,Arial,sans-serif;padding:12px 14px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
 .address .suggest strong{font-weight:700}
-.address .suggest .manual-link{color:var(--blue);padding-block:16px;border-bottom:1px solid #e6e7f0;margin-bottom:8px}
+
 .address .suggest button:is(:hover,.highlight){background:var(--soft)}
 .suggest hr{border:0;border-top:1px solid #e6e7f0;margin:8px 0}
 .history-title,.no-match{color:var(--muted);font:400 14px/18px Golos,Arial,sans-serif;padding:8px 14px 4px}
 .no-match{font-size:16px;line-height:20px;padding:16px 14px 8px}
-.address .suggest .inline-manual{display:inline;width:auto;color:var(--blue);min-height:0;padding:0}
+
 #manual{inset:0;margin:auto;width:min(800px,100%);max-width:100%;max-height:calc(100dvh - 32px);border:0;border-radius:16px;height:fit-content;padding:32px;overflow:auto;color:var(--ink);font:400 16px/20px Golos,Arial,sans-serif}
 #manual::backdrop{background:#16172ab3}
 #manual h2{font:700 24px/28px Golos,Arial,sans-serif;margin:0 20px 24px 0}
@@ -1578,8 +1578,8 @@ button:disabled {
 }
 
 .address .suggest{border-radius:12px;padding-bottom:10px;scrollbar-color:#c5c8dc transparent}
-.address .suggest .manual-link{color:var(--muted);padding-block:15px}
-.address .suggest .manual-link:hover{color:var(--blue)}
+
+
 .address .suggest button.lookup{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;line-height:20px}
 .lookup::before{content:"";flex:0 0 24px;height:24px;background:url(assets/address-pin.svg) center/24px no-repeat}
 .lookup.office::before{background-image:url(assets/address-office.svg)}
@@ -1694,6 +1694,10 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
 }
 #address-tip{position:fixed;z-index:1000;pointer-events:none;white-space:nowrap;box-sizing:border-box;padding:8px 8px 12px;border-radius:8px;background:rgba(37,38,48,.94);color:white;font:400 16px/20px Golos,Arial,sans-serif}
 #address-tip::after{content:"";position:absolute;top:100%;left:var(--pointer);width:24px;height:12px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg%20width%3D%22155%22%20height%3D%2212%22%20viewBox%3D%220%200%20155%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M86.0407%200.401415C87.0633%200.0311958%2088.2393%200.0155007%2089.2901%200.00442179L89.5%200.00244141L65.5%200.00275849L65.7457%200.00503831C66.7959%200.0161171%2067.9722%200.0327354%2068.9951%200.402031C70.0994%200.802101%2070.8293%201.50161%2071.5664%202.32483C72.0964%202.91693%2073.1369%204.18023%2073.6429%204.79019C74.0579%205.28997%2074.8696%206.27906%2075.3127%206.75699C75.8703%207.35802%2076.5596%207.99752%2077.5174%207.99752C78.4753%207.99752%2079.1649%207.35802%2079.7228%206.75638C80.1659%206.27814%2080.9776%205.28966%2081.3923%204.78957C81.8989%204.17962%2082.9394%202.91632%2083.4691%202.32421C84.2049%201.50099%2084.9361%200.801485%2086.0407%200.401415Z%22%20fill%3D%22%23252630%22%20fill-opacity%3D%220.94%22%2F%3E%0A%3C%2Fsvg%3E%0A") center top no-repeat}
+.address .tags .save-chip,.checkout .address>.save-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd4ff;background:#f0f4ff;color:var(--blue);font:400 14px/18px Golos,Arial,sans-serif;white-space:nowrap;flex:none;border-radius:16px;padding:0 11px;height:32px}
+.address .save-chip img{height:18px;width:18px}
+.address .save-chip:hover{background:#e2eaff}
+.checkout .address>.save-chip{order:6;justify-self:start;margin-top:12px}
 </style>
     
   </head>
@@ -2592,38 +2596,12 @@ for (const [i, s] of addressSections.entries()) {
       }
       parent.append(b);
     }
-    function manual() {
-      hideList();
-      st.ignoreBlur = true;
-      input.blur();
-      st.ignoreBlur = false;
-      openManual(s, (text, index) => {
-        if (st.mode === 1) {
-          const branch = offices.indexOf(index);
-          if (branch === -1) {
-            openMap(s);
-            query.value = '';
-            query.oninput();
-            $('#hint').textContent = 'Выберите отделение для адреса ' + text;
-            return;
-          }
-          st.entries[0] = { text, confirmed: true };
-          choose(index + ' · Москва, ' + streets[branch]);
-        } else choose(text);
-      });
-    }
     if (!recent.length && !results.length) {
       const msg = document.createElement('div');
       msg.className = 'no-match';
-      msg.append(
-        'Мы не можем найти какой-либо объект по указанному запросу.',
-        document.createElement('br'),
-        'Воспользуйтесь ',
-      );
+      msg.textContent = 'Ничего не найдено. Проверьте адрес или индекс.';
       suggest.append(msg);
-      action('ручным вводом адреса', manual, 'inline-manual', msg);
     } else {
-      action('Ручной ввод адреса', manual, 'manual-link');
       if (recent.length) {
         const label = document.createElement('div');
         label.className = 'history-title';
@@ -2657,7 +2635,8 @@ for (const [i, s] of addressSections.entries()) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         if (suggest.hidden) list();
-        const buttons = $$('button', suggest);
+        const buttons = $('button', suggest);
+        if (!buttons.length) return;
         active =
           active === -1
             ? e.key === 'ArrowDown'
@@ -2687,7 +2666,14 @@ function updateAddressHelper(s) {
     entry = st.entries[st.mode];
   const typed = entry?.text.trim(),
     full = st.mode === 0 && !!typed && entry.confirmed;
-  for (const chip of $$('.tags button', s)) {
+  const save = $('.save-chip', s);
+  const key = value => stripPostalPrefix(value).toLowerCase().replace(/ё/g,'е').replace(/[\s.,·]+/g,'');
+  if (save) {
+    const show = full && !Object.values(contacts).some(address=>key(address)===key(typed));
+    if (show && save.hidden) $('.tags',s).scrollLeft=0;
+    save.hidden=!show;
+  }
+  for (const chip of $$('.tags button:not(.save-chip)', s)) {
     const value = contacts[chip.textContent.trim()];
     chip.ariaPressed = String(
       !!value &&
@@ -2723,10 +2709,11 @@ function addAddress(section) {
     if (!title || Object.hasOwn(contacts, title)) return fail(name, 'Укажите новое название');
     Object.defineProperty(contacts, title, { value, enumerable: true });
     for (const s of addressSections) {
-      const chip = $('.tags button', s).cloneNode(true);
+      const chip = $('.tags button:not(.save-chip)', s).cloneNode(true);
       chip.lastChild.textContent = title;
       chip.onclick = () => useContact(s, value);
-      $('.tags', s).prepend(chip);
+      if(checkout) $('.tags',s).prepend(chip); else $('.save-chip',s).after(chip);
+      updateAddressHelper(s);
       $('.tags', s).scrollLeft = 0;
     }
     dialog.close();
@@ -3520,6 +3507,14 @@ function buildRoute(s){
   $('.office-card',s).before(closest);
   $('.pair',s).after($('.more > label',s));
   $('.tags button:nth-child(4)',s)?.remove();
+  const save = document.createElement('button');
+  save.type='button';
+  save.className='save-chip';
+  save.hidden=true;
+  save.setAttribute('aria-label','Сохранить в адресную книгу');
+  save.innerHTML='<img src="./assets/add.svg" alt="">Сохранить';
+  save.onclick=()=>addAddress(s);
+  $('.tags',s).prepend(save);
 }
 function arrangeRoute(s,st){
   const tabs=$('.variant-tabs',s);
@@ -3547,6 +3542,9 @@ function arrangeRoute(s,st){
   if(!checkout && st.mode!==3)field.placeholder=st.mode===1?'Индекс отделения':to?'Адрес в России':'Город или адрес отправителя';
   if(checkout && st.mode===1 && st.branch!==null && document.activeElement!==field)field.value='Отделение '+offices[st.branch]+' · Москва, '+streets[st.branch];
   $('.tags',s).hidden=checkout?false:st.mode>1;
+  const save=$('.save-chip',s);
+  if(checkout) $('.route-fields',s).after(save);
+  else if(save.parentElement!==$('.tags',s)) $('.tags',s).prepend(save);
   $('.closest',s).hidden=st.mode!==1||st.box;
   $('.near',s).hidden=!checkout||to||st.mode!==1||st.box||st.branch===null;
 }
