@@ -1661,7 +1661,7 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
 .checkout .address .more>label{order:8;grid-column:2;display:flex;align-items:center;gap:8px;margin:42px 0 0}
 .checkout .address .more>label img{width:18px}
 .checkout .address .segments button{font-size:14px;line-height:18px;padding:5px 10px}
-.checkout .address .helper{display:none}
+.checkout .address .helper:not([hidden]){display:block;order:5;grid-column:1/-1;margin:4px 0 0}
 .checkout .address .more .office-card{margin-top:0}
 .checkout .address .more .pair label{display:block}
 .checkout .address .more .pair input{width:100%}
@@ -2044,6 +2044,7 @@ function endpoint(section) {
 
 function refreshQuote() {
   syncRoute();
+  addressSections.forEach(routeHint);
   const locations = addressSections.map(endpoint);
   const hasRoute = locations.every(Boolean);
   const hasValue = readDeclaredValue() !== null;
@@ -2677,7 +2678,6 @@ for (const [i, s] of addressSections.entries()) {
 }
 function updateAddressHelper(s) {
   const st = saved.get(s),
-    helper = $('.helper', s),
     entry = st.entries[st.mode];
   const typed = entry?.text.trim(),
     full = st.mode === 0 && !!typed && entry.confirmed;
@@ -2697,17 +2697,34 @@ function updateAddressHelper(s) {
   }
   $('.tags', s).hidden = st.mode > 1 || !!st.box;
   $('.change', s).hidden = true;
-  let message = !checkout && st.mode < 2 ? 'Введите полный адрес для более точного расчёта' : '';
-  if (st.mode === 0 && typed)
-    message = full ? 'Доставим курьером' : 'Введите полный адрес для более точного расчёта';
-  if (!checkout && s === origin && full) message = 'Заберёт курьер';
-  if (st.mode === 1 && st.branch !== null)
-    message =
-      s === origin ? 'Отнесите посылку в это отделение' : 'Получатель заберёт посылку в этом отделении';
-  if (st.mode === 1 && st.branch === null && typed) message = 'Выберите отделение из списка или на карте';
-  if (st.mode === 3 && !endpoint(s)) message = 'Введите номер телефона получателя';
-  if(!checkout && st.mode===0) message = full ? '' : 'Введите полный адрес для более точного расчёта';
-  if(checkout) message='';
+  routeHint(s);
+}
+function routeHint(s) {
+  const st=saved.get(s), helper=$('.helper',s);
+  const from=s===origin, entry=st.entries[st.mode];
+  const courier=rates[2].getAttribute('aria-pressed')==='true';
+  const delivery=courier || (checkout && $('#express').checked);
+  let message='';
+  if (st.mode===2) {
+    if ($('.country select',s).value && !checkout) message='Адрес получателя укажете на следующем шаге';
+  } else if (st.mode===3) {
+    message=endpoint(s)?'Проверьте данные получателя на следующем шаге':'Введите номер телефона получателя';
+  } else if (st.mode===1 && st.branch!==null) {
+    if (st.box) {
+      message=from?'Отнесите посылку в отделение, где открыт ваш ящик':'Получатель заберёт посылку в отделении, где открыт его ящик';
+    } else if (!from && delivery) {
+      message='Для доставки курьером укажите адрес получателя';
+    } else {
+      message=from?'Отнесите посылку в это отделение':'Получатель заберёт посылку в этом отделении';
+    }
+  } else if (st.mode===1 && entry?.text.trim()) {
+    message='Выберите отделение из списка или на карте';
+  } else if (st.mode===0 && entry?.confirmed && entry.text.trim()) {
+    if (from) message=courier?'Курьер заберёт посылку по этому адресу':'Отнесите посылку в ближайшее отделение';
+    else message=delivery?'Курьер доставит посылку по этому адресу':'Получатель заберёт посылку в ближайшем отделении';
+  } else if (!checkout) {
+    message='Введите полный адрес для более точного расчёта';
+  }
   helper.textContent = message;
   helper.hidden = !message;
 }
