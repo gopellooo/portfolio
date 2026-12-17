@@ -875,14 +875,17 @@ footer:has(.terms:not([hidden])) #toggle-total {
   line-height: 20px;
   border-radius: 6px;
 }
+#overview,
 #courier,
 #success {
   padding: 20px;
 }
+#overview p,
 #courier p,
 #success p {
   margin: 16px 0;
 }
+#overview button,
 #courier button {
   width: 100%;
 }
@@ -1707,6 +1710,8 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
 }
 .address .suggest .no-match .inline-manual{display:inline;width:auto;min-height:0;padding:0;color:var(--blue);font:inherit}
 .address .suggest .no-match .inline-manual:hover{background:none;text-decoration:underline}
+#overview button:disabled,#courier button:disabled{cursor:default}
+#overview:has(#empty:not([hidden])) #return-note{display:none}
 </style>
     
   </head>
@@ -1976,15 +1981,11 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
           <p></p>
           <button class="primary"></button>
         </div>
-        <div id="overview" class="panel">
-          <div class="callout">
-            <img src="./assets/office.svg" alt="" />
-            <div>
-              <b id="hint">Выберите откуда отправить</b>
-              <p id="return-note">В выбранное отделение вернётся посылка в случае возврата</p>
-              <p id="empty" hidden>Отделений не найдено</p>
-            </div>
-          </div>
+        <div id="overview">
+          <h2 id="hint">Выберите отделение, откуда хотите отправить</h2>
+          <p id="return-note">В выбранное отделение вернётся посылка в случае возврата</p>
+          <p id="empty" hidden role="status">Отделений не найдено</p>
+          <button type="button" class="primary" disabled>Отправить отсюда</button>
         </div>
         <div id="detail" class="panel" hidden>
           <div class="office-info">
@@ -2289,8 +2290,9 @@ function openMap(section) {
   activeSection = section;
   const origin = section.dataset.kind === 'origin';
   $('#modal-heading').textContent = origin ? 'Откуда отправить' : 'Куда доставить';
-  $('#hint').textContent = origin ? 'Выберите откуда отправить' : 'Выберите куда отправить';
-  $('#return-note').hidden = !origin;
+  $('#hint').textContent = origin ? 'Выберите отделение, откуда хотите отправить' : 'Выберите отделение, где получатель заберёт посылку';
+  $('#return-note').textContent = origin ? 'В выбранное отделение вернётся посылка в случае возврата' : 'Найдите отделение по адресу или индексу либо выберите его на карте';
+  $('#overview button').textContent = origin ? 'Отправить отсюда' : 'Доставить сюда';
   $('#apply').textContent = origin ? 'Отправить отсюда' : 'Доставить сюда';
   $('#query').value = '';
   filterPins();
