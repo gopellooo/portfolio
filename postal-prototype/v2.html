@@ -1691,6 +1691,8 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
  .parcel .sizes button{flex-basis:150px;height:190px}
  .address .tags button{font-size:15px}
 }
+#address-tip{position:fixed;z-index:1000;pointer-events:none;white-space:nowrap;box-sizing:border-box;padding:8px 8px 12px;border-radius:8px;background:rgba(37,38,48,.94);color:white;font:400 16px/20px Golos,Arial,sans-serif}
+#address-tip::after{content:"";position:absolute;top:100%;left:var(--pointer);width:24px;height:12px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg%20width%3D%22155%22%20height%3D%2212%22%20viewBox%3D%220%200%20155%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M86.0407%200.401415C87.0633%200.0311958%2088.2393%200.0155007%2089.2901%200.00442179L89.5%200.00244141L65.5%200.00275849L65.7457%200.00503831C66.7959%200.0161171%2067.9722%200.0327354%2068.9951%200.402031C70.0994%200.802101%2070.8293%201.50161%2071.5664%202.32483C72.0964%202.91693%2073.1369%204.18023%2073.6429%204.79019C74.0579%205.28997%2074.8696%206.27906%2075.3127%206.75699C75.8703%207.35802%2076.5596%207.99752%2077.5174%207.99752C78.4753%207.99752%2079.1649%207.35802%2079.7228%206.75638C80.1659%206.27814%2080.9776%205.28966%2081.3923%204.78957C81.8989%204.17962%2082.9394%202.91632%2083.4691%202.32421C84.2049%201.50099%2084.9361%200.801485%2086.0407%200.401415Z%22%20fill%3D%22%23252630%22%20fill-opacity%3D%220.94%22%2F%3E%0A%3C%2Fsvg%3E%0A") center top no-repeat}
 </style>
     
   </head>
@@ -2269,7 +2271,7 @@ function openMap(section) {
   $('#apply').textContent = origin ? 'Отправить отсюда' : 'Доставить сюда';
   $('#query').value = '';
   filterPins();
-  setMode(saved.get(section).mode === 0);
+  setMode(false);
   if (saved.get(section).mode === 1) showOffice(saved.get(section).branch);
   picker.showModal();
   startMap();
@@ -3547,5 +3549,30 @@ function arrangeRoute(s,st){
   $('.closest',s).hidden=st.mode!==1||st.box;
   $('.near',s).hidden=!checkout||to||st.mode!==1||st.box||st.branch===null;
 }
+
+const addressTip=document.createElement('div');
+addressTip.id='address-tip';
+addressTip.setAttribute('role','tooltip');
+addressTip.textContent='Выбрать на карте';
+addressTip.hidden=true;
+document.body.append(addressTip);
+const hideTip=()=>{addressTip.hidden=true};
+for(const pin of $$('.address .map-link')){
+  function showTip(){
+    const rect=pin.getBoundingClientRect(),center=rect.left+rect.width/2;
+    addressTip.hidden=false;
+    const width=addressTip.offsetWidth;
+    const left=Math.max(8,Math.min(center-width/2,document.documentElement.clientWidth-width-8));
+    addressTip.style.left=left+'px';
+    addressTip.style.top=(rect.top-52)+'px';
+    addressTip.style.setProperty('--pointer',(center-left)+'px');
+  }
+  pin.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip()});
+  pin.addEventListener('focus',()=>{if(pin.matches(':focus-visible'))showTip()});
+  for(const event of ['pointerleave','blur','click','pointerdown'])pin.addEventListener(event,hideTip);
+}
+window.addEventListener('resize',hideTip);
+window.addEventListener('scroll',hideTip,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 </script></body>
 </html>
