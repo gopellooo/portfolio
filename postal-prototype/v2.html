@@ -1710,6 +1710,10 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
 .address .suggest .no-match .inline-manual:hover{background:none;text-decoration:underline}
 #overview button:disabled,#courier button:disabled{cursor:default}
 #overview:has(#empty:not([hidden])) #return-note{display:none}
+@media(min-width:960px){
+  body:not(.checkout) .address.compact-target .route-fields{width:300px;max-width:100%}
+}
+.address .helper a{color:var(--blue)}
 </style>
     
   </head>
@@ -2013,7 +2017,7 @@ body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2
   <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog><dialog id="route-change" aria-labelledby="change-heading"><h2 id="change-heading"></h2><p id="change-note"></p><div id="route-options"></div><div class="row"><button onclick="this.closest('dialog').close()">Отмена</button><button class="primary" id="change-confirm"></button></div></dialog><dialog id="dimensions" aria-labelledby="dimension-title"><form novalidate><h2 id="dimension-title">Укажите свой размер посылки</h2><button type="button" aria-label="Закрыть" id="dismiss-size"><img src="assets/clear.svg" alt=""></button><div class="dimension-row"><img src="assets/dimensions.webp" alt="Длина, ширина и высота коробки"><div id="custom"></div></div><button class="primary">Сохранить</button></form></dialog><dialog id="manual" aria-labelledby="manual-title"><form novalidate><h2 id="manual-title">Ручной ввод адреса</h2><button type="button" class="manual-close" aria-label="Закрыть"><img src="assets/clear.svg" alt=""></button><div class="manual-item"><label for="part0">Субъект РФ<span> (республика, область, АО и край)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part0" ><button hidden type="button" aria-label="Очистить поле Субъект РФ"><img src="assets/clear.svg" alt=""></button></div></div><small>Москва, Санкт-Петербург и Севастополь являются субъектами РФ</small></div><div class="manual-item"><label for="part1">Район<span> (поселение)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part1" ><button hidden type="button" aria-label="Очистить поле Район"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-item"><label for="part2">Город<span></span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part2" ><button hidden type="button" aria-label="Очистить поле Город"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-item"><label for="part3">Населённый пункт<span> (деревня, посёлок, село, станица)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part3" ><button hidden type="button" aria-label="Очистить поле Населённый пункт"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-item"><label for="part4">Улица<span> (аллея, бульвар, проспект, тракт, переулок)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part4" ><button hidden type="button" aria-label="Очистить поле Улица"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-pair"><div class="manual-item"><label for="part5">Номер дома<span> (здания, строения)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part5" ><button hidden type="button" aria-label="Очистить поле Номер дома"><img src="assets/clear.svg" alt=""></button></div><label class="absent"><input type="checkbox" role="switch">Отсутствует</label></div></div><div class="manual-item"><label for="part6">Квартира<span></span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part6" ><button hidden type="button" aria-label="Очистить поле Квартира"><img src="assets/clear.svg" alt=""></button></div><label class="absent"><input type="checkbox" role="switch">Отсутствует</label></div></div></div><div class="manual-item"><label for="part7">Индекс<span></span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part7" disabled></div></div></div><p role="alert"></p><div class="row"><button class="primary">Сохранить</button><button type="button" class="manual-cancel">Отменить</button></div></form></dialog><script>const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const picker = $('#picker');
-const offices = ['125368', '125364', '125360', '125362', '115088'];
+const offices = ['125368', '125364', '125360', '125362', '115088', '141551'];
 let activeSection;
 let selectedOffice = null;
 const saved = new WeakMap();
@@ -2031,7 +2035,7 @@ const money = (kopecks) => currency.format(kopecks / 100) + ' ₽';
 function endpoint(section) {
   const { mode, branch, entries } = saved.get(section);
   if (mode === 2 && !checkout) return $('.country select', section).value;
-  if (mode === 1) return branch === null ? '' : 'Москва';
+  if (mode === 1) return branch === null ? '' : offices[branch]==='141551'?'Андреевка':'Москва';
   const entry = entries[mode];
   if (!entry?.confirmed) return '';
   if (mode === 3) return entry.text;
@@ -2189,7 +2193,7 @@ function updateAddress(section) {
   const entry = state.entries[index];
   field.value = index === 0 && entry?.confirmed ? stripPostalPrefix(entry.text) : entry?.text || '';
   label.hidden = true;
-  if (branch !== null) field.value = offices[branch] + ' · Москва, ' + streets[branch];
+  if (branch !== null) field.value = !checkout && !isOrigin ? offices[branch] : offices[branch] + ' · ' + officeAddress(branch);
   label.textContent =
     branch === null
       ? ''
@@ -2295,7 +2299,7 @@ function openMap(section) {
   $('#query').value = '';
   filterPins();
   setMode(false);
-  if (saved.get(section).mode === 1) showOffice(saved.get(section).branch);
+  if (saved.get(section).mode === 1 && officePoints[saved.get(section).branch]) showOffice(saved.get(section).branch);
   picker.showModal();
   startMap();
   $('#dismiss').focus({ preventScroll: true });
@@ -2375,7 +2379,11 @@ const streets = [
   'ул. Героев Панфиловцев, 10',
   'ул. Вишнёвая, 2',
   'ул. Угрешская, д. 12, стр. 4',
+  'обл Московская, г Солнечногорск, пгт Андреевка, дом 3Б',
 ];
+function officeAddress(i) {
+  return offices[i]==='141551'?streets[i]:'Москва, '+streets[i];
+}
 function courierSides() {return []}
 function nearby(value) {
   if (!value) return null;
@@ -2574,7 +2582,7 @@ for (const [i, s] of addressSections.entries()) {
     const q = clean(input.value.trim());
     const options =
       st.mode === 1
-        ? offices.map((o, i) => o + ' · Москва, ' + streets[i])
+        ? offices.map((o, i) => o + ' · ' + officeAddress(i))
         : [
             '115088 г. Москва, ул. Угрешская, д. 12, стр. 4',
             'обл. Московская',
@@ -2704,13 +2712,20 @@ function updateAddressHelper(s) {
         (st.mode === 1 ? st.branch !== null && nearby(value) === st.branch : full && typed === value),
     );
   }
-  $('.tags', s).hidden = st.mode > 1 || !!st.box;
+  $('.tags', s).hidden = st.mode > 1 || !!st.box || (!checkout && s===dest && st.mode===1);
   $('.change', s).hidden = true;
   routeHint(s);
 }
 function routeHint(s) {
   const st=saved.get(s), helper=$('.helper',s);
   const from=s===origin, entry=st.entries[st.mode];
+  if(!checkout && !from && st.mode===1){
+    const id=st.branch;
+    const target=id===null?'в отделение по указанному индексу':'в отделение №'+offices[id]+' '+officeAddress(id);
+    helper.innerHTML='Отправка по <a href="https://www.pochta.ru/indexes" target="_blank" rel="noopener">индексу</a> доступна только по России. Посылка будет доставлена '+target+' до востребования. Чтобы получатель узнал о прибытии посылки, выберите «Отправлять СМС-уведомления» при оформлении или отправьте трек-номер получателю для отслеживания.';
+    helper.hidden=false;
+    return;
+  }
   const courier=rates[2].getAttribute('aria-pressed')==='true';
   const delivery=courier || (checkout && $('#express').checked);
   let message='';
@@ -2822,10 +2837,10 @@ function decorate(s) {
     $('.book', card).setAttribute('aria-expanded', 'false');
   }
   $('p', card).textContent =
-    b && st.branch !== null ? offices[st.branch] + ' · г. Москва, ' + streets[st.branch] : '';
+    b && st.branch !== null ? offices[st.branch] + ' · ' + officeAddress(st.branch) : '';
 
   if (b && st.branch !== null)
-    $('.branch-label', s).textContent = offices[st.branch] + ' · Москва, ' + streets[st.branch];
+    $('.branch-label', s).textContent = offices[st.branch] + ' · ' + officeAddress(st.branch);
 
   updateAddressHelper(s);
   arrangeRoute(s,st);
@@ -3567,6 +3582,7 @@ function fitAddress(input){
   input.style.height=Math.max(24,input.scrollHeight)+'px';
 }
 function arrangeRoute(s,st){
+  s.classList.toggle('compact-target',s===dest && (st.mode===1||st.mode===3));
   const tabs=$('.variant-tabs',s);
   if(!tabs)return;
   const to=s===dest, rail=$('.segments',s).parentElement;
@@ -3589,9 +3605,10 @@ function arrangeRoute(s,st){
   caption.textContent=checkout?(st.mode===1?'Индекс ':'Адрес ')+(to?'получателя':'отправителя'):
     !to?'Откуда':st.mode===1?'Индекс':st.mode===3?'Телефон':'Адрес';
   field.setAttribute('aria-labelledby',caption.id);
+  if(!checkout && to && st.mode===1)field.inputMode='numeric';
   if(!checkout && st.mode!==3)field.placeholder=st.mode===1?'Индекс отделения':to?'Адрес в России':'Город или адрес отправителя';
-  if(checkout && st.mode===1 && st.branch!==null && document.activeElement!==field)field.value='Отделение '+offices[st.branch]+' · Москва, '+streets[st.branch];
-  $('.tags',s).hidden=checkout?false:st.mode>1;
+  if(checkout && st.mode===1 && st.branch!==null && document.activeElement!==field)field.value='Отделение '+offices[st.branch]+' · '+officeAddress(st.branch);
+  $('.tags',s).hidden=checkout?false:st.mode>1||(to&&st.mode===1);
   fitAddress(field);
   const save=$('.save-chip',s);
   if(checkout) $('.route-fields',s).after(save);
