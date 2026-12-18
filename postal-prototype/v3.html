@@ -1,0 +1,3595 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Оформить отправление</title>
+    <style>@font-face {
+  font-family: Golos;
+  src: url('./assets/font.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  --ink: #32333c;
+  --soft: #f2f2fa;
+  --muted: #7e808f;
+  --blue: #1937ff;
+  --edge: #d6d8eb;
+  --width: clamp(300px, 100%, 600px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f2f2fa;
+  color: var(--ink);
+  font:
+    400 16px/20px Golos,
+    Arial,
+    sans-serif;
+}
+main,
+dialog {
+  width: var(--width);
+  margin-inline: auto;
+  background: white;
+}
+main {
+  min-height: 100dvh;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #536bff;
+  outline-offset: 1px;
+}
+img {
+  display: block;
+  flex: none;
+}
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1 {
+  font-size: 24px;
+  line-height: 30px;
+}
+h2 {
+  font-size: 18px;
+  line-height: 24px;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  box-shadow: inset 0 -1px #070f461a;
+}
+header > img:nth-child(3) {
+  margin-left: auto;
+}
+@media (max-width: 330px) {
+  header {
+    gap: 10px;
+  }
+}
+.intro {
+  padding: 32px 16px 24px;
+  color: #343332;
+}
+.subtitle {
+  margin: 16px 0 24px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.sizes {
+  display: flex;
+  gap: 12px;
+}
+.rates button,
+.sizes button {
+  background: var(--soft);
+  border-radius: 12px;
+  text-align: left;
+}
+.choice [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.type {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(1, 6, 121, 0.08);
+}
+.type button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 18px;
+  line-height: 24px;
+  color: rgba(37, 38, 48, 0.94);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .type button {
+    transition:
+      background-color 0.3s ease-out,
+      box-shadow 0.3s ease-out;
+  }
+}
+.type button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 5px rgba(10, 20, 110, 0.22);
+}
+.rail {
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.sizes {
+  margin: 24px -16px 12px 0;
+  padding-right: 16px;
+}
+.sizes button {
+  position: relative;
+  flex: 0 0 120px;
+  height: 138px;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 18px;
+}
+.sizes button::before {
+  content: '';
+  position: absolute;
+  inset: 12px auto auto 12px;
+  width: 24px;
+  height: 24px;
+  background: url('./assets/off.svg') center/contain no-repeat;
+}
+.sizes button[aria-pressed='true']::before {
+  background-image: url('./assets/on.svg');
+}
+.sizes .art {
+  align-self: flex-end;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.sizes b {
+  margin-top: 8px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.sizes span {
+  margin-top: auto;
+  color: var(--muted);
+}
+.parcel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--edge);
+  background: white;
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-height: 40px;
+}
+.field:focus-within {
+  border-color: var(--blue);
+}
+.field input {
+  border: 0;
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  padding: 0 0 0 0;
+  background: transparent;
+  height: 24px;
+}
+.field input:focus-visible {
+  outline: none;
+}
+.field input::placeholder {
+  color: #a5a8bf;
+  opacity: 1;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: #fff6d7;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.notice p {
+  padding: 2px 0;
+}
+.addresses {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0;
+  background: var(--soft);
+}
+.address {
+  padding: 20px 16px 16px;
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+  overflow: hidden;
+}
+.row,
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.address h2 {
+  font-size: 16px;
+  line-height: 20px;
+}
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #1228e6;
+  font-size: 14px;
+  line-height: 18px;
+}
+.address .row {
+  margin-bottom: 20px;
+}
+.address > .rail {
+  margin-right: -16px;
+}
+.segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  width: max-content;
+  background: #01067914;
+  border-radius: 6px;
+}
+.segments button {
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+.segments [aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 10px #0a146e38;
+}
+.address-input {
+  margin-top: 16px;
+}
+.branch-label {
+  flex: 1;
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+.change {
+  align-self: stretch;
+  border-left: 1px solid var(--edge);
+  padding-left: 8px;
+}
+.helper {
+  color: rgba(57, 60, 83, 0.65);
+  font-size: 14px;
+  line-height: 18px;
+  margin: 4px 0 16px;
+}
+.tags {
+  display: flex;
+  gap: 8px;
+}
+.tags button {
+  flex: none;
+  padding: 2px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--soft);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 18px;
+}
+.delivery {
+  padding: 19px 16px 24px;
+}
+.delivery h2 {
+  margin-bottom: 18px;
+}
+.rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rates button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.rates button:first-child {
+  grid-column: 1 / -1;
+}
+.rates small,
+.delivery > p {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.rates strong {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 400;
+  margin-top: auto;
+}
+.delivery > p {
+  margin-top: 8px;
+}
+footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: white;
+  border-block: 1px solid #d6d8eb;
+  padding: 15px 16px;
+  box-shadow: 0 30px 40px #0a14a621;
+}
+.total-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#toggle-total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 24px;
+  line-height: 30px;
+}
+#toggle-total img {
+  width: 24px;
+  height: 24px;
+}
+#toggle-total[aria-expanded='true'] img {
+  transform: rotate(180deg);
+}
+#total {
+  white-space: nowrap;
+}
+.primary {
+  border-radius: 8px;
+  padding: 10px;
+  color: white;
+  background: var(--blue);
+  line-height: 20px;
+}
+footer .primary {
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 500;
+}
+dialog {
+  inset: 40px 0 0;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  max-width: 100%;
+  max-height: none;
+  height: calc(100dvh - 40px);
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: rgba(57, 57, 74, 0.72);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.modal-head {
+  flex: none;
+  align-items: flex-start;
+  padding: 16px;
+}
+.modal-head p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 100px;
+  overflow: hidden;
+  background:#e8ebf1;
+}
+.markers {
+  position: absolute;
+  left: 50%;
+  width: 360px;
+  top: 0;
+  transform: translateX(-50%);
+}
+.pin {
+  position: absolute;
+  min-width: 143px;
+  height: 44px;
+  text-align: left;
+  background: url('./assets/pin.svg') left top/34px 44px no-repeat;
+  z-index: 0;
+}
+.pin::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 34px;
+  height: 44px;
+  background: inherit;
+}
+.pin span {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 4px;
+  width: max-content;
+  padding: 0 6px 2px 23px;
+  margin: -10px 0 0 17px;
+  box-shadow: 0 2px 2px #0001;
+  font-size: 12px;
+  line-height: 16px;
+}
+.pin small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pin[aria-pressed='true'] {
+  background-image: url('./assets/selected.svg');
+  z-index: 1;
+}
+.panel {
+  flex: none;
+  max-height: calc(100% - 190px);
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-width: 1px 0 0 1px;
+}
+.search {
+  padding: 24px;
+  border-bottom: 1px solid var(--edge);
+}
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f0f4ff;
+  font-size: 14px;
+  line-height: 18px;
+}
+.callout p {
+  margin-top: 6px;
+}
+.office-info,
+.hours {
+  padding: 16px;
+}
+.office-info {
+  display: grid;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.office-info .primary {
+  font-size: 16px;
+}
+.hours {
+  border-top: 1px solid #e1e1e0;
+}
+.hours dl {
+  display: grid;
+  grid-template-columns: min(34vw, 115px) 1fr;
+  gap: 7px 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 21px;
+}
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+.sizes {
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 0;
+}
+.sizes button {
+  scroll-snap-align: start;
+}
+.rail.dragging,
+.rail.dragging button {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.sizes img {
+  pointer-events: none;
+}
+.address:has(.helper[hidden]) .tags {
+  margin-top: 16px;
+}
+#breakdown {
+  margin-top: 16px;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#receipt {
+  display: grid;
+  gap: 12px;
+}
+.receipt-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 20px;
+}
+.receipt-line img {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.receipt-line .amount {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.subline {
+  padding-left: 26px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.bonus-note {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: #fff6d7;
+  border-radius: 16px;
+  padding: 16px 16px 22px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.bonus-note > img {
+  width: 24px;
+  height: 24px;
+}
+.bonus-note summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bonus-note summary::-webkit-details-marker {
+  display: none;
+}
+.bonus-note details p {
+  margin-top: 8px;
+}
+#route-prompt {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+#value-message {
+  margin-top: 4px;
+  color: #b72138;
+  font-size: 14px;
+  line-height: 18px;
+}
+.field:has(#value[aria-invalid='true']) {
+  border-color: #b72138;
+}
+
+.top,
+nav,
+.links,
+.bottom {
+  display: none;
+}
+.intro {
+  padding-bottom: 0;
+}
+.parcel,
+.summary,
+#extras {
+  padding: 0 16px 24px;
+}
+.summary,
+#extras,
+.checkout .address {
+  border-top: 1px solid var(--edge);
+  padding-top: 24px;
+}
+.summary button,
+.near button {
+  color: var(--blue);
+  font-size: 14px;
+}
+.summary p,
+.caption {
+  margin-top: 12px;
+}
+.checkout .addresses {
+  background: white;
+  gap: 0;
+}
+.checkout .address {
+  border-radius: 0;
+  padding-bottom: 24px;
+}
+.checkout .address h2 {
+  font-size: 18px;
+}
+.caption,
+.more label,
+#custom label,
+.country label,
+.terms {
+  font-size: 14px;
+  line-height: 18px;
+}
+.caption:not(:empty) + .field {
+  margin-top: 8px;
+}
+.more h3 {
+  margin: 24px 0 16px;
+  font-size: 16px;
+}
+.more label,
+.country label,
+#extras label {
+  display: block;
+  margin: 16px 0;
+}
+#custom label {
+  display: block;
+}
+label input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  height: 40px;
+  border-radius: 8px;
+  border: 2px solid var(--edge);
+  padding: 0 12px;
+  font-size: 16px;
+}
+input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  accent-color: var(--blue);
+  margin: 0 8px 0 0;
+}
+input[role='switch'] {
+  appearance: none;
+  background: #c5c8dc;
+  border-radius: 30px;
+  width: 36px;
+  height: 24px;
+  padding: 3px;
+}
+input[role='switch']:before {
+  display: block;
+  content: '';
+  background: white;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+input[role='switch']:checked {
+  background: var(--blue);
+}
+input[role='switch']:checked:before {
+  margin-left: auto;
+}
+.near {
+  background: #f0f4ff;
+}
+.near p {
+  margin: 8px 0;
+}
+.suggest {
+  box-shadow: 0 8px 22px #1228e61a;
+  border-radius: 10px;
+  margin: 6px 0;
+}
+.suggest button {
+  padding: 12px;
+  display: block;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+}
+.suggest button:hover,
+.pay button {
+  background: var(--soft);
+}
+#extras h2:not(:first-child) {
+  border-top: 1px solid var(--edge);
+  padding-top: 24px;
+  margin-top: 24px;
+}
+#extras p {
+  margin: 16px 0;
+}
+
+.pay,
+#custom {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+.pay button {
+  padding: 16px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pay button:before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: url(assets/sbp.svg) center no-repeat;
+}
+.pay button:nth-child(2):before {
+  background-image: url(assets/card.svg);
+}
+.pay button:last-child:before {
+  background-image: url(assets/shop.svg);
+}
+.terms {
+  color: var(--muted);
+  margin-top: 16px;
+}
+footer {
+  max-height: 85dvh;
+  overflow: auto;
+  z-index: 3;
+}
+footer .primary {
+  min-width: 0;
+}
+footer:has(.terms:not([hidden])) #toggle-total {
+  font-size: 18px;
+}
+@media (max-width: 959px) {
+  .terms {
+    display: none;
+  }
+  .checkout footer .primary {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .checkout #total {
+    font-size: 16px;
+  }
+  .checkout .segments button {
+    padding-inline: 7px;
+  }
+  .address:has(.address-input:focus-within) .tags {
+    display: none;
+  }
+}
+.side {
+  overflow: auto;
+  max-height: 62%;
+  border: 1px solid var(--edge);
+}
+.panel {
+  border: none;
+  max-height: none;
+}
+.search {
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+#mode {
+  padding: 3px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+#mode button {
+  padding: 7px 0;
+  font-size: 16px;
+  line-height: 20px;
+  border-radius: 6px;
+}
+#overview,
+#courier,
+#success {
+  padding: 20px;
+}
+#overview p,
+#courier p,
+#success p {
+  margin: 16px 0;
+}
+#overview button,
+#courier button {
+  width: 100%;
+}
+button:disabled {
+  opacity: 0.5;
+}
+#house {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+#success {
+  inset: 0;
+  margin: auto;
+  max-width: min(420px, 95vw);
+  height: fit-content;
+  border-radius: 16px;
+}
+.map {
+  background-size: cover;
+  background-position: center;
+}
+.markers {
+  height: 100%;
+  width: 100%;
+}
+.search img {
+  cursor: pointer;
+}
+@media (min-width: 960px) {
+  body {
+    background: white;
+  }
+  main {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 760px) clamp(304px, 26vw, 356px);
+    justify-content: center;
+    align-items: start;
+    gap: 0 clamp(24px, 3.52vw, 48px);
+    padding: 0 32px;
+  }
+  header,
+  nav {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    height: 53px;
+    margin: 0 -32px;
+    padding: 0 32px;
+    border-bottom: 1px solid #e3e5f5;
+    box-shadow: none;
+    gap: 24px;
+  }
+  @media (min-width: 1366px) {
+    header,
+    nav {
+      margin: 0 calc((1164px - 100vw) / 2);
+    }
+  }
+  header > img:nth-child(3) {
+    display: none;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+  .top span {
+    flex: 1;
+  }
+  nav img {
+    margin-left: auto;
+  }
+  .top b,
+  nav b {
+    line-height: 51px;
+    border-bottom: 3px solid var(--blue);
+    font-weight: 500;
+  }
+  article,
+  aside {
+    margin-top: 40px;
+    min-width: 0;
+  }
+  .intro,
+  .parcel,
+  .delivery,
+  .summary,
+  #extras,
+  .address,
+  .checkout .address {
+    padding-inline: 0;
+  }
+  .intro {
+    padding-top: 0;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+  .subtitle {
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+  .sizes {
+    margin-right: 0;
+    padding: 0;
+  }
+  .sizes button {
+    flex: 1;
+    min-width: 0;
+  }
+  .parcel > .field {
+    width: 296px;
+  }
+  .addresses {
+    display: block;
+    background: white;
+    padding: 0;
+  }
+  .address,
+  .delivery {
+    border-radius: 0;
+    border-top: 1px solid var(--edge);
+    padding-block: 24px 32px;
+  }
+  .address > .rail {
+    margin: 0;
+  }
+  .address h2 {
+    font-size: 18px;
+  }
+  .checkout h2,
+  .checkout .address h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .rates,
+  .pay {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .rates button,
+  .rates button:first-child {
+    grid-column: auto;
+    min-height: 220px;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    gap: 13px;
+    font-size: 16px;
+    line-height: 21px;
+  }
+  .rates small {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .rates small:before {
+    display: block;
+    content: '';
+    height: 24px;
+    margin-bottom: 16px;
+    background:
+      url(assets/shop.svg) calc(50% - 32px) center no-repeat,
+      url(assets/arrow.svg) center no-repeat,
+      url(assets/shop.svg) calc(50% + 32px) center no-repeat;
+  }
+  .rates button:last-child small:before {
+    background-image: url(assets/user.svg), url(assets/arrow.svg), url(assets/user.svg);
+  }
+  .pair,
+  .country {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .pair label {
+    margin: 0;
+  }
+  aside {
+    position: sticky;
+    top: 16px;
+  }
+  footer {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    padding: 32px;
+    max-height: calc(100dvh - 32px);
+  }
+  #breakdown,
+  #breakdown[hidden] {
+    display: block !important;
+    order: -1;
+    overflow: visible;
+    margin: 0 0 16px;
+    max-height: none;
+  }
+  #route-prompt {
+    font-size: 16px;
+    line-height: 21px;
+  }
+  .total-bar {
+    display: block;
+    border-top: 1px solid var(--edge);
+    padding-top: 12px;
+  }
+  #toggle-total {
+    pointer-events: none;
+    width: 100%;
+    justify-content: space-between;
+    font-size: 32px !important;
+    line-height: 40px;
+  }
+  #toggle-total:before {
+    content: 'Итого';
+    font-size: 16px;
+  }
+  #toggle-total img {
+    display: none;
+  }
+  footer .primary {
+    width: 100%;
+    margin-top: 12px;
+    min-height: 48px;
+    font-size: 18px;
+  }
+  .links {
+    display: grid;
+    gap: 12px;
+    margin-top: 32px;
+    font-size: 14px;
+  }
+  .links b {
+    font-size: 16px;
+  }
+  .links a {
+    text-decoration: none;
+    color: var(--blue);
+  }
+  .links a:first-of-type {
+    background: var(--soft) url(assets/email.svg) 16px center no-repeat;
+    border-radius: 8px;
+    padding: 16px 12px 16px 48px;
+    font-size: 16px;
+  }
+  .bottom {
+    display: block;
+    background: var(--soft);
+    padding: 48px max(32px, 50vw - 582px);
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .bottom hr {
+    border: 0;
+    border-top: 1px solid var(--edge);
+    margin: 28px 0;
+  }
+  #picker[open] {
+    display: grid;
+    grid-template-columns: 1fr 425px;
+    grid-template-rows: auto minmax(0, 1fr);
+    inset: 0;
+    margin: auto;
+    width: min(1334px, 100vw - 32px);
+    height: min(788px, 100dvh - 32px);
+    border-radius: 16px;
+  }
+  .modal-head {
+    grid-column: 1/-1;
+    padding: 24px 32px;
+  }
+  .modal-head h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .side {
+    max-height: none;
+  }
+  .search {
+    padding: 24px;
+  }
+  .map {
+    min-height: 0;
+  }
+}
+@media (max-width: 959px) {
+  aside {
+    display: contents;
+  }
+  footer {
+    padding-bottom: calc(15px + env(safe-area-inset-bottom));
+  }
+  #toggle-total {
+    font-size: clamp(17px, 5.9vw, 24px);
+  }
+}
+@media (min-width: 960px) {
+  .sizes button {
+    min-width: 120px;
+  }
+  .checkout .address > .rail {
+    margin: 0;
+  }
+  .address .row {
+    margin-bottom: 24px;
+  }
+}
+#route {
+  overflow-wrap: anywhere;
+}
+.side {
+  overscroll-behavior: contain;
+}
+#courier p {
+  overflow-wrap: anywhere;
+}
+.checkout .caption:not(:empty) {
+  margin-top: 16px;
+}
+.links a:hover,
+.map-link:hover,
+.summary button:hover {
+  text-decoration: underline;
+}
+
+
+/* Checkout service rows */
+.checkout{--blue:#1a34e8;--edge:#d6d8eb;--muted:#7e808f}
+.checkout .narrow{display:none}
+#extras{padding:24px 0 0;color:#32333c}
+#extras h2{margin:0 0 16px}
+#extras p,#extras label{margin:0}
+#extras label{display:flex;align-items:flex-start;gap:8px;line-height:20px;min-height:24px;padding-top:2px;cursor:pointer}
+#extras label span{float:none}
+#extras input:is([type=checkbox],[type=radio]){appearance:none;flex:none;width:24px;height:24px;margin:-2px 0 0;background:url(assets/step-check.svg);cursor:pointer}
+#extras input:checked{background-image:url(assets/step-checked.svg)}
+#extras input:disabled{background-color:#f1f2fa;border-radius:6px;opacity:.65;cursor:default}
+#extras label:has(:disabled){color:#999aa2;cursor:default}
+#extras #express{background-image:url(assets/step-radio.svg)}
+#extras #express:checked{background-image:url(assets/on.svg)}
+#extras .fast span{white-space:nowrap;margin-left:auto}
+#extras .fast{padding-bottom:24px;border-bottom:1px solid var(--edge)}
+.service+.service{margin-top:24px}
+.service.sub{padding-left:64px}
+#extras .service p{font-size:14px;line-height:21px;color:var(--muted);margin-top:10px}
+.service summary{color:var(--blue);font-size:14px;line-height:18px;margin-top:10px;list-style:none;cursor:pointer;width:fit-content}
+.service summary::-webkit-details-marker{display:none}
+.service details[open] p{padding:12px;background:#f2f2fa;border-radius:8px}
+#extras a{color:var(--blue);text-decoration:none}
+#extras a:hover,.service summary:hover{text-decoration:underline}
+#extras #cod-field{display:block;margin-top:12px;max-width:290px;font-size:14px}
+.payment{padding-top:24px}
+#extras .payment>p{font-size:14px;line-height:18px;margin-bottom:8px}
+.payment .segments{padding:3px;gap:3px;border-radius:8px}
+.payment .segments button{padding:7px 13px;border-radius:6px;font-size:16px;line-height:20px}
+.pay{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 24px}
+.pay button{padding:16px;height:72px;font-size:16px;line-height:20px;gap:12px;text-align:left;background:#f2f2fa}
+.pay button:before{display:none}
+.pay small{display:block;color:var(--muted);font-size:12px;line-height:16px}
+.pay i{position:relative;flex:none;width:40px;height:40px;border-radius:16px;background:#ffffffa8 center no-repeat}
+.pay .sbp i{background-image:url(assets/step-sbp.svg)}
+.pay .visa i{background-image:url(assets/step-visa.svg)}
+.pay .card i{background-image:url(assets/step-card.svg)}
+.pay .counter i{background-image:url(assets/step-counter.svg)}
+.pay button:not(.counter) i:after{content:'';position:absolute;top:-8px;right:-7px;border-radius:50%;border:2px solid white;width:18px;height:18px;background:#208e2d url(assets/step-discount.svg) center no-repeat}
+.instructions{border-radius:8px;background:#e2f8dc url(assets/step-heart.svg) 16px 16px no-repeat;padding:18px 16px 16px 56px;margin-bottom:24px}
+.instructions b{display:block;margin-bottom:8px}
+.instructions .wide div+div{margin-top:30px}
+.instructions .wide div{line-height:30px}
+.instructions .wide div:first-child,.instructions .wide div:last-child{line-height:20px}
+@media(min-width:960px) and (max-width:1320px){.pay button{padding:10px;gap:6px;font-size:14px}.pay i{width:32px;height:36px}}
+@media(max-width:959px){
+.checkout .wide{display:none!important}.checkout .narrow{display:inline}
+#extras{margin:0 16px;padding-top:18px;--muted:#82807d}
+#extras>h2{margin-bottom:24px}
+#extras .service p{margin-top:4px}
+.service summary{line-height:21px;margin-top:7px}
+.service.sub{padding-left:57px}
+.service label{letter-spacing:-.05px}
+.payment{margin-top:40px;border-top:1px solid var(--edge);padding-top:18px}
+.payment .segments{gap:2px;padding:2px;border-radius:6px}
+.checkout .payment .segments button{padding:5px 10px;font-size:14px;line-height:18px}
+.pay{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin:24px 0}
+.pay button:not(.counter) i:after{display:none}
+.pay .counter{grid-column:1/-1}
+.pay .counter i{background-image:url(assets/step-postman.svg)}
+.pay .card i{background-image:url(assets/step-cardadd.svg)}
+.instructions{padding-bottom:18px;font-size:14px;line-height:18px}
+.instructions ol{margin:9px 0;padding-left:21px}
+}
+@media(max-width:355px){.pay button{padding:8px;gap:6px;font-size:14px}.service.sub{padding-left:32px}}
+
+.checkout .summary{padding-block:24px}
+.checkout .summary p{font-size:16px;line-height:20px}
+.checkout .summary button{font-size:14px;line-height:18px}
+.checkout .subtitle{line-height:24px}
+.checkout .addresses{padding:0}
+.checkout .address{padding:24px 0}
+.checkout .address .row{margin-bottom:16px}
+.checkout .caption{margin-top:16px}
+.checkout .branch-label{padding:2px 0}
+.checkout .address-input .change{display:none}
+.checkout .address-input .remove img{width:24px;height:24px}
+.checkout .tags{margin:16px 0 0}
+.checkout .tags button{height:24px}
+.checkout .more h3{margin:24px 0 16px;font-size:14px;line-height:18px}
+.checkout .pair label{display:block;margin:0 0 16px}
+.checkout .pair input{font-size:16px;line-height:20px}
+.checkout .pair span{color:var(--muted)}
+.checkout .more>label{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;line-height:20px}
+.checkout .more input[role=switch]{flex:none;margin:0}
+.checkout .more input[role=switch]:not(:checked){background:url(assets/step-switch.svg)}
+.checkout .more input[role=switch]:not(:checked):before{display:none}
+.near{margin-top:16px;background:none;font-size:14px;line-height:18px}
+.booking{margin-top:8px;border-radius:16px;background:#f0f4ff url(assets/step-office.svg) no-repeat 16px 16px;padding:18px 16px 16px 56px;font-size:16px;line-height:20px}
+.booking p{margin:8px 0 12px}
+.booking button{padding:10px 16px;font:500 16px/20px Golos,Arial,sans-serif;border-radius:8px}
+.booking .book{background:#0a146e14;color:#32333c}
+.booking .another{margin-left:16px}
+@media(min-width:960px){
+.checkout .intro{height:112px}
+.checkout .summary{min-height:111px}
+.checkout footer{padding:26px 32px 32px}
+.checkout #breakdown{margin-bottom:12px}
+.checkout .bonus-note{padding:16px;gap:16px}
+.checkout .bonus-note summary{line-height:18px}
+.checkout .total-bar{padding-top:8px}
+.checkout footer .primary{margin-top:12px}
+.checkout .terms{font-size:14px;line-height:21px}
+.checkout .terms p+p{margin-top:6px}
+}
+@media(max-width:959px){
+.checkout .subtitle{line-height:21px}
+.checkout .summary,.checkout .addresses{margin-inline:16px}
+.checkout .summary{padding-inline:0;min-height:123px}
+.checkout .summary p{font-size:14px;line-height:21px;margin-top:10px}
+.checkout .address .segments button{padding-inline:8px}
+.checkout .address>.rail{margin-right:0}
+.booking{padding-bottom:12px}
+.booking button{width:100%;padding-inline:4px}
+.booking .another{margin-left:0}
+.checkout footer #toggle-total #total{font-size:24px}
+.checkout footer #continue{font-size:16px;padding:8px 16px}
+}
+
+#extras .fast label{padding-bottom:2px}
+#extras .service label:has(input:disabled){cursor:default}
+#extras .payment .segments button{box-shadow:none}
+#extras .payment .segments [aria-pressed=true]{box-shadow:0 2px 8px #0a146e2b}
+.checkout .pair label span{float:none}
+.checkout .address .tags{display:flex}
+.checkout .booking .slots[hidden]{display:none}
+.checkout .address .map-link{color:var(--blue)}
+.checkout .payment .instructions .wide div+div{margin-top:35px}
+.checkout .payment .instructions .wide div:last-child{margin-top:35px}
+@media(min-width:960px){.booking{padding-bottom:18px}}
+@media(max-width:959px){.checkout .more .booking{padding-bottom:14px}.checkout .summary+.summary{min-height:123px}}
+
+#extras span{float:none}
+#extras #express{padding:0;border:0;border-radius:0;background-size:24px 24px}
+#extras .service details{padding-top:10px}
+#extras .service summary{margin:0}
+#extras .service input:disabled{background: url(assets/step-check.svg) center no-repeat, linear-gradient(#f2f2fa,#f2f2fa) center/18px 18px no-repeat}
+#extras .counter{padding-right:10px}
+#extras .counter span{white-space:nowrap}
+.checkout .pair label input{font-family:Golos,Arial,sans-serif}
+.checkout .address .map-link{line-height:18px}
+@media(min-width:960px){
+#extras .fast label{padding-bottom:0}
+.booking{padding-bottom:16px}
+.checkout footer{padding-bottom:32px}
+.checkout .terms{margin-top:16px}
+.checkout .bonus-note{padding-bottom:22px}
+.checkout .total-bar{padding-top:12px}
+}
+@media(max-width:959px){
+#extras .service details{padding-top:7px}
+#extras .payment>label{padding-bottom:2px}
+#extras .service:has(#notify) label{margin-right:-12px}
+.checkout .address h2{line-height:24px}
+.checkout .summary{padding-top:23px;padding-bottom:23px}
+.checkout .more .booking{padding-bottom:8px}
+.checkout .address .segments button{letter-spacing:0}
+.checkout .instructions{padding-bottom:18px}
+}
+
+/* Адресная книга и способы доставки */
+.address .address-input .change:not([hidden]){display:flex;align-items:center;padding-left:8px;flex:none}
+.address .change img,.address .remove img,.erase img{width:24px;height:24px}
+.address .helper{margin:4px 0 16px}
+.address .tags:not([hidden]){display:flex;overflow-x:auto;margin-top:0}
+.address .tags button{white-space:nowrap}
+.checkout .near{margin:16px 0 0}
+.checkout .near .call-courier{color:var(--blue);font:400 14px/18px Golos,Arial,sans-serif}
+.checkout .near .call-courier:hover{text-decoration:underline}
+#save-address{inset:0;margin:auto;max-width:min(440px,100% - 32px);height:fit-content;padding:24px;border-radius:16px}
+#save-address p{margin:16px 0;overflow-wrap:anywhere}
+#save-address .row{margin-top:24px}
+#save-address .primary{padding:10px 24px}
+.clearable{position:relative;display:block}
+.clearable input{padding-right:44px!important}
+.erase{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+@media(min-width:960px){
+.field:not(:hover) .remove:not(:focus-visible),.field:not(:hover) #clear-value:not(:focus-visible),.clearable:not(:hover) .erase:not(:focus-visible){opacity:0;pointer-events:none}
+}
+@media(max-width:959px){.rates.direct button{grid-column:1/-1}.rates:not(.direct) button{padding:12px}}
+
+.checkout .pair .clearable{color:inherit}
+.search .remove{order:1}.search .field>img{order:2}
+
+#route-change{inset:0;margin:auto;width:min(440px,100% - 32px);height:fit-content;padding:24px;border-radius:16px}
+#change-note{margin:12px 0;color:var(--muted)}
+#route-options label{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
+#route-options input{width:22px;height:22px;accent-color:var(--blue)}
+#route-change .row{margin-top:20px;justify-content:space-between}
+#change-confirm{padding:10px 24px}
+#change-confirm:disabled{opacity:.45}
+@media(max-width:600px){#route-change{margin:auto auto 0;width:100%;border-radius:20px 20px 0 0}}
+
+.route-fields>div{min-width:0}
+.route-fields .mailbox label{display:block;font:400 14px/18px Golos,Arial,sans-serif;margin:16px 0 0}
+.route-fields .caption:not(:empty){margin-top:16px}
+.route-fields .mailbox input::placeholder{color:#a5a8bf;opacity:1}
+@media(min-width:960px){.route-fields .mailbox label{margin-top:0}.route-fields:has(.mailbox:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:20px;align-items:start}}
+
+.checkout .near .booking{padding:18px 16px 16px 56px;background-size:24px 24px;line-height:20px}
+.checkout .near .courier-card{background-image:url(assets/step-postman.svg)}
+.checkout .near .booking button{display:block;width:100%;margin:0;padding:7px 4px;font:500 14px/18px Golos,Arial,sans-serif}
+.checkout .near .booking .another{margin-top:8px;color:var(--blue)}
+.checkout .near .booking .call-courier{margin-top:12px;color:white;background:var(--blue);text-decoration:none}
+.checkout .near .booking label{margin-bottom:0}
+.checkout .near .booking input{min-width:0;max-width:100%}
+@media(min-width:960px){.checkout .near .booking button{display:inline-block;width:auto;padding-inline:16px}.checkout .near .booking .call-courier{display:block}}
+
+.address .segments button,.checkout .address .segments button{font:400 16px/20px Golos,Arial,sans-serif;padding:8px 12px}
+@media(max-width:959px){
+  .address .segments button,.checkout .address .segments button{font-size:14px;line-height:18px;padding:5px 10px}
+}
+.address .tags button[aria-pressed=true]{background:#fa6200;color:white;border-color:transparent}
+.address[data-kind=destination] .tags button[aria-pressed=true]{background:#75409b}
+.tags button[aria-pressed=true] img{filter:brightness(0) invert(1)}
+.parcel .sizes{gap:8px;margin-bottom:12px}
+.parcel .sizes button{flex:0 0 150px;background:white;box-shadow:inset 0 0 0 2px var(--edge);height:184px;padding:12px;gap:8px}
+.parcel .sizes button[aria-pressed=true]{background:#f0f4ff;box-shadow:inset 0 0 0 2px var(--blue)}
+.sizes button::before{inset:12px 12px auto auto}
+.sizes .art{width:100%;height:100px;align-self:center}
+.sizes b,.sizes span{margin:0;color:inherit}
+.sizes span{font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sizes em{position:absolute;left:8px;top:80px;background:white;border-radius:10px;font:400 11px/16px Golos,Arial,sans-serif;padding:0 5px}
+#pages{display:none}
+.measure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.parcel .measure{margin-bottom:24px}
+.measure label{display:flex;align-items:center;gap:4px;margin:0 0 8px;font-size:14px;line-height:18px}
+.measure .field{margin:0;width:100%}
+.measure input{min-width:0}
+#promo{font-size:16px;line-height:20px;margin:0 0 24px;color:inherit}
+.delivery .rates button{background:#f2f2fa;gap:6px;align-items:center;text-align:center;border-radius:16px;padding:16px 8px;line-height:20px}
+.rates button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.rates b{font-size:14px;line-height:18px;padding:4px 8px;background:#218a32;border-radius:8px;color:white}
+.rates em{color:#dc5b00;background:#fff0df;border:1px solid #ffc08b;border-radius:16px;font:400 13px/18px Golos,Arial,sans-serif;padding:0 6px}
+.rates del{color:var(--muted);font-size:14px}
+.rates button:disabled :is(b,del){display:none}
+.rates button:disabled :is(strong,span){font-size:0}
+.rates button:disabled :is(strong,span)::after{content:'—';font-size:16px}
+.rates button:disabled img{display:none}
+.rates strong img{display:inline-block;width:18px;margin-left:6px;vertical-align:middle}
+.rates strong{position:relative}
+.rates button:not(:last-child) strong::before{content:'';position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:90px;border-top:1px solid #e6e6f0}
+.delivery .rates small{max-width:145px;margin-bottom:18px}
+.delivery .rates button:last-child small{margin-bottom:0}
+#dimensions{inset:0;margin:auto;padding:32px;width:min(600px,100%);height:fit-content;border-radius:16px;color:#32333c}
+#dimensions::backdrop{background:#16172ab3}
+#dimensions h2{font-size:24px;line-height:28px;padding-right:20px}
+#dismiss-size{position:absolute;top:16px;right:16px}
+.dimension-row{display:flex;gap:24px;align-items:center;margin:24px 0}
+.dimension-row>img{width:48%}
+#dimensions #custom{display:grid;grid-template-columns:1fr;gap:16px;flex:1;margin:0;min-width:0}
+#custom input{padding:0 12px!important;font:400 16px Golos,Arial,sans-serif;appearance:textfield}
+#custom input::-webkit-inner-spin-button{appearance:none}
+#custom input[aria-invalid=true]{border-color:#ed6475;box-shadow:0 0 0 3px #ed647533}
+#custom p{color:#d92741;font-size:14px;line-height:18px;margin-top:-12px}
+#custom p:empty{display:none}
+#dimensions .primary{display:block;margin-left:auto;padding:10px 16px}
+@media(min-width:960px){
+.parcel .sizes{gap:16px;margin-bottom:24px}
+.parcel .sizes button{flex-basis:164px;height:192px;padding:16px}
+.sizes .art{height:104px}
+.sizes b{font-size:16px;line-height:20px}
+#pages{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 12px;height:32px}
+#pages button:first-child{margin-right:12px}
+#pages button:last-child{margin-left:12px}
+#pages button{background:var(--soft);width:32px;height:32px;border-radius:50%;font:24px/32px Arial}
+#pages button:disabled{opacity:.5}
+#pages i{width:8px;height:8px;background:#f2f2fa;border-radius:50%}
+#pages:not(.last) i:first-of-type,#pages.last i:last-of-type{background:#c5d4ff}
+.measure{width:calc(50% - 8px)}
+.delivery .rates button{height:317px;padding:24px 12px;gap:6px}
+.delivery .rates button:disabled{height:250px}
+.rates small:before{margin:14px auto 16px}
+.rates b{margin-bottom:4px}
+.rates strong{margin-top:auto}
+}
+@media(max-width:600px){
+#dimensions{margin:auto auto 0;border-radius:20px 20px 0 0;padding:24px 16px}
+#dimensions h2{font-size:20px;line-height:24px}
+.dimension-row{display:block;margin:16px 0}
+.dimension-row>img{display:block;width:160px;margin:0 auto 12px}
+#dimensions .primary{width:100%}
+.delivery .rates{grid-template-columns:1fr}
+.delivery .rates button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:4px 8px;padding:12px}
+.delivery .rates button small{margin:0;max-width:100%;grid-row:3;grid-column:1}
+.delivery .rates strong{grid-row:1;grid-column:2;font-size:16px}
+.delivery .rates del{grid-row:2;grid-column:2;text-align:right}
+.delivery .rates b{grid-row:3;grid-column:2;justify-self:end}
+.delivery .rates em{justify-self:start}
+.delivery .rates strong:before{display:none}
+}
+.parcel .sizes{padding-top:0;padding-left:12px;margin-left:-12px;margin-top:0;scroll-padding-left:12px}
+.parcel .sizes button:has(em){flex-basis:180px;overflow:visible}
+.parcel .sizes em{position:absolute;top:-20px;left:-10px;z-index:1;transform:rotate(-4deg);background:#32333c;color:white;border-radius:8px;white-space:nowrap;padding:4px 8px;font:400 14px/18px Golos,Arial,sans-serif}
+.parcel .sizes button:last-child em{left:auto;right:2px}
+#pages button{display:grid;place-items:center;padding:0}
+#pages button img{display:block;width:18px;height:18px;margin:0}
+.route-fields>div:first-child{position:relative}
+.address .suggest{position:absolute;inset:auto 0 auto;z-index:20;margin:2px 0 0;background:white;max-height:min(300px,42dvh);overflow-y:auto;overscroll-behavior:contain;border-radius:8px;padding:0 0 8px;box-shadow:0 2px 6px #1013401a,0 8px 20px #10134014;scrollbar-color:#c5c8dc transparent;scrollbar-width:thin}
+.suggest::-webkit-scrollbar{width:8px}
+.suggest::-webkit-scrollbar-thumb{background:#c5c8dc;border-radius:8px}
+.address .suggest button{font:400 16px/20px Golos,Arial,sans-serif;padding:12px 14px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.address .suggest strong{font-weight:700}
+
+.address .suggest button:is(:hover,.highlight){background:var(--soft)}
+.suggest hr{border:0;border-top:1px solid #e6e7f0;margin:8px 0}
+.history-title,.no-match{color:var(--muted);font:400 14px/18px Golos,Arial,sans-serif;padding:8px 14px 4px}
+.no-match{font-size:16px;line-height:20px;padding:16px 14px 8px}
+
+#manual{inset:0;margin:auto;width:min(800px,100%);max-width:100%;max-height:calc(100dvh - 32px);border:0;border-radius:16px;height:fit-content;padding:32px;overflow:auto;color:var(--ink);font:400 16px/20px Golos,Arial,sans-serif}
+#manual::backdrop{background:#16172ab3}
+#manual h2{font:700 24px/28px Golos,Arial,sans-serif;margin:0 20px 24px 0}
+.manual-close{position:absolute;top:16px;right:16px}
+.manual-item{min-width:0;margin-top:16px}
+.manual-item>label,#manual small{display:block;font:400 14px/18px Golos,Arial,sans-serif}
+.manual-item span,#manual small{color:var(--muted)}
+#manual small{margin-top:4px}
+.manual-row,.manual-pair{display:flex;align-items:flex-end;gap:16px}
+.manual-pair>div{flex:1}
+.manual-row{align-items:center;margin-top:8px}
+#manual .field{margin:0;flex:1;min-width:0}
+#manual .field:has(:disabled){background:#f8f8fc;color:var(--muted)}
+#manual .field:has([aria-invalid=true]){border-color:#ed6475}
+#manual .field:focus-within{border-color:#8393ff;box-shadow:0 0 0 3px #1937ff20}
+.manual-row .absent{display:flex;align-items:center;gap:8px;width:calc(50% - 8px);cursor:pointer}
+.manual-row .absent input{margin:0}
+.manual-pair+.manual-item{width:calc(25% - 12px)}
+#manual .row{margin-top:24px;justify-content:space-between}
+#manual .row button{font-weight:500;line-height:20px;border-radius:8px;padding:10px 16px}
+.manual-cancel{background:#0a146e14}
+#manual [role=alert]:not(:empty){font-size:14px;color:#ce283e;margin-top:12px}
+@media(max-width:720px){
+#manual{margin:auto auto 0;padding:24px 16px;max-height:95dvh;border-radius:20px 20px 0 0}
+#manual h2{font-size:20px;line-height:24px}
+.manual-pair{display:block}
+.manual-pair+.manual-item{width:100%}
+.manual-row .absent{width:auto;font-size:14px}
+.parcel .sizes button:has(em){flex-basis:164px}
+.parcel .sizes em{font-size:12px;line-height:16px}
+}
+
+.address:has(.suggest:not([hidden])){overflow:visible;position:relative;z-index:5}
+
+.shipment{padding:0 16px 24px}
+.shipment-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.shipment-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:80px;padding:16px;background:#f2f2fa;border-radius:12px;font:400 16px/20px Golos,Arial,sans-serif}
+.shipment-options button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+.shipment-options button:disabled{opacity:.5;cursor:default}
+.shipment-options img{width:24px;height:24px}
+.parcel{padding-top:20px;border-bottom:8px solid var(--soft)}
+.parcel h2{margin-bottom:16px}
+.parcel .sizes{margin-top:-16px;padding-top:16px}
+.parcel .sizes em{top:-9px}
+@media(min-width:960px){
+.shipment{padding:0 0 24px}
+.parcel{border-top:1px solid var(--edge);border-bottom:0;padding-block:24px}
+.parcel h2{margin-bottom:24px}
+.parcel .sizes{margin-top:-24px;padding-top:24px}
+.parcel .sizes em{top:-16px}
+}
+
+.address .suggest{border-radius:12px;padding-bottom:10px;scrollbar-color:#c5c8dc transparent}
+
+
+.address .suggest button.lookup{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;line-height:20px}
+.lookup::before{content:"";flex:0 0 24px;height:24px;background:url(assets/address-pin.svg) center/24px no-repeat}
+.lookup.office::before{background-image:url(assets/address-office.svg)}
+.lookup span{min-width:0}
+#picker[open]{inset:0;width:calc(100% - 48px);max-width:none;height:calc(100dvh - 48px);max-height:none;margin:24px;border-radius:16px;overflow:hidden}
+#picker .map{isolation:isolate;min-width:0}
+#geo{position:absolute;inset:0;z-index:0;font-family:Golos,Arial,sans-serif}
+#geo .leaflet-control-attribution{font-size:11px;line-height:16px}
+#geo .leaflet-control-zoom{border:0;box-shadow:0 2px 8px #11142a26;border-radius:10px;overflow:hidden}
+#geo .leaflet-control-zoom a{width:36px;height:36px;line-height:36px;color:var(--ink)}
+#geo-status{position:absolute;z-index:5;left:50%;top:12px;transform:translateX(-50%);background:white;box-shadow:0 2px 8px #11142a22;padding:8px 12px;border-radius:10px;font-size:13px;width:max-content;max-width:80%;text-align:center}
+#picker .markers{pointer-events:none;z-index:2;inset:0;transform:none}
+#picker .pin{pointer-events:auto;transform:translate(-17px,-44px);min-width:34px;width:34px;display:grid;align-items:center}
+#picker .pin span{pointer-events:auto}
+#picker .pin[aria-pressed=true]{z-index:4}
+#house{z-index:3}
+#picker .map.compact .pin[aria-pressed=false] span{display:none}
+#picker .side{min-width:0}
+#picker .panel{max-height:none}
+@media(min-width:960px){#picker[open]{grid-template-columns:minmax(0,1fr) min(425px,42vw)}}
+@media(max-width:959px){
+#picker .map{min-height:0;flex:1}
+#picker .side{max-height:55%;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+#picker .search{padding:12px 16px}
+#picker .type button{padding:7px 4px;font-size:15px;line-height:20px}
+#picker .modal-head{padding:12px 16px}
+#picker .modal-head h2{font-size:18px;line-height:22px}
+#picker .callout{margin:12px}
+#picker .pin span{display:none}
+#picker .pin[aria-pressed=true] span{display:flex}
+}
+
+.country [hidden],.route-fields[hidden]{display:none!important}
+body:not(.checkout) .route-fields .caption[hidden] + .address-input{margin-top:16px}
+.country-choice{position:relative;grid-column:1/-1;min-width:0;margin:16px 0}
+.country .country-choice label{margin:0 4px 8px;display:block;font:400 14px/18px Golos,Arial,sans-serif}
+#country-name{display:block;width:100%;height:40px;padding:0 44px 0 12px;border:2px solid #dcdce8;border-radius:8px;background:white url(assets/country-chevron.svg) no-repeat right 12px center;color:var(--ink);font:400 16px/20px Golos,Arial,sans-serif;text-overflow:ellipsis}
+#country-name:focus{outline:none;border-color:var(--blue)}
+#country-list:not(:has(button)){padding:12px 14px;color:var(--muted)}
+#country-list [aria-selected=true]{color:var(--blue)}
+
+/* Вариант 2 */
+.shipment h2,.delivery-title{margin:0 0 16px}
+.shipment-options button:disabled{opacity:1;color:inherit}
+.shipment-options button[aria-pressed=true]{background:var(--soft)}
+body:not(.checkout) .addresses{display:block;background:white;padding:24px 0 0;margin:0 16px;border-top:1px solid var(--edge)}
+body:not(.checkout) .addresses .address{padding:0 0 16px;border:none;border-radius:0;overflow:visible}
+body:not(.checkout) .address .row{margin:0 0 8px}
+body:not(.checkout) .address .row h2,.address-title .caption,.entry-action,.closest{font:400 14px/18px Golos,Arial,sans-serif}
+body:not(.checkout) [data-kind=origin]>.row,.checkout .delivery-title,.parcel>h2,.checkout .more h3{display:none}
+.address-title{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 8px}
+.address .route-fields .address-title .caption{margin:0;color:var(--ink)}
+.address .entry-action{color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.address .entry-action:hover,.checkout .entry-action{color:var(--blue)}
+.entry-action img{width:18px;height:18px}
+.address .address-input.field{margin-top:0;gap:8px;min-height:40px}
+.address .map-link img{width:24px;height:24px}
+.address .map-link{flex:none}
+.address .helper{font-size:14px;line-height:18px;color:var(--muted)}
+.address .tags button{height:32px;padding:4px 11px;font-size:16px;line-height:20px;gap:6px}
+.address .tags button img{width:18px;height:18px}
+.address .tags{gap:8px}
+.address>.variant-tabs.rail{display:flex;gap:2px;padding:2px;background:#01067914;border-radius:6px;width:max-content;max-width:100%;margin:0 0 16px;overflow-x:auto}
+.variant-tabs button{font:400 14px/18px Golos,Arial,sans-serif;white-space:nowrap;flex:none;padding:5px 10px;border-radius:4px}
+.variant-tabs [aria-pressed=true]{background:white;box-shadow:0 2px 10px #0a146e38}
+.checkout .address{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;overflow:visible}
+.checkout .address>*{grid-column:1/-1;min-width:0}
+.checkout .address .more:not([hidden]),.checkout .address .pair{display:contents}
+.checkout .address>.row{order:0}
+.checkout .address>.tags{order:1;margin:0 0 16px}
+.checkout .address>.tags button:not(:first-child){display:none}
+.checkout .more .pair label:first-child{order:2;grid-column:1/-1}
+.checkout .address>.rail:not(.tags){order:3;overflow-x:auto;margin:0 0 16px}
+.checkout .country{order:4}
+.checkout .route-fields{order:5}
+.checkout .more .near{order:6}
+.checkout .closest{margin:16px 0 8px}
+.checkout .more .pair label:nth-child(2){order:7;grid-column:1;margin:16px 0 0;width:100%;max-width:248px}
+.checkout .address .more>label{order:8;grid-column:2;display:flex;align-items:center;gap:8px;margin:42px 0 0}
+.checkout .address .more>label img{width:18px}
+.checkout .address .segments button{font-size:14px;line-height:18px;padding:5px 10px}
+.checkout .address .helper:not([hidden]){display:block;order:5;grid-column:1/-1;margin:4px 0 0}
+.checkout .address .more .office-card{margin-top:0}
+.checkout .address .more .pair label{display:block}
+.checkout .address .more .pair input{width:100%}
+.checkout .address .route-fields{margin:0}
+.checkout .address .more>label{justify-self:start}
+.checkout .address .tags button{font-size:14px}
+.checkout .address .tags button[aria-pressed=true]{background:var(--soft);border-color:var(--edge);color:inherit}
+.checkout .tags button[aria-pressed=true] img{filter:none}
+.delivery .rates button:disabled{opacity:1}
+.delivery .rates button:disabled[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue)}
+.delivery .rates button:disabled :is(strong,span){font-size:16px}
+.delivery .rates button:disabled :is(strong,span)::after,.rates button:disabled em,.rates button:disabled strong::before{display:none}
+.delivery .rates button:disabled small{margin-bottom:0}
+.delivery .rates button:disabled strong{font:400 18px/22px Golos,Arial,sans-serif}
+@media(min-width:960px){
+  body:not(.checkout) .addresses{margin:0}
+  .shipment{padding-bottom:40px}
+  .shipment h2{margin-bottom:24px}
+  .shipment-options button{height:80px}
+  .parcel .measure{margin-bottom:32px}
+  .delivery .rates button:disabled{height:220px}
+  .checkout .address{grid-template-columns:248px minmax(0,1fr)}
+}
+@media(max-width:959px){
+ .checkout .address .more>label,.checkout .more .pair label:nth-child(2){grid-column:1/-1;margin:16px 0 0;max-width:none}
+ .delivery .rates button:disabled{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px}
+ .delivery .rates button:disabled strong{margin:0}
+ .parcel .sizes button{flex-basis:150px;height:190px}
+ .address .tags button{font-size:15px}
+}
+#address-tip{position:fixed;z-index:1000;pointer-events:none;white-space:nowrap;box-sizing:border-box;padding:8px 8px 12px;border-radius:8px;background:rgba(37,38,48,.94);color:white;font:400 16px/20px Golos,Arial,sans-serif}
+#address-tip::after{content:"";position:absolute;top:100%;left:var(--pointer);width:24px;height:12px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg%20width%3D%22155%22%20height%3D%2212%22%20viewBox%3D%220%200%20155%2012%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M86.0407%200.401415C87.0633%200.0311958%2088.2393%200.0155007%2089.2901%200.00442179L89.5%200.00244141L65.5%200.00275849L65.7457%200.00503831C66.7959%200.0161171%2067.9722%200.0327354%2068.9951%200.402031C70.0994%200.802101%2070.8293%201.50161%2071.5664%202.32483C72.0964%202.91693%2073.1369%204.18023%2073.6429%204.79019C74.0579%205.28997%2074.8696%206.27906%2075.3127%206.75699C75.8703%207.35802%2076.5596%207.99752%2077.5174%207.99752C78.4753%207.99752%2079.1649%207.35802%2079.7228%206.75638C80.1659%206.27814%2080.9776%205.28966%2081.3923%204.78957C81.8989%204.17962%2082.9394%202.91632%2083.4691%202.32421C84.2049%201.50099%2084.9361%200.801485%2086.0407%200.401415Z%22%20fill%3D%22%23252630%22%20fill-opacity%3D%220.94%22%2F%3E%0A%3C%2Fsvg%3E%0A") center top no-repeat}
+
+
+.address-input textarea{flex:1 1 0;min-width:0;width:100%;margin:0;border:0;padding:2px 0;outline:none;resize:none;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;background:transparent;color:inherit;font:inherit;line-height:20px;min-height:24px}
+.address-input textarea::placeholder{color:#a5a8bf;opacity:1}
+
+
+@media(max-width:959px){
+  #save-address{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;height:auto;max-height:calc(100dvh - 16px);border-radius:16px 16px 0 0;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+  #save-address form{width:100%;min-width:0;flex:none}
+  #save-address .row{gap:12px;flex-wrap:wrap}
+}
+.address .suggest .no-match .inline-manual{display:inline;width:auto;min-height:0;padding:0;color:var(--blue);font:inherit}
+.address .suggest .no-match .inline-manual:hover{background:none;text-decoration:underline}
+#overview button:disabled,#courier button:disabled{cursor:default}
+#overview:has(#empty:not([hidden])) #return-note{display:none}
+.address .address-title .map-link{color:#1a34e8;text-decoration:none;gap:4px}
+.address .address-title .map-link img{width:18px;height:18px}
+.address .suggest .manual-link{color:var(--muted);padding-block:15px;border-bottom:1px solid #e6e7f0;margin-bottom:8px}
+.address .suggest .manual-link:hover,.address .suggest .manual-link.highlight{color:var(--blue)}
+</style>
+    
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./assets/grid.svg" alt="" /><img src="./assets/logo.svg" alt="Почта России" /><img
+          src="./assets/account.svg"
+          alt="110 баллов, 2 уведомления"
+        />
+        <div class="top">
+          <b>Частным лицам</b> Бизнес <span></span><img src="assets/route.svg" alt="" /> Отделения
+          <img src="assets/question.svg" alt="" /> Помощь　500
+          <img src="assets/reward.svg" alt="" />　Константин К. <img src="assets/bell.svg" alt="" />
+        </div>
+      </header>
+      <nav>
+        <b>Отправить</b> Получить　 Письма　 Услуги в отделениях　 Онлайн-сервисы
+        <img src="assets/search.svg" alt="" />
+      </nav>
+      <article>
+        <section class="intro">
+          <h1>Оформить отправление</h1>
+          <p class="subtitle">Рассчитайте срок и стоимость доставки</p>
+        </section>
+        <section class="shipment"><h2>Тип отправления</h2>
+          <div class="shipment-options" role="group" aria-label="Тип отправления">
+            <button type="button" aria-pressed="true"><img src="assets/box.svg" alt="">Посылка</button>
+            <button type="button" aria-pressed="false" disabled><img src="assets/letter.svg" alt="">Письмо</button>
+          </div>
+        </section>
+        <section class="summary" hidden>
+          <div class="row">
+            <h2>Параметры доставки</h2>
+            <button>Изменить</button>
+          </div>
+          <p></p>
+        </section>
+        <section class="summary" hidden>
+          <div class="row">
+            <h2>Вид доставки</h2>
+            <button>Изменить</button>
+          </div>
+          <p></p>
+        </section>
+        <div class="addresses"><h2 class="delivery-title">Параметры доставки</h2>
+          <section class="address" data-kind="origin">
+            <div class="row">
+              <h2>Откуда</h2>
+              <button class="map-link" type="button">
+                <img src="./assets/step-scheme.svg" alt="" />Выбрать на карте
+              </button>
+            </div>
+            <div class="rail">
+              <div class="segments" role="group" aria-label="Откуда">
+                <button aria-pressed="true">Из отделения</button
+                ><button aria-pressed="false">Курьером</button>
+              </div>
+            </div>
+            <div class="field address-input">
+              <textarea rows="1" aria-label="Откуда" placeholder="Город или адрес отправителя"></textarea>
+              <span class="branch-label" hidden></span
+              ><button class="remove" aria-label="Очистить адрес" hidden>
+                <img src="./assets/clear.svg" alt="" /></button
+              ><button class="change" aria-label="Добавить в адресную книгу" title="Добавить в адресную книгу" hidden>
+                <img src="./assets/add.svg" alt="" />
+              </button>
+            </div>
+            <p class="helper">Введите полный адрес для более точного расчёта</p>
+            <div class="tags rail">
+              <button><img src="./assets/step-home.svg" alt="" />Дом</button><button><img src="./assets/step-person.svg" alt="" />Работа</button
+              ><button><img src="./assets/step-person.svg" alt="" />Бабушка</button
+              ><button><img src="./assets/step-person.svg" alt="" />Подруга</button>
+            </div>
+          </section>
+          <section class="address" data-kind="destination">
+            <div class="row">
+              <h2>Куда</h2>
+              <button class="map-link" type="button">
+                <img src="./assets/step-scheme.svg" alt="" />Выбрать на карте
+              </button>
+            </div>
+            <div class="rail">
+              <div class="segments" role="group" aria-label="Куда">
+                <button aria-pressed="true">В отделение</button><button aria-pressed="false">Курьером</button
+                ><button aria-pressed="false">За границу</button
+                ><button aria-pressed="false">По телефону</button>
+              </div>
+            </div>
+            <div class="field address-input">
+              <textarea rows="1" aria-label="Куда" placeholder="Адрес в России"></textarea>
+              <span class="branch-label" hidden></span
+              ><button class="remove" aria-label="Очистить адрес" hidden>
+                <img src="./assets/clear.svg" alt="" /></button
+              ><button class="change" aria-label="Добавить в адресную книгу" title="Добавить в адресную книгу" hidden>
+                <img src="./assets/add.svg" alt="" />
+              </button>
+            </div>
+            <p class="helper">Введите полный адрес для более точного расчёта</p>
+            <div class="tags rail">
+              <button><img src="./assets/step-home.svg" alt="" />Дом</button><button><img src="./assets/step-person.svg" alt="" />Работа</button
+              ><button><img src="./assets/step-person.svg" alt="" />Бабушка</button
+              ><button><img src="./assets/step-person.svg" alt="" />Подруга</button>
+            </div>
+          </section>
+        </div>
+        <section class="parcel" aria-labelledby="parcel-title">
+          <h2 id="parcel-title">Параметры посылки</h2>
+<div class="measure"><div>
+          <label for="value">Ценность <img src="./assets/question.svg" alt="" /></label>
+          <div class="field">
+            <input
+              id="value" value="4 000 ₽"
+              placeholder="0 ₽"
+              inputmode="decimal"
+              autocomplete="off"
+              required
+              aria-describedby="value-message"
+            /><button id="clear-value" type="button" aria-label="Очистить ценность">
+              <img src="./assets/clear.svg" alt="" />
+            </button>
+          </div>
+          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="2 кг" placeholder="кг"><button class="remove" id="clear-mass" aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
+          <div class="sizes rail choice" aria-label="Размер">
+            <button aria-pressed="false">
+              <img class="art" src="./assets/custom.png?v=9" alt="" /><b>Свой размер</b
+              ><span>Укажите данные</span></button
+            ><button aria-pressed="true">
+              <img class="art" src="./assets/small.png?v=9" alt="" /><b>Размер S</b
+              ><span>26×18×10 см</span></button
+            ><button aria-pressed="false">
+              <img class="art" src="./assets/medium.png?v=9" alt="" /><b>Размер M</b
+              ><span>30×23×17 см</span></button
+            ><button aria-pressed="false">
+              <img class="art" src="./assets/large.png?v=9" alt="" /><b>Размер L</b
+              ><span>40×29×19 см</span></button
+            ><button aria-pressed="false">
+              <img class="art" src="./assets/xl.png?v=9" alt="" /><b>Размер XL</b><span>50×36×23 см</span>
+            </button>
+          <button aria-pressed="false"><img class="art" src="assets/luggage-s.webp" alt=""><b>Размер S</b><span>55×20×40 см</span><em>Для ручной клади</em></button><button aria-pressed="false"><img class="art" src="assets/luggage-m.webp" alt=""><b>Размер M</b><span>65×25×45 см</span><em>Для отпуска</em></button><button aria-pressed="false"><img class="art" src="assets/luggage-l.webp" alt=""><b>Размер L</b><span>75×30×50 см</span><em>Для долгих путешествий</em></button></div>
+<div role="group" id="pages" aria-label="Прокрутка размеров"><button aria-label="Назад"><img src="assets/size-prev.svg" alt=""></button><i></i><i></i><button aria-label="Вперёд"><img src="assets/size-next.svg" alt=""></button></div>
+          <div class="notice">
+            <img src="./assets/wallet.svg" alt="" />
+            <p>Вес и габариты уточним при приёме в отделении, цена может измениться</p>
+          </div>
+        </section>
+        <section class="delivery">
+          <h2>Вид доставки</h2>
+          <p id="promo" hidden>Цены указаны с учётом вашей персональной скидки</p><div class="rates choice" role="group" aria-label="Вид доставки"><button aria-pressed="true" data-name="Базовый" data-base="46899" data-price="39865" data-days="1–2 дня" disabled><b>−15%</b>Базовый<span>1–2 дня</span><small>От пункта отправки до пункта выдачи</small><strong>от 398,65 ₽</strong><del>468,99 ₽</del></button><button aria-pressed="false" data-name="Экспресс" data-base="49600" data-price="42160" data-days="1 день" disabled><b>−15%</b>Экспресс<span>1 день</span><small>От пункта отправки до пункта выдачи</small><strong>от 421,60 ₽</strong><del>496,00 ₽</del></button><button aria-pressed="false" data-name="Курьер экспресс" data-base="84200" data-price="71570" data-days="1 день" disabled><b>−15%</b>Курьер экспресс<span>1 день</span><small>Курьером от двери до двери</small><em>Бесплатная упаковка</em><strong>от 715,70 ₽<img src="assets/step-help.svg" alt="Стоимость включает курьера"></strong><del>842,00 ₽</del></button></div>
+          <p>Сроки доставки указаны без учёта дня приёма</p>
+        </section>
+        <section id="extras" hidden>
+<h2>Дополнительные услуги</h2><div class="service fast"><label><input id="express" type="radio" name="expedited">Ускорить доставку + Упаковка и Доставка до двери<span>219,30 ₽</span></label><p>Бесплатно упакуем отправление и доставим курьером получателю до двери за 1–2 дня.</p></div>
+<div class="service  "><label><input id="insured" type="checkbox" ><span>Ценная посылка</span></label><p><span class="wide">Ваша посылка застрахована. Если с посылкой что-то случится, вы сможете получить полную или частичную компенсацию.</span><span class="narrow">Ваша посылка застрахована. Если с посылкой что-то случится, вы сможете получить полную или частичную компенсацию</span></p><details><summary>Узнать больше</summary><p>Размер компенсации зависит от объявленной ценности отправления.</p></details></div>
+<div class="service sub "><label><input id="cod" type="checkbox" disabled><span>Наложенный платёж</span></label><p><span class="wide">Чтобы получить посылку, адресат должен будет заплатить указанную вами сумму.</span><span class="narrow">Чтобы получить посылку, адресат должен будет заплатить указанную сумму</span></p><details><summary>Узнать больше</summary><p>Сначала выберите «Ценная посылка». Сумма наложенного платежа не может превышать объявленную ценность.</p></details><label id="cod-field" hidden>Сумма, ₽<input type="number" min="1"></label></div>
+<div class="service sub "><label><input id="inventory" type="checkbox" disabled><span>Опись вложения</span></label><p><span class="wide">Вы получите заверенное почтовым работником подтверждение содержимого посылки и даты её отправки. Услуга недоступна при оплате онлайн.</span><span class="narrow">Вы получите заверенное почтовым работником подтверждение содержимого посылки и даты её отправки. Услуга недоступна при оплате онлайн</span></p><details><summary>Узнать больше</summary><p>Выберите ценную посылку и оплату в отделении. Передайте посылку открытой для проверки вложения.</p></details></div>
+<div class="service  "><label><input id="notify" type="checkbox" ><span><span class="wide">Юридически значимое электронное уведомление о вручении</span><span class="narrow">Электронное уведомление о вручении</span></span></label><p><span class="wide">Предоставляется в электронном виде с указанием информации, когда и кому вручено отправление. Выбирая данную услугу, вы соглашаетесь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a></span><span class="narrow">Вы точно будете знать, что посылка вручена адресату</span></p><details><summary>Узнать больше</summary><p>После вручения уведомление появится в личном кабинете.</p></details></div>
+<div class="service  "><label><input id="fragile" type="checkbox" ><span>Отметка «Осторожно»</span></label><p><span class="wide">Вашу посылку будут перевозить с повышенной осторожностью. Подходит для отправки хрупких и ценных вещей.</span><span class="narrow">Вашу посылку будут перевозить с повышенной осторожностью. Подходит для отправки хрупких и ценных вещей</span></p><details><summary>Узнать больше</summary><p>Упакуйте хрупкие предметы так, чтобы они не перемещались внутри коробки.</p></details></div>
+<div class="service  wide"><label><input id="guarantee" type="checkbox" disabled><span><span class="wide">Страхование сроков доставки и возврата</span><span class="narrow">Способ оплаты</span></span></label><p><span class="wide">Вы получите компенсацию, если будут нарушены сроки пересылки отправления (более чем на 3 дня) и/или отправление будет возвращено в ОПС приёма по любым причинам. Выбирая данную услугу, вы соглашаетесь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a>.</span><span class="narrow">Кто оплачивает</span></p><details><summary>Узнать больше</summary><p>Для этого отправления услуга недоступна.</p></details></div>
+<div class="payment"><h2>Способ оплаты</h2><p>Кто оплачивает</p>
+<div class="segments"><button aria-pressed="true">Отправитель</button><button>Получатель</button></div>
+<div class="pay choice"><button class="sbp " aria-pressed="true"><i></i><span>СБП<small>Подписка</small></span></button><button class="visa wide" aria-pressed="false"><i></i><span>•• 2937<small>Visa</small></span></button><button class="card " aria-pressed="false"><i></i><span><span class="wide">Другой<br>картой</span><span class="narrow">Картой онлайн</span></span></button><button class="counter " aria-pressed="false"><i></i><span>В отделении<small>При приёме</small></span></button></div>
+<div class="instructions"><b>Забудьте об очередях!</b><span class="wide"><div>Сделайте 3 простых шага:</div><div>1. Наклейте бланк.<br>2. Принесите в отделение.<br>3. Оставьте на стойке у оператора без очереди.</div><div>А дальше мы сами доставим ваше отправление по месту назначения.</div></span><span class="narrow"><div>Сделайте 3 простых шага:</div><ol><li>Наклейте бланк</li><li>Принесите в отделение</li><li>Оставьте на стойке у оператора без очереди</li></ol><div>А дальше мы сами доставим ваше отправление по месту назначения</div></span></div>
+<label><input id="agree" type="checkbox" checked><span>Я принимаю условия и соглашаюсь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a></span></label></div></section>
+      </article>
+      <aside>
+        <footer>
+          <div class="total-bar">
+            <button
+              id="toggle-total"
+              aria-controls="breakdown"
+              aria-expanded="false"
+              aria-label="Подробности расчёта"
+            >
+              <img src="./assets/up.svg" alt="" /><output id="total" aria-live="polite">—</output>
+            </button>
+            <button class="primary" id="continue">Продолжить</button>
+          </div>
+          <div id="breakdown" hidden>
+            <p id="route-prompt">Укажите, откуда и куда отправить, чтобы увидеть расчёт.</p>
+            <div id="receipt" hidden>
+              <p class="receipt-line"><img src="./assets/route.svg" alt="" /><span id="route"></span></p>
+              <p class="receipt-line"><img src="./assets/weight.svg" alt="" />0,2 кг</p>
+              <p class="receipt-line">
+                <img src="./assets/vehicle.svg" alt="" /><span id="eta"></span
+                ><span class="amount" id="fare"></span>
+              </p>
+              <div class="receipt-line subline">
+                <span id="rate-name"></span><span class="amount" id="base"></span>
+              </div>
+              <div class="receipt-line subline">Скидка 15%<span class="amount" id="discount"></span></div>
+              <p class="receipt-line">
+                <img src="./assets/reward.svg" alt="" /><span id="bonus-value"></span>
+              </p>
+              <div class="receipt-line subline" id="courier-fee">Курьер<span class="amount">+700,00 ₽</span></div><div class="bonus-note">
+                <img src="./assets/bonus.svg" alt="" />
+                <div>
+                  Бонусы доступны только при онлайн-оплате отправителем.
+                  <details>
+                    <summary>Подробнее</summary>
+                    <p>
+                      В этом примере бонусы показаны для выбранного тарифа. Их сумма указана отдельно от
+                      стоимости доставки.
+                    </p>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="terms" hidden><p>Итоговая сумма может измениться после взвешивания при приёме отправления в отделении.</p><p>Нажимая кнопку «Оплатить» или получая трек-номер, вы даёте согласие на обработку ваших персональных данных и принимаете пользовательское соглашение.</p><p>Выбирая опцию списания бонусов, вы принимаете правила бонусной программы.</p></div>
+        </footer>
+        <div class="links">
+          <b>Полезные ссылки</b><a href="https://zakaznoe.pochta.ru/">Электронное заказное письмо</a
+          ><a href="https://www.pochta.ru/letters">Виды писем</a
+          ><a href="https://www.pochta.ru/tracking">Отслеживание писем</a
+          ><a href="https://www.pochta.ru/support/post-rules/write-address">Как написать адрес</a>
+        </div>
+      </aside>
+    </main>
+    <div class="bottom">
+      О компании　　 Раскрытие информации　　 Вакансии　　 Новости　　 Помощь
+      <hr />
+      © Почта России
+    </div>
+    <dialog id="success">
+      <h2>Отправление оформлено</h2>
+      <p>Демонстрационный режим. Деньги не списаны, данные не отправлены.</p>
+      <button class="primary" onclick="location.reload()">Новое отправление</button>
+    </dialog>
+    <dialog id="picker" aria-labelledby="modal-heading">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-heading">Откуда отправить</h2>
+          <p>г.Москва</p>
+        </div>
+        <button id="dismiss" aria-label="Закрыть карту"><img src="./assets/close.svg" alt="" /></button>
+      </div>
+      <div class="map"><div id="geo" aria-label="Интерактивная карта Москвы"></div><div id="geo-status" role="status" hidden></div>
+        <img id="house" hidden src="assets/house.svg" alt="" />
+        <div class="markers">
+          <button class="pin" data-index="0">
+            <span><b>Почта № 125368</b><small>До 20:00</small></span></button
+          ><button class="pin" data-index="1">
+            <span><b>Почта № 125364</b><small>До 20:00</small></span></button
+          ><button class="pin" data-index="2">
+            <span><b>Почта № 125360</b><small>До 20:00</small></span></button
+          ><button class="pin" data-index="3">
+            <span><b>Почта № 125362</b><small>До 20:00</small></span>
+          </button>
+          <button class="pin" data-index="4"><span><b>Почта № 115088</b><small>До 20:00</small></span></button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="search">
+          <div class="type" id="mode">
+            <button aria-pressed="true">Отделения</button><button>Курьер</button>
+          </div>
+          <div class="field">
+            <input id="query" aria-label="Адрес, индекс" placeholder="Адрес, индекс" /><img
+              src="./assets/locate.svg"
+              alt=""
+            />
+          </div>
+        </div>
+        <div id="courier" hidden>
+          <h2>Укажите адрес</h2>
+          <p></p>
+          <button class="primary"></button>
+        </div>
+        <div id="overview">
+          <h2 id="hint">Выберите отделение, откуда хотите отправить</h2>
+          <p id="return-note">В выбранное отделение вернётся посылка в случае возврата</p>
+          <p id="empty" hidden role="status">Отделений не найдено</p>
+          <button type="button" class="primary" disabled>Отправить отсюда</button>
+        </div>
+        <div id="detail" class="panel" hidden>
+          <div class="office-info">
+            <div class="row">
+              <h2 id="street"></h2>
+              <button id="back" aria-label="Закрыть карточку отделения">
+                <img src="./assets/clear.svg" alt="" />
+              </button>
+            </div>
+            <p id="office-address"></p>
+            <button class="primary" id="apply">Отправить отсюда</button>
+          </div>
+          <div class="hours">
+            <h2>График работы</h2>
+            <dl>
+              <dt>пн—пт</dt>
+              <dd>08:00—20:00<br />перерыв 13:00—14:00</dd>
+              <dt>суб</dt>
+              <dd>09:00—18:00</dd>
+              <dt>воск</dt>
+              <dd>выходной</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  <dialog id="save-address" aria-labelledby="book-title"><form><h2 id="book-title">Добавить в адресную книгу</h2><p></p><label>Название<input required maxlength="24" placeholder="Например, Дача"></label><div class="row"><button type="button" onclick="this.closest('dialog').close()">Отмена</button><button class="primary">Сохранить</button></div></form></dialog><dialog id="route-change" aria-labelledby="change-heading"><h2 id="change-heading"></h2><p id="change-note"></p><div id="route-options"></div><div class="row"><button onclick="this.closest('dialog').close()">Отмена</button><button class="primary" id="change-confirm"></button></div></dialog><dialog id="dimensions" aria-labelledby="dimension-title"><form novalidate><h2 id="dimension-title">Укажите свой размер посылки</h2><button type="button" aria-label="Закрыть" id="dismiss-size"><img src="assets/clear.svg" alt=""></button><div class="dimension-row"><img src="assets/dimensions.webp" alt="Длина, ширина и высота коробки"><div id="custom"></div></div><button class="primary">Сохранить</button></form></dialog><dialog id="manual" aria-labelledby="manual-title"><form novalidate><h2 id="manual-title">Ручной ввод адреса</h2><button type="button" class="manual-close" aria-label="Закрыть"><img src="assets/clear.svg" alt=""></button><div class="manual-item"><label for="part0">Субъект РФ<span> (республика, область, АО и край)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part0" ><button hidden type="button" aria-label="Очистить поле Субъект РФ"><img src="assets/clear.svg" alt=""></button></div></div><small>Москва, Санкт-Петербург и Севастополь являются субъектами РФ</small></div><div class="manual-item"><label for="part1">Район<span> (поселение)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part1" ><button hidden type="button" aria-label="Очистить поле Район"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-item"><label for="part2">Город<span></span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part2" ><button hidden type="button" aria-label="Очистить поле Город"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-item"><label for="part3">Населённый пункт<span> (деревня, посёлок, село, станица)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part3" ><button hidden type="button" aria-label="Очистить поле Населённый пункт"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-item"><label for="part4">Улица<span> (аллея, бульвар, проспект, тракт, переулок)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part4" ><button hidden type="button" aria-label="Очистить поле Улица"><img src="assets/clear.svg" alt=""></button></div></div></div><div class="manual-pair"><div class="manual-item"><label for="part5">Номер дома<span> (здания, строения)</span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part5" ><button hidden type="button" aria-label="Очистить поле Номер дома"><img src="assets/clear.svg" alt=""></button></div><label class="absent"><input type="checkbox" role="switch">Отсутствует</label></div></div><div class="manual-item"><label for="part6">Квартира<span></span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part6" ><button hidden type="button" aria-label="Очистить поле Квартира"><img src="assets/clear.svg" alt=""></button></div><label class="absent"><input type="checkbox" role="switch">Отсутствует</label></div></div></div><div class="manual-item"><label for="part7">Индекс<span></span></label><div class="manual-row"><div class="field"><input autocomplete="off" id="part7" disabled></div></div></div><p role="alert"></p><div class="row"><button class="primary">Сохранить</button><button type="button" class="manual-cancel">Отменить</button></div></form></dialog><script>const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const picker = $('#picker');
+const offices = ['125368', '125364', '125360', '125362', '115088'];
+let activeSection;
+let selectedOffice = null;
+const saved = new WeakMap();
+
+const addressSections = $$('.address');
+const contacts = {
+  Дом: 'г. Москва, ул. Свободы, д. 34',
+  Работа: 'г. Москва, ул. Новопесчаная, д. 25/23',
+  Бабушка: 'г. Москва, ул. Героев Панфиловцев, д. 8',
+  Подруга: 'г. Москва, ул. Вишнёвая, д. 4',
+};
+const currency = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (kopecks) => currency.format(kopecks / 100) + ' ₽';
+
+function endpoint(section) {
+  const { mode, branch, entries } = saved.get(section);
+  if (mode === 2 && !checkout) return $('.country select', section).value;
+  if (mode === 1) return branch === null ? '' : 'Москва';
+  const entry = entries[mode];
+  if (!entry?.confirmed) return '';
+  if (mode === 3) return entry.text;
+  return (
+    entry.text
+      .split(',')[0]
+      .replace(/^(?:г|д|пос)\.\s*/i, '')
+      .trim() || entry.text.trim()
+  );
+}
+
+function refreshQuote() {
+  syncRoute();
+  addressSections.forEach(routeHint);
+  const locations = addressSections.map(endpoint);
+  const hasRoute = locations.every(Boolean);
+  const hasValue = readDeclaredValue() !== null;
+  const ready = hasRoute && hasValue && massValue() > 0;
+  rates.forEach((r,i) => {
+    r.disabled = !hasRoute;
+    $('span',r).textContent=hasRoute?r.dataset.days:['7 дней','4 дня','4 дня'][i];
+    $('strong',r).textContent=hasRoute?money(+r.dataset.price):'от '+[68,180,desktop.matches?574:137][i]+' ₽';
+    $('small',r).textContent=i===2?'От пункта отправки до двери':'От пункта отправки до пункта выдачи';
+  });
+  $('#promo').hidden = !hasRoute;
+  $('#route-prompt').textContent = hasRoute
+    ? 'Введите ценность отправления, чтобы увидеть расчёт.'
+    : hasValue
+      ? 'Укажите, откуда и куда отправить, чтобы увидеть расчёт.'
+      : 'Укажите ценность и оба адреса, чтобы увидеть расчёт.';
+  $('#route-prompt').hidden = ready;
+  $('#receipt').hidden = !ready;
+  $('#total').textContent = '—';
+  if (!ready) return paint();
+  const rate = $('.rates [aria-pressed=true]').dataset;
+  const base = Number(rate.base);
+  const discount = base - Number(rate.price);
+  const total = money(base - discount);
+  $('#total').textContent = $('#fare').textContent = total;
+  $('#route').textContent = locations.join(' — ');
+  $('#rate-name').textContent = courierSides().length ? 'Пересылка' : rate.name;
+  $('#eta').textContent = rate.days;
+  $('#base').textContent = money(base);
+  $('#discount').textContent = '– ' + money(discount);
+  $('#bonus-value').textContent =
+    '+ ' + currency.format(Math.floor((base - discount) * 0.003) / 10) + ' бонуса';
+  paint();
+}
+$('#toggle-total').onclick = () => {
+  const panel = $('#breakdown');
+  panel.hidden = !panel.hidden;
+  $('#toggle-total').setAttribute('aria-expanded', String(!panel.hidden));
+};
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !picker.open && !$('#breakdown').hidden) {
+    $('#toggle-total').click();
+    $('#toggle-total').focus();
+  }
+});
+
+function select(button) {
+  $$('button', button.parentElement).forEach((item) =>
+    item.setAttribute('aria-pressed', String(item === button)),
+  );
+}
+$$('.choice button').forEach(
+  (button) =>
+    (button.onclick = () => {
+      select(button);
+      if (button.parentElement.classList.contains('rates')) refreshQuote();
+    }),
+);
+const declaredField = $('#value');
+const valueMessage = $('#value-message');
+const valueFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+function readDeclaredValue() {
+  const raw = declaredField.value.trim().replace(/\s*₽$/, '').replace(/\s/g, '').replace(',', '.');
+  if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) return null;
+  const value = Number(raw);
+  return Number.isSafeInteger(Math.round(value * 100)) ? value : null;
+}
+function validateValue() {
+  const invalid = readDeclaredValue() === null;
+  declaredField.setAttribute('aria-invalid', String(invalid));
+  valueMessage.hidden = !invalid;
+  if (invalid)
+    valueMessage.textContent = declaredField.value.trim()
+      ? 'Введите сумму в рублях, например 1 500,50.'
+      : 'Введите ценность. Можно указать 0 ₽.';
+}
+declaredField.addEventListener('focus', () => {
+  declaredField.value = declaredField.value.replace(/\s*₽$/, '');
+});
+declaredField.addEventListener('input', () => {
+  valueMessage.hidden = true;
+  declaredField.removeAttribute('aria-invalid');
+  $('#clear-value').hidden = !declaredField.value;
+  refreshQuote();
+});
+declaredField.addEventListener('blur', () => {
+  const value = readDeclaredValue();
+  if (value !== null) declaredField.value = valueFormat.format(value) + ' ₽';
+  validateValue();
+  refreshQuote();
+});
+declaredField.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    declaredField.blur();
+  }
+});
+$('#clear-value').onclick = () => {
+  declaredField.value = '';
+  declaredField.dispatchEvent(new Event('input'));
+  declaredField.focus();
+};
+
+function stripPostalPrefix(value) {
+  return value.replace(/^\s*\d{6}(?:\s*[·,;—-]\s*|\s+)(?=[а-яёa-z])/iu, '');
+}
+function officeIndexForInput(value) {
+  if (/^\d{6}$/.test(value)) {
+    const index = offices.indexOf(value);
+    return index < 0 ? null : index;
+  }
+  const normalize = (text) =>
+    stripPostalPrefix(text.toLowerCase().replace(/ё/g, 'е'))
+      .replace(/^(?:г\.?\s*)?москва(?:\s*[·,]\s*|\s+)/u, '')
+      .replace(/(?:^|[\s,])(?:ул(?:ица)?|дом|д)\.?(?=\s|[0-9])/gu, ' ')
+      .replace(/[\s.,·]+/g, '');
+  const normalized = normalize(value);
+  const indexInValue = value.match(/^\s*(\d{6})\b/u)?.[1];
+  const matches = streets
+    .map((street, index) => (normalize(street) === normalized ? index : -1))
+    .filter((index) => index >= 0 && (!indexInValue || offices[index] === indexInValue));
+  return matches.length === 1 ? matches[0] : null;
+}
+
+function updateAddress(section) {
+  const state = saved.get(section);
+  const index = state.mode;
+  const isOrigin = section.dataset.kind === 'origin';
+  const branch = index === 1 ? state.branch : null;
+  const field = $('.address-input textarea', section);
+  const label = $('.branch-label', section);
+  select($$('.segments button', section)[[1, 0, 2, 3][index]]);
+  field.hidden = false;
+  field.inputMode = !isOrigin && index === 3 ? 'tel' : 'text';
+  field.placeholder = (
+    isOrigin
+      ? ['Город или адрес отправителя', 'Индекс или адрес отделения']
+      : ['Адрес в России', 'Индекс или адрес отделения', 'Страна и адрес получателя', '+7 (___) ___-__-__']
+  )[index];
+  const entry = state.entries[index];
+  field.value = index === 0 && entry?.confirmed ? stripPostalPrefix(entry.text) : entry?.text || '';
+  label.hidden = true;
+  if (branch !== null) field.value = offices[branch] + ' · Москва, ' + streets[branch];
+  label.textContent =
+    branch === null
+      ? ''
+      : branch === 0
+        ? '125368 · г. Москва, ул. Новопесчаная, д. 25/23, к. 14'
+        : offices[branch] + ' · г. Москва';
+
+  $('.remove', section).hidden = branch === null && !field.value;
+  $('.map-link', section).hidden = !isOrigin && index > 1;
+  decorate(section);
+}
+addressSections.forEach((section) => {
+  const state = { mode: 0, entries: [], branch: null };
+  saved.set(section, state);
+  const input = $('.address-input textarea', section);
+  function refresh() {
+    updateAddress(section);
+    refreshQuote();
+  }
+  let lastWidth;
+  new ResizeObserver(() => {
+    if (input.clientWidth !== lastWidth) {
+      lastWidth = input.clientWidth;
+      fitAddress(input);
+    }
+  }).observe(input);
+  input.oninput = () => {
+    fitAddress(input);
+    if (state.mode === 1) state.branch = null;
+    state.entries[state.mode] = { text: input.value, confirmed: false };
+    $('.remove', section).hidden = !input.value;
+    updateAddressHelper(section);
+    refreshQuote();
+  };
+  function commitInput() {
+    if (input.hidden || state.ignoreBlur) return;
+    const value = state.mode === 0 ? stripPostalPrefix(input.value.trim()) : input.value.trim().replace(/^Отделение\s+/, '');
+    if (state.mode === 1 && state.branch === null) state.branch = officeIndexForInput(value);
+    const confirmed =
+      input.inputMode === 'tel' ? /^\d{10,15}$/.test(value.replace(/[\s()+-]/g, '')) : Boolean(value);
+    state.entries[state.mode] = { text: value, confirmed };
+    refresh();
+  }
+  input.onblur = commitInput;
+  input.onkeydown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      input.blur();
+    }
+  };
+  $$('.segments button', section).forEach((button, index) => {
+    button.onclick = () => {
+      state.mode = [1, 0, 2, 3][index];
+      refresh();
+    };
+  });
+  $('.remove', section).onclick = () => {
+    if (state.mode === 1) state.branch = null;
+    state.manual = null;
+    state.entries[state.mode] = null;
+    refresh();
+    input.focus();
+  };
+  $('.map-link', section).onclick = () => openMap(section);
+  $('.change', section).onclick = () => addAddress(section);
+  $$('.tags button', section).forEach(
+    (button) =>
+      (button.onclick = () => {
+        useContact(section, contacts[button.textContent.trim()]);
+      }),
+  );
+});
+
+function showOffice(index) {
+  selectedOffice = index;
+  $('#overview').hidden = index !== null;
+  $('#detail').hidden = index === null;
+  $$('.pin').forEach((pin, i) => pin.setAttribute('aria-pressed', String(index === i)));
+  if (index === null) return;
+  syncMap();
+  $('#street').textContent = streets[index];
+  $('#office-address').textContent = 'Почтовое отделение № ' + offices[index] + ', Москва, ' + streets[index];
+}
+function filterPins() {
+  const term = $('#query').value.toLocaleLowerCase('ru').trim();
+  const pins = $$('.pin');
+  pins.forEach((pin, index) => {
+    const name = offices[index] + ' москва ' + streets[index].toLowerCase();
+    pin.hidden = !name.includes(term);
+  });
+  const visible = pins.filter((pin) => !pin.hidden).length;
+  $('#empty').hidden = visible !== 0;
+  syncMap();
+}
+function openMap(section) {
+  activeSection = section;
+  const origin = section.dataset.kind === 'origin';
+  $('#modal-heading').textContent = origin ? 'Откуда отправить' : 'Куда доставить';
+  $('#hint').textContent = origin ? 'Выберите отделение, откуда хотите отправить' : 'Выберите отделение, где получатель заберёт посылку';
+  $('#return-note').textContent = origin ? 'В выбранное отделение вернётся посылка в случае возврата' : 'Найдите отделение по адресу или индексу либо выберите его на карте';
+  $('#overview button').textContent = origin ? 'Отправить отсюда' : 'Доставить сюда';
+  $('#apply').textContent = origin ? 'Отправить отсюда' : 'Доставить сюда';
+  $('#query').value = '';
+  filterPins();
+  setMode(false);
+  if (saved.get(section).mode === 1) showOffice(saved.get(section).branch);
+  picker.showModal();
+  startMap();
+  $('#dismiss').focus({ preventScroll: true });
+}
+$$('.pin').forEach((pin, index) => (pin.onclick = () => showOffice(index)));
+$('#query').oninput = filterPins;
+$('#back').onclick = () => showOffice(null);
+$('#dismiss').onclick = () => picker.close();
+$('#apply').onclick = () => {
+  const state = saved.get(activeSection);
+  state.box = false;
+  state.mode = 1;
+  state.branch = selectedOffice;
+  updateAddress(activeSection);
+  refreshQuote();
+  picker.close();
+  activeSection.scrollIntoView({ block: 'center' });
+};
+// Touch and trackpad scrolling are native. A mouse can drag the same row.
+for (const rail of $$('.sizes')) {
+  let drag = null;
+  let suppressClick = false;
+  rail.addEventListener('pointerdown', (event) => {
+    suppressClick = false;
+    if (event.pointerType === 'mouse' && event.button === 0)
+      drag = { x: event.clientX, start: rail.scrollLeft };
+  });
+  rail.addEventListener('pointermove', (event) => {
+    if (!drag || !event.buttons) return;
+    const distance = event.clientX - drag.x;
+    if (Math.abs(distance) < 5 && !suppressClick) return;
+    rail.setPointerCapture(event.pointerId);
+    rail.classList.add('dragging');
+    suppressClick = true;
+    rail.scrollLeft = drag.start - distance;
+  });
+  const stop = () => {
+    drag = null;
+    rail.classList.remove('dragging');
+  };
+  rail.addEventListener('pointerup', stop);
+  rail.addEventListener('pointercancel', stop);
+  rail.addEventListener(
+    'click',
+    (event) => {
+      if (suppressClick) {
+        event.stopImmediatePropagation();
+        suppressClick = false;
+      }
+    },
+    true,
+  );
+  rail.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const next =
+      event.key === 'ArrowLeft' ? event.target.previousElementSibling : event.target.nextElementSibling;
+    if (!next) return;
+    event.preventDefault();
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    next.click();
+  });
+}
+let checkout = false,
+  courier = false;
+const [origin, dest] = addressSections;
+const desktop = matchMedia('(min-width: 960px)');
+const field = (name, type = 'text') =>
+  '<label>' + name + '<input autocomplete="off" type="' + type + '"></label>';
+$('#custom').innerHTML = ['Длина, см', 'Ширина, см', 'Высота, см'].map((n) => field(n, 'number')).join('');
+const summary = $$('.summary'),
+  rates = $$('.rates button');
+
+const streets = [
+  'Новопесчаная ул., 25/23',
+  'ул. Свободы, 36',
+  'ул. Героев Панфиловцев, 10',
+  'ул. Вишнёвая, 2',
+  'ул. Угрешская, д. 12, стр. 4',
+];
+function courierSides() {return []}
+function nearby(value) {
+  if (!value) return null;
+  const patterns = [/новопесчан/i, /свободы/i, /панфиловцев/i, /вишн[её]в/i, /угрешск/i];
+  const i = patterns.findIndex((p) => p.test(value.toLowerCase()));
+  return i < 0 ? null : i;
+}
+function useContact(s, value) {
+  const st = saved.get(s);
+  st.entries[0] = { text: value, confirmed: true };
+  if(st.mode>1)return;
+  if (st.mode === 1) {
+    const branch = nearby(value);
+    if (branch === null) {
+      openMap(s);
+      query.value = value;
+      query.oninput();
+      return;
+    }
+    st.branch = branch;
+    st.entries[1] = null;
+  }
+  updateAddress(s);
+  refreshQuote();
+}
+function chooseRate(rate) {select(rate);refreshQuote()}
+rates.forEach(rate => rate.onclick = () => chooseRate(rate));
+function syncRoute() {
+  $('#courier-fee').hidden = true;
+  $('#rate-name').textContent = $('.rates [aria-pressed=true]').dataset.name;
+}
+function massValue() {
+  return Number(
+    $('#mass')
+      .value.replace(/\s*кг$/, '')
+      .replace(',', '.'),
+  );
+}
+function weight() {
+  return massValue().toLocaleString('ru-RU') + ' кг';
+}
+const letter = () => $('.shipment-options button:last-child').ariaPressed === 'true';
+function paint() {
+  const ready = !$('#receipt').hidden;
+  const pay =
+    $('#extras .segments button:last-child').ariaPressed !== 'true' &&
+    $('.pay button:last-child').ariaPressed !== 'true';
+  const btn = $('#continue');
+  $('#route-prompt').textContent = 'Заполните форму для расчёта сроков и стоимости пересылки';
+  if (!ready) $('#total').textContent = '— ₽';
+  if (ready) {
+    const rate = $('.rates [aria-pressed=true]').dataset;
+    const amount = Number(rate.price) + (checkout && $('#express').checked ? 21930 : 0);
+    $('#total').textContent = money(amount);
+    $('#eta').textContent = rate.days;
+    $('#route').textContent = addressSections
+      .map((s) =>
+        saved.get(s).mode === 3
+          ? 'По телефону'
+          : saved.get(s).mode === 2
+            ? $('.country select', s).value
+            : endpoint(s),
+      )
+      .join(' — ');
+    $('#receipt .receipt-line:nth-child(2)').lastChild.textContent = weight();
+    $('#bonus-value').parentElement.hidden = checkout && !pay;
+    $('#surcharge').hidden = !checkout || !$('#express').checked;
+  }
+  btn.textContent =
+    checkout && desktop.matches
+      ? pay
+        ? 'Оплатить ' + $('#total').textContent
+        : 'Получить трек-номер'
+      : ready && desktop.matches
+        ? 'Перейти к оформлению'
+        : 'Продолжить';
+  $('.terms').hidden = !checkout;
+  $('.links').hidden = checkout;
+  summary[0].querySelector('p').textContent =
+    $('#route').textContent +
+    '. ' +
+    weight() +
+    ', ' +
+    (letter() ? 'Письмо' : $('.sizes [aria-pressed=true] span').textContent);
+  summary[1].querySelector('p').textContent =
+    $('.rates [aria-pressed=true]').dataset.name +
+    ', ' +
+    $('.rates [aria-pressed=true]').dataset.days +
+    '. ' +
+    $('.rates [aria-pressed=true] small').textContent;
+}
+$('.search img').setAttribute('alt', 'Моё местоположение');
+$('.search img').tabIndex = 0;
+$('.search img').onkeydown = (e) => {
+  if (e.key === 'Enter') e.target.click();
+};
+$('#receipt').insertAdjacentHTML(
+  'beforeend',
+  '<div id="surcharge" hidden>Ускорение и упаковка　219,30 ₽</div>',
+);
+for (const [i, s] of addressSections.entries()) {
+  const st = saved.get(s),
+    buttons = $$('.segments button', s);
+  $('.segments', s).insertAdjacentHTML('beforeend', '<button class="box" hidden></button>');
+  $('.box', s).onclick = () => {
+    buttons[0].click();
+    st.box = true;
+    decorate(s);
+    select($('.box', s));
+  };
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      st.box = false;
+      decorate(s);
+    }),
+  );
+  $('.address-input', s).insertAdjacentHTML(
+    'beforebegin',
+    '<div class="country" hidden>' +
+      '<select hidden><option value=""></option></select>' +
+      field('Населённый пункт') +
+      '</div><p class="caption" id="address-caption-' +
+      s.dataset.kind +
+      '"></p>',
+  );
+  if (s === dest) {
+    const countries = new Intl.DisplayNames(['ru'], { type: 'region' });
+    const codes = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS YE ZA ZM ZW';
+    const picker = $('.country select', s);
+    for (const name of codes.split(' ').map(code => countries.of(code)).sort((a,b) => a.localeCompare(b,'ru')))
+      picker.add(new Option(name, name));
+    picker.onchange = refreshQuote;
+    setupCountry(picker);
+  }
+  $('.address-input', s).insertAdjacentHTML('afterend', '<div class="suggest" hidden></div>');
+  s.insertAdjacentHTML(
+    'beforeend',
+    '<div class="more" hidden><div class="mailbox" hidden>' +
+      field('Номер абонементного ящика') +
+      '</div><div class="near"><div class="booking office-card"><strong>Запишитесь в отделение, чтобы избежать очередей</strong><p></p><button class="book">Записаться в отделение</button><button class="another">Выбрать другое отделение</button><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div><div class="booking courier-card">Укажите дополнительные данные для вызова курьера<button class="primary call-courier">Вызвать курьера</button><div class="details" hidden><label>Дата и время приезда<input type="datetime-local"></label><label>Комментарий для курьера<input type="text" placeholder="Например, код домофона"></label></div></div></div><h3>' +
+      (i ? 'Кому' : 'От кого') +
+      '</h3><div class="pair">' +
+      field('ФИО') +
+      field(i ? 'Телефон' : 'Телефон <span>(необязательно)</span>', 'tel') +
+      '</div><label><input type="checkbox" role="switch">Уведомление получателю<img src="assets/step-help.svg" title="Получатель получит уведомление об отправлении" alt=""></label></div>',
+  );
+  $('.another', s).onclick = () => openMap(s);
+  for (const [button, body] of [
+    ['.book', '.slots'],
+    ['.call-courier', '.details'],
+  ]) {
+    const trigger = $(button, s),
+      panel = $(body, s),
+      title = trigger.textContent;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.onclick = () => {
+      panel.hidden = !panel.hidden;
+      trigger.setAttribute('aria-expanded', String(!panel.hidden));
+      trigger.textContent = panel.hidden ? title : 'Свернуть';
+      if (!panel.hidden) $('input', panel).focus();
+    };
+  }
+  const input = $('.address-input textarea', s),
+    suggest = $('.address-input + .suggest', s);
+  const history = [['обл Тверская, ргт. Пено', 'г Москва', 'г Москва, ул. Ленина, д.1'], []];
+  const clean = (x) => x.toLowerCase().replaceAll('ё', 'е');
+  let active = -1;
+  suggest.id = 'suggest-' + s.dataset.kind;
+  input.setAttribute('aria-controls', suggest.id);
+  function hideList() {
+    suggest.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+  function remember(v) {
+    const i = st.mode;
+    history[i] = [v, ...history[i].filter((x) => x !== v)].slice(0, 4);
+  }
+  function choose(v) {
+    const branch = st.mode === 1 ? officeIndexForInput(v) : null;
+    if (st.mode === 1 && branch === null) return;
+    st.ignoreBlur = true;
+    input.blur();
+    st.ignoreBlur = false;
+    if (st.mode === 1) st.branch = branch;
+    st.entries[st.mode] = { text: v, confirmed: true };
+    remember(v);
+    hideList();
+    updateAddress(s);
+    refreshQuote();
+  }
+  function list() {
+    hideList();
+    if (st.mode > 1 || input.hidden) return;
+    const q = clean(input.value.trim());
+    const options =
+      st.mode === 1
+        ? offices.map((o, i) => o + ' · Москва, ' + streets[i])
+        : [
+            '115088 г. Москва, ул. Угрешская, д. 12, стр. 4',
+            'обл. Московская',
+            'г. Москва',
+            'край Краснодарский, р-н Мостовский',
+            'обл. Омская, р-н Москаленский',
+            ...Object.values(contacts),
+            'г. Санкт-Петербург, ул. Ленина, д. 105/12',
+            'г. Москва, ул. Грина, д. 24',
+          ];
+    const matches = (x) => clean(x).includes(q);
+    const recent = history[st.mode].filter(matches);
+    const results = [...new Set(options.filter((x) => matches(x) && !recent.includes(x)))];
+    suggest.replaceChildren();
+    function action(text, fn, cls = '', parent = suggest) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = fn;
+      let start = 0,
+        at;
+      while (!cls && q && (at = clean(text).indexOf(q, start)) !== -1) {
+        b.append(text.slice(start, at));
+        let strong = document.createElement('strong');
+        strong.textContent = text.slice(at, at + q.length);
+        b.append(strong);
+        start = at + q.length;
+      }
+      b.append(text.slice(start));
+      if (!cls) {
+        const label = document.createElement('span');
+        label.append(...b.childNodes);
+        b.append(label);
+        b.classList.add('lookup');
+        if (st.mode === 1) b.classList.add('office');
+      }
+      parent.append(b);
+    }
+    action('Ручной ввод адреса',()=>{
+      hideList();
+      st.ignoreBlur=true;
+      input.blur();
+      st.ignoreBlur=false;
+      enterAddress(s);
+    },'manual-link');
+    if (!recent.length && !results.length) {
+      const msg = document.createElement('div');
+      msg.className = 'no-match';
+      msg.textContent='Ничего не найдено. Проверьте адрес или индекс.';
+      suggest.append(msg);
+    } else {
+      if (recent.length) {
+        const label = document.createElement('div');
+        label.className = 'history-title';
+        label.textContent = 'История';
+        suggest.append(label);
+        recent.forEach((v) => action(v, () => choose(v)));
+        if (results.length) suggest.append(document.createElement('hr'));
+      }
+      results.forEach((v) => action(v, () => choose(v)));
+    }
+    $$('button', suggest).forEach((b, i) => {
+      b.id = suggest.id + '-' + i;
+      b.tabIndex = -1;
+    });
+    suggest.hidden = false;
+    suggest.scrollTop = 0;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  input.addEventListener('focus', list);
+  input.addEventListener('click', list);
+  input.addEventListener('input', list);
+  input.addEventListener(
+    'keydown',
+    (e) => {
+      if (st.mode > 1) return;
+      if (e.key === 'Escape') {
+        hideList();
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (suggest.hidden) list();
+        const buttons = $('button', suggest);
+        if (!buttons.length) return;
+        active =
+          active === -1
+            ? e.key === 'ArrowDown'
+              ? 0
+              : buttons.length - 1
+            : (active + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons.forEach((b, i) => b.classList.toggle('highlight', i === active));
+        input.setAttribute('aria-activedescendant', buttons[active].id);
+        buttons[active].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && active !== -1 && !suggest.hidden) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        $$('button', suggest)[active].click();
+      }
+    },
+    true,
+  );
+  input.addEventListener('blur', () => {
+    hideList();
+    if (!st.ignoreBlur && st.mode < 2 && input.value.trim() && (st.mode === 0 || st.branch !== null))
+      remember(input.value.trim());
+  });
+}
+function updateAddressHelper(s) {
+  const st = saved.get(s),
+    entry = st.entries[st.mode];
+  const typed = entry?.text.trim(),
+    full = st.mode === 0 && !!typed && entry.confirmed;
+  const save = $('.change', s);
+  const key = value => stripPostalPrefix(value).toLowerCase().replace(/ё/g,'е').replace(/[\s.,·]+/g,'');
+  if (save) {
+    const show = full && !Object.values(contacts).some(address=>key(address)===key(typed));
+
+    save.hidden=!show;
+  }
+  for (const chip of $$('.tags button', s)) {
+    const value = contacts[chip.textContent.trim()];
+    chip.ariaPressed = String(
+      !!value &&
+        (st.mode === 1 ? st.branch !== null && nearby(value) === st.branch : full && typed === value),
+    );
+  }
+  $('.tags', s).hidden = st.mode > 1 || !!st.box;
+
+  routeHint(s);
+}
+function routeHint(s) {
+  const st=saved.get(s), helper=$('.helper',s);
+  const from=s===origin, entry=st.entries[st.mode];
+  const courier=rates[2].getAttribute('aria-pressed')==='true';
+  const delivery=courier || (checkout && $('#express').checked);
+  let message='';
+  if (st.mode===2) {
+    if ($('.country select',s).value && !checkout) message='Адрес получателя укажете на следующем шаге';
+  } else if (st.mode===3) {
+    message=endpoint(s)?'Проверьте данные получателя на следующем шаге':'Введите номер телефона получателя';
+  } else if (st.mode===1 && st.branch!==null) {
+    if (st.box) {
+      message=from?'Отнесите посылку в отделение, где открыт ваш ящик':'Получатель заберёт посылку в отделении, где открыт его ящик';
+    } else if (!from && delivery) {
+      message='Для доставки курьером укажите адрес получателя';
+    } else {
+      message=from?'Отнесите посылку в это отделение':'Получатель заберёт посылку в этом отделении';
+    }
+  } else if (st.mode===1 && entry?.text.trim()) {
+    message='Выберите отделение из списка или на карте';
+  } else if (st.mode===0 && entry?.confirmed && entry.text.trim()) {
+    if (from) message=courier?'Курьер заберёт посылку по этому адресу':'Отнесите посылку в ближайшее отделение';
+    else message=delivery?'Курьер доставит посылку по этому адресу':'Получатель заберёт посылку в ближайшем отделении';
+  } else if (!checkout) {
+    message='Введите полный адрес для более точного расчёта';
+  }
+  helper.textContent = message;
+  helper.hidden = !message;
+}
+function addAddress(section) {
+  const value = stripPostalPrefix(saved.get(section).entries[0]?.text.trim() || '');
+  if (!value) return;
+  const dialog = $('#save-address'),
+    name = $('input', dialog);
+  $('p', dialog).textContent = value;
+  name.value = '';
+  $('form', dialog).onsubmit = (e) => {
+    e.preventDefault();
+    const title = name.value.trim();
+    if (!title || Object.hasOwn(contacts, title)) return fail(name, 'Укажите новое название');
+    Object.defineProperty(contacts, title, { value, enumerable: true });
+    for (const s of addressSections) {
+      const chip = $('.tags button', s).cloneNode(true);
+      chip.lastChild.textContent = title;
+      chip.onclick = () => useContact(s, value);
+      $('.tags',s).prepend(chip);
+      updateAddressHelper(s);
+      $('.tags', s).scrollLeft = 0;
+    }
+    dialog.close();
+  };
+  dialog.showModal();
+  name.focus();
+}
+function decorate(s) {
+  const i = s === dest,
+    st = saved.get(s),
+    b = st.mode === 1;
+  if (!b) st.box = false;
+  const box = $('.box', s);
+  box.hidden = !checkout || st.mode === 2;
+  box.textContent = i
+    ? desktop.matches
+      ? 'В абонементный ящик'
+      : 'В абон. ящик'
+    : desktop.matches
+      ? 'Из абонементного ящика'
+      : 'Из абон. ящика';
+  box.ariaPressed = String(!!st.box);
+  if (st.box && checkout) select(box);
+  $('.mailbox', s).hidden = !st.box;
+  $('.more', s).hidden = !checkout;
+  $('.country', s).hidden = st.mode !== 2;
+  $('.country label input', s).closest('label').hidden = !checkout;
+  const row = $('.route-fields', s);
+  if (row) row.hidden = !checkout && st.mode === 2;
+  $('.country', s).oninput = refreshQuote;
+  const caption = $('.caption', s);
+  const addressField = $('.address-input textarea', s);
+  const fieldName =
+    (i && st.mode === 3 ? 'Телефон ' : b ? 'Индекс ' : 'Адрес ') + (i ? 'получателя' : 'отправителя');
+  caption.textContent = st.mode === 3 ? '' : b ? 'Индекс или адрес отделения' : 'Адрес';
+  caption.hidden = !checkout || st.mode === 3;
+  if (i) {
+    $('.country-choice label', s).hidden = !checkout;
+    $('#country-name', s).placeholder = checkout ? 'Выберите страну' : 'Страна получателя';
+  }
+  addressField.setAttribute('aria-label', fieldName);
+  if (st.mode !== 3) {
+    addressField.setAttribute('aria-labelledby', caption.id);
+    addressField.placeholder = checkout ? 'Введите значение' : caption.textContent;
+  } else addressField.removeAttribute('aria-labelledby');
+  $('.mailbox input', s).placeholder = 'Введите значение';
+  $('.mailbox', s).hidden = !checkout || !st.box;
+  $('h2', s).textContent = checkout ? (i ? 'Получить' : 'Отправить') : i ? 'Куда' : 'Откуда';
+  if (i) {
+    const bs = $$('.segments button', s);
+    bs[2].hidden = checkout;
+    bs[3].hidden = checkout;
+    bs[0].parentElement.hidden = checkout && st.mode === 2;
+  }
+  $('.near', s).hidden = i || !checkout || (!st.box && !endpoint(s));
+  $('.office-card', s).hidden = !b || st.box;
+  $('.courier-card', s).hidden = b || st.box;
+  if (st.box) $('.near', s).hidden = true;
+  const card = $('.office-card', s);
+  if (card.dataset.branch !== String(st.branch)) {
+    card.dataset.branch = String(st.branch);
+    $('.slots input', card).value = '';
+    $('.slots', card).hidden = true;
+    $('.book', card).textContent = 'Записаться в отделение';
+    $('.book', card).setAttribute('aria-expanded', 'false');
+  }
+  $('p', card).textContent =
+    b && st.branch !== null ? offices[st.branch] + ' · г. Москва, ' + streets[st.branch] : '';
+
+  if (b && st.branch !== null)
+    $('.branch-label', s).textContent = offices[st.branch] + ' · Москва, ' + streets[st.branch];
+
+  updateAddressHelper(s);
+  arrangeRoute(s,st);
+}
+function step(next, focus) {
+  checkout = next;
+  for(const s of addressSections) {
+    const data=saved.get(s);
+    if(!next) data.box=false;
+    if(next && data.mode===0 && data.entries[0]?.confirmed && rates[2].ariaPressed!=='true'){
+      const id=nearby(data.entries[0].text);
+      if(id!==null){data.restoreAddress=true;data.mode=1;data.branch=id}
+    }else if(!next && data.restoreAddress){
+      if(data.mode===1 && data.branch===nearby(data.entries[0]?.text))data.mode=0;
+      data.restoreAddress=false;
+    }
+  }
+  document.body.classList.toggle('checkout', next);
+  const st = saved.get(dest);
+  if (next && st.mode === 3) {
+    $('.pair input[type=tel]', dest).value = st.entries[3].text;
+    st.phone = true;
+    st.mode = 1;
+    st.branch = 0;
+    $('.pair input', dest).value ||= 'Иванов Иван Иванович';
+    for (const field of $$('.pair input', dest)) field.dispatchEvent(new Event('input'));
+  } else if (!next && st.phone) {
+    if (st.mode === 1 && st.branch === 0) {
+      const number = $('.pair input[type=tel]', dest).value;
+      st.entries[3] = { text: number, confirmed: /^\d{10,15}$/.test(number.replace(/\D/g, '')) };
+      st.mode = 3;
+    }
+    st.phone = false;
+  }
+  summary.forEach((s) => (s.hidden = !next));
+  $('.shipment').hidden = $('.parcel').hidden = $('.delivery').hidden = next;
+  $('#extras').hidden = !next;
+  if (next) syncServices();
+  addressSections.forEach(updateAddress);
+  $('#breakdown').hidden = true;
+  $('#toggle-total').ariaExpanded = 'false';
+  refreshQuote();
+  if (focus) focus.scrollIntoView({ block: 'center' });
+  else scrollTo(0, 0);
+}
+summary.forEach((s, i) => ($('button', s).onclick = () => step(false, i ? $('.delivery') : null)));
+function fail(el, msg) {
+  el.focus();
+  el.setCustomValidity(msg);
+  el.reportValidity();
+  el.addEventListener('input', () => el.setCustomValidity(''), { once: true });
+}
+$('#continue').onclick = () => {
+  if (!(massValue() > 0)) return fail($('#mass'), 'Укажите вес в килограммах');
+  if (readDeclaredValue() === null) {
+    validateValue();
+    declaredField.focus();
+    return;
+  }
+  for (const s of addressSections) {
+    if (saved.get(s).mode === 2) {
+      const country = $('.country select', s);
+      if (!country.value) return fail($('#country-name'), 'Выберите страну');
+      if (!checkout) continue;
+      const city = $('.country label input', s);
+      if (!city.value.trim()) return fail(city, 'Заполните поле');
+    }
+    if (!endpoint(s))
+      return fail($('.address-input textarea', s), 'Укажите адрес или корректный номер телефона');
+    if (checkout) {
+      const [name, tel] = $$('.pair input', s);
+      if (saved.get(s).box && !$('.mailbox input', s).value)
+        return fail($('.mailbox input', s), 'Укажите номер ящика');
+      if (!name.value.trim()) return fail(name, 'Укажите ФИО');
+      if ((s === dest || tel.value) && !/^\d{10,15}$/.test(tel.value.replace(/\D/g, '')))
+        return fail(tel, 'Проверьте номер телефона');
+    }
+  }
+  if (!checkout) return step(true);
+  if ($('#cod').checked && (!$('#cod-field input').value || !$('#cod-field input').checkValidity()))
+    return fail($('#cod-field input'), 'Укажите сумму от 1 ₽ до объявленной ценности');
+  if (!$('#agree').checked) return fail($('#agree'), 'Подтвердите согласие');
+  $('#success').showModal();
+};
+// The single optional upgrade can be cancelled by activating it again.
+let upgraded = false;
+$('#express').onclick = (e) => {
+  upgraded = !upgraded;
+  e.currentTarget.checked = upgraded;
+  refreshQuote();
+};
+function syncServices() {
+  const insured = $('#insured').checked;
+  const online = $('.pay .counter').ariaPressed !== 'true' && !$('.pay').hidden;
+  for (const id of ['cod', 'inventory']) {
+    const option = $('#' + id);
+    option.disabled = !insured || (id === 'inventory' && online);
+    if (option.disabled) option.checked = false;
+  }
+  $('#cod-field').hidden = !$('#cod').checked;
+  $('#cod-field input').max = readDeclaredValue() || 0;
+  $('.instructions').hidden = !online;
+  if (!desktop.matches && $('.visa').ariaPressed === 'true') select($('.sbp'));
+  refreshQuote();
+}
+$('#extras').onchange = syncServices;
+desktop.addEventListener?.('change', syncServices);
+$$('#extras .segments button, .pay button').forEach(
+  (b) =>
+    (b.onclick = () => {
+      select(b);
+      $('.pay').hidden = $('#extras .segments button:last-child').ariaPressed === 'true';
+      syncServices();
+    }),
+);
+function packageChange() {
+  $('.sizes').hidden = letter();
+  $('#pages').hidden = letter();
+  refreshQuote();
+}
+$$('.parcel .choice button').forEach((b) => b.addEventListener('click', packageChange));
+
+function resize() {
+  $('h1').textContent = desktop.matches ? 'Оформить посылку или письмо' : 'Оформить отправление';
+  addressSections.forEach(decorate);
+  refreshQuote();
+}
+for (const s of addressSections) {
+  const row = document.createElement('div'),
+    col = document.createElement('div'),
+    caption = $('.caption', s);
+  row.className = 'route-fields';
+  caption.before(row);
+  row.append(col, $('.mailbox', s));
+  col.append(caption, $('.address-input', s), $('.address-input + .suggest', s));
+}
+addressSections.forEach(buildRoute);
+addressSections.forEach(updateAddress);
+desktop.onchange = resize;
+resize();
+const query = $('#query'),
+  mode = $$('#mode button'),
+  house = $('#house');
+function setMode(isCourier) {
+  cancelLookup();
+  point = null;
+  courier = isCourier;
+  select(mode[+courier]);
+  mode[1].textContent='Адрес';
+  $('.markers').hidden = courier || !cityMap;
+  house.hidden = true;
+  $('#courier').hidden = !courier;
+  query.placeholder = courier ? 'Улица, дом' : 'Адрес, индекс';
+  query.value = courier ? saved.get(activeSection).entries[0]?.text || '' : '';
+  $('#courier button').textContent = activeSection === origin ? 'Забрать отсюда' : 'Доставить сюда';
+  $('#courier h2').textContent = activeSection === origin ? 'Адрес отправителя' : 'Адрес доставки';
+  query.oninput();
+}
+mode.forEach((b, i) => (b.onclick = () => setMode(!!i)));
+const clearSearch = document.createElement('button');
+clearSearch.type = 'button';
+clearSearch.className = 'remove';
+clearSearch.setAttribute('aria-label', 'Очистить поиск');
+clearSearch.innerHTML = '<img src="./assets/clear.svg" alt="">';
+query.parentElement.append(clearSearch);
+clearSearch.onclick = () => {
+  query.value = '';
+  query.oninput();
+  query.focus();
+};
+query.oninput = (fromPoint) => {
+  if (fromPoint !== true) cancelLookup();
+  clearSearch.hidden = !query.value;
+  if (courier) {
+    $('#overview').hidden = $('#detail').hidden = true;
+    $('#courier p').textContent = query.value.trim() || 'Введите любой адрес или выберите дом на карте';
+    $('#courier button').disabled = !query.value.trim();
+    if (fromPoint !== true) {
+      const index = nearby(query.value);
+      if (!query.value) point = null;
+      else if (index !== null) point = officePoints[index];
+      if (cityMap && point && index !== null) syncMap();
+      else drawPins();
+    }
+  } else {
+    showOffice(null);
+    filterPins();
+    const pins = $$('.pin:not([hidden])');
+    if (query.value && pins.length === 1) showOffice(+pins[0].dataset.index);
+  }
+};
+
+$('.search img').onclick = () => {
+  query.value = courier ? 'Москва, ул. Грина, д. 24' : '125368';
+  query.oninput();
+};
+$('#courier button').onclick = () => {
+  const st = saved.get(activeSection);
+  st.mode = 0;
+  st.entries[0] = { text: stripPostalPrefix(query.value.trim()), confirmed: true };
+  st.box = false;
+  updateAddress(activeSection);
+  refreshQuote();
+  picker.close();
+};
+$('#back').onclick = () => {
+  query.value = '';
+  query.oninput();
+};
+query.onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    if (courier) $('#courier button').click();
+    else if (selectedOffice !== null) $('#apply').click();
+    else $('.pin:not([hidden])')?.click();
+  }
+};
+
+for (const input of $$(
+  '.address label input:not([type=checkbox]), #custom input, #cod-field input, #save-address input',
+)) {
+  if (input.type === 'datetime-local') continue;
+  const wrap = document.createElement('span'),
+    erase = document.createElement('button');
+  wrap.className = 'clearable';
+  input.before(wrap);
+  wrap.append(input);
+  erase.className = 'erase';
+  erase.type = 'button';
+  erase.setAttribute('aria-label', 'Очистить поле');
+  erase.innerHTML = '<img src="./assets/clear.svg" alt="">';
+  wrap.append(erase);
+  const sync = () => (erase.hidden = !input.value);
+  input.addEventListener('input', sync);
+  input.addEventListener('focus', sync);
+  sync();
+  erase.onclick = (e) => {
+    e.preventDefault();
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
+  };
+}
+
+const mass = $('#mass'),
+  clearMass = $('#clear-mass');
+mass.onfocus = () => (mass.value = mass.value.replace(/\s*кг$/, ''));
+mass.oninput = () => {
+  clearMass.hidden = !mass.value;
+  mass.setCustomValidity('');
+  refreshQuote();
+};
+mass.onblur = () => {
+  if (massValue() > 0) mass.value = weight();
+  else if (mass.value) mass.setCustomValidity('Укажите вес больше нуля');
+  refreshQuote();
+};
+clearMass.onclick = () => {
+  mass.value = '';
+  mass.oninput();
+  mass.focus();
+};
+const strip = $('.sizes'),
+  custom = $('.sizes button'),
+  modal = $('#dimensions'),
+  fields = $$('#custom input');
+let savedSize = [];
+const err = document.createElement('p');
+err.setAttribute('role', 'alert');
+$('#custom').append(err);
+fields.forEach((x) => {
+  x.placeholder = 'см';
+  x.min = '0.01';
+  x.step = 'any';
+  x.inputMode = 'decimal';
+  x.oninput = () => {
+    err.textContent = '';
+    x.removeAttribute('aria-invalid');
+  };
+});
+custom.onclick = () => {
+  fields.forEach((f, i) => {
+    f.value = savedSize[i] || '';
+    f.removeAttribute('aria-invalid');
+    f.dispatchEvent(new Event('input'));
+  });
+  modal.showModal();
+  fields[0].focus();
+};
+$('#dismiss-size').onclick = () => modal.close();
+$('#dimensions form').onsubmit = (e) => {
+  e.preventDefault();
+  const invalid = fields.find((x) => !(x.valueAsNumber > 0));
+  if (invalid) {
+    err.textContent = 'Необходимо указать габариты';
+    invalid.setAttribute('aria-invalid', 'true');
+    invalid.focus();
+    return;
+  }
+  savedSize = fields.map((f) => f.value);
+  $('span', custom).textContent = savedSize.join('×') + ' см';
+  select(custom);
+  modal.close();
+  refreshQuote();
+};
+const [prev, next] = $$('#pages button');
+function pager() {
+  let end = strip.scrollWidth - strip.clientWidth;
+  prev.disabled = strip.scrollLeft < 2;
+  next.disabled = strip.scrollLeft >= end - 2;
+  $('#pages').classList.toggle('last', strip.scrollLeft > end / 2);
+}
+prev.onclick = () => strip.scrollTo({ left: 0, behavior: 'smooth' });
+next.onclick = () => strip.scrollTo({ left: strip.scrollWidth, behavior: 'smooth' });
+strip.onscroll = pager;
+window.addEventListener('resize', pager);
+pager();
+
+const manualDialog = $('#manual'),
+  manualForm = $('form', manualDialog),
+  parts = Array.from({ length: 8 }, (_, i) => $('#part' + i)),
+  absent = $$('.absent input', manualDialog);
+let saveManual;
+function postalCode() {
+  const place = [parts[0], parts[2], parts[3]].map((x) => x.value.trim()).join(' ');
+  let branch = /москв/i.test(place) ? nearby(parts[4].value) : null;
+  parts[7].value = branch === null ? '' : offices[branch];
+}
+function openManual(s, onSave) {
+  const state = saved.get(s),
+    cached = state.manual;
+  const raw = $('.address-input textarea', s).value;
+  manualForm.reset();
+  saveManual = (text, code) => {
+    state.manual = { values: parts.map((x) => x.value), absent: absent.map((x) => x.checked) };
+    onSave(text, code);
+  };
+  const city = /моск|^115088|^12536/i.test(raw) ? 'г. Москва' : '';
+  const street = streets.find((v, i) => raw.includes(offices[i]) || nearby(raw) === i);
+  const preset = [city, '', city, '', street?.split(',')[0] || '', street?.split(', ')[1] || '', ''];
+  parts.slice(0, 7).forEach((el, i) => {
+    el.value = cached?.values[i] ?? preset[i];
+    el.disabled = false;
+    el.removeAttribute('aria-invalid');
+    el.nextElementSibling.hidden = !el.value;
+  });
+  absent.forEach((box, i) => {
+    box.checked = cached?.absent[i] || false;
+    parts[5 + i].disabled = box.checked;
+  });
+  $('[role=alert]', manualDialog).textContent = '';
+  postalCode();
+  manualDialog.showModal();
+  parts[0].focus();
+}
+parts.slice(0, 7).forEach((el, i) => {
+  const btn = el.nextElementSibling;
+  el.oninput = () => {
+    btn.hidden = !el.value;
+    el.removeAttribute('aria-invalid');
+    postalCode();
+  };
+  btn.onclick = () => {
+    el.value = '';
+    el.oninput();
+    el.focus();
+  };
+  if (!i)
+    el.onblur = () => {
+      if (/^(г\.?\s*)?(москва|санкт-петербург|севастополь)$/i.test(el.value.trim()) && !parts[2].value) {
+        parts[2].value = el.value;
+        parts[2].oninput();
+      }
+    };
+});
+absent.forEach((box, i) => {
+  box.onchange = () => {
+    const el = parts[5 + i];
+    el.disabled = box.checked;
+    if (box.checked) el.value = '';
+    el.oninput();
+    if (!box.checked) el.focus();
+  };
+});
+$('.manual-close').onclick = $('.manual-cancel').onclick = () => manualDialog.close();
+manualForm.onsubmit = (e) => {
+  e.preventDefault();
+  const [region, district, city, village, street, house, flat] = parts.map((x) => x.value.trim());
+  const missing = !region ? 0 : !city && !village ? 2 : !street ? 4 : !house && !absent[0].checked ? 5 : -1;
+  if (missing >= 0) {
+    parts[missing].setAttribute('aria-invalid', 'true');
+    parts[missing].focus();
+    $('[role=alert]', manualDialog).textContent = [
+      'Укажите субъект РФ',
+      '',
+      'Укажите город или населённый пункт',
+      '',
+      'Укажите улицу',
+      'Укажите номер дома или выберите «Отсутствует»',
+    ][missing];
+    return;
+  }
+  const prefix = (v, p, pattern) => (!v || pattern.test(v) ? v : p + v);
+  const norm = (v) => v.toLowerCase().replace(/^г\.?\s*/, '');
+  const text = [
+    norm(city) === norm(region) ? '' : region,
+    district,
+    prefix(city, 'г. ', /^г[ .]/i),
+    village,
+    prefix(street, 'ул. ', /^(ул|пер|пр|наб|б-р|ш|аллея|площадь|тракт|пл)[ .-]/i),
+    prefix(house, 'д. ', /^(д|дом)[ .]/i),
+    prefix(flat, 'кв. ', /^кв[ .]/i),
+  ]
+    .filter(Boolean)
+    .join(', ');
+  postalCode();
+  manualDialog.close();
+  saveManual(text, parts[7].value);
+};
+
+// Locations for the five demo offices.
+const officePoints = [
+  [55.7874, 37.5157],
+  [55.8419, 37.4558],
+  [55.8601, 37.4254],
+  [55.8297, 37.4413],
+  [55.717, 37.6901],
+];
+const geo = $('#geo'),
+  mapBox = $('.map'),
+  statusBox = $('#geo-status');
+let cityMap,
+  loadingMap,
+  point = null,
+  reverseRequest,
+  renderToken = 0;
+function mapStatus(message) {
+  statusBox.textContent = message;
+  statusBox.hidden = !message;
+}
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (!loadingMap)
+    loadingMap = Promise.all(
+      ['css', 'js'].map(
+        (ext) =>
+          new Promise((resolve, reject) => {
+            const style = ext === 'css',
+              node = document.createElement(style ? 'link' : 'script');
+            node.crossOrigin = 'anonymous';
+            node.integrity =
+              'sha256-' +
+              (style
+                ? 'p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='
+                : '20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=');
+            const url = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.' + ext;
+            if (style) {
+              node.rel = 'stylesheet';
+              node.href = url;
+            } else node.src = url;
+            node.onload = resolve;
+            node.onerror = () => {
+              node.remove();
+              reject(new Error('Leaflet'));
+            };
+            document.head.append(node);
+          }),
+      ),
+    ).catch((err) => {
+      loadingMap = null;
+      throw err;
+    });
+  return loadingMap;
+}
+function drawPins() {
+  if (!cityMap || !cityMap.getZoom()) return;
+  const positions = officePoints.map((pt) => cityMap.latLngToContainerPoint(pt));
+  const pins = $$('.pin');
+  mapBox.classList.toggle(
+    'compact',
+    positions.some((a, i) =>
+      positions.some(
+        (b, j) =>
+          j > i &&
+          !pins[i].hidden &&
+          !pins[j].hidden &&
+          Math.abs(a.x - b.x) < 155 &&
+          Math.abs(a.y - b.y) < 50,
+      ),
+    ),
+  );
+  function position(node, pos) {
+    node.style.left = pos.x + 'px';
+    node.style.top = pos.y + 'px';
+  }
+  pins.forEach((pin, i) => position(pin, positions[i]));
+  house.hidden = !courier || !point;
+  if (!house.hidden) position(house, cityMap.latLngToContainerPoint(point));
+}
+function syncMap() {
+  if (!picker.open || !cityMap) return;
+  cityMap.invalidateSize({ pan: false });
+  const visible = $$('.pin:not([hidden])').map((pin) => officePoints[+pin.dataset.index]);
+  if (courier) {
+    if (point) cityMap.setView(point, Math.max(cityMap.getZoom() || 15, 15), { animate: false });
+    else if (!cityMap.getZoom()) cityMap.setView(officePoints[0], 13);
+  } else if (selectedOffice !== null) cityMap.setView(officePoints[selectedOffice], 16, { animate: false });
+  else if (visible.length)
+    cityMap.fitBounds(visible, {
+      paddingTopLeft: [32, 54],
+      paddingBottomRight: [mapBox.clientWidth > 600 ? 125 : 32, 28],
+      maxZoom: 15,
+      animate: false,
+    });
+  drawPins();
+}
+function cancelLookup() {
+  reverseRequest?.abort();
+  reverseRequest = null;
+}
+async function pickPoint(latlng) {
+  if (!courier) return;
+  cancelLookup();
+  point = latlng;
+  drawPins();
+  query.value = '';
+  clearSearch.hidden = true;
+  $('#courier button').disabled = true;
+  $('#courier p').textContent = 'Определяем адрес…';
+  const req = (reverseRequest = new AbortController()),
+    timeout = setTimeout(() => req.abort(), 7000);
+  try {
+    const url = new URL('https://photon.komoot.io/reverse');
+    url.search = new URLSearchParams({
+      lat: latlng.lat,
+      lon: latlng.lng,
+      lang: 'ru',
+      limit: 1,
+      radius: 0.15,
+    });
+    const res = await fetch(url, { signal: req.signal, credentials: 'omit' });
+    if (!res.ok) throw Error('lookup');
+    const p = (await res.json()).features?.[0]?.properties;
+    if (reverseRequest !== req) return;
+    if (!p?.street || !p.housenumber) throw Error('address');
+    query.value = [p.city || p.town || p.village, p.street, 'д. ' + p.housenumber].filter(Boolean).join(', ');
+    query.oninput(true);
+  } catch {
+    if (reverseRequest === req) {
+      $('#courier p').textContent = 'Точка выбрана. Введите улицу и номер дома.';
+      query.focus({ preventScroll: true });
+    }
+  } finally {
+    clearTimeout(timeout);
+    if (reverseRequest === req) reverseRequest = null;
+  }
+}
+async function startMap() {
+  const token = ++renderToken;
+  $('.markers').hidden = true;
+  house.hidden = true;
+  if (!cityMap) mapStatus('Загружаем карту…');
+  try {
+    await loadLeaflet();
+    if (token !== renderToken || !picker.open) return;
+    if (!cityMap) {
+      cityMap = L.map(geo, {
+        zoomAnimation: false,
+        fadeAnimation: false,
+        attributionControl: true,
+        minZoom: 3,
+        maxZoom: 19,
+      });
+      cityMap.attributionControl.setPrefix(false);
+      const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution:
+          '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      });
+      let painted = false;
+      tiles.on('tileload', () => {
+        painted = true;
+        mapStatus('');
+      });
+      tiles.on('tileerror', () => {
+        if (!painted) mapStatus('Карта недоступна. Воспользуйтесь поиском.');
+      });
+      tiles.addTo(cityMap);
+      cityMap.on('move zoom resize', drawPins);
+      cityMap.on('click', (e) => pickPoint(e.latlng));
+      new ResizeObserver(() => {
+        if (picker.open) {
+          cityMap.invalidateSize();
+          drawPins();
+        }
+      }).observe(geo);
+    }
+    $('.markers').hidden = courier;
+    syncMap();
+  } catch {
+    mapStatus('Карта недоступна. Введите адрес или индекс в поиске.');
+  }
+}
+picker.addEventListener('close', () => {
+  renderToken++;
+  cancelLookup();
+});
+$$('.pin').forEach((pin, i) => pin.setAttribute('aria-label', 'Почтовое отделение ' + offices[i]));
+
+function setupCountry(select) {
+  select.insertAdjacentHTML('afterend',
+    '<div class="country-choice"><label for="country-name">Страна получателя</label>' +
+    '<input id="country-name" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="country-list" placeholder="Выберите страну">' +
+    '<div class="suggest" id="country-list" role="listbox" aria-label="Страны" hidden></div></div>');
+  const input = $('#country-name'), list = $('#country-list');
+  const names = Array.from(select.options, o => o.value).filter(Boolean);
+  let index = -1;
+  function close() {
+    input.value = select.value;
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function choose(name) {
+    select.value = name;
+    input.setCustomValidity('');
+    close();
+    refreshQuote();
+  }
+  function highlight(i) {
+    list.children[index]?.classList.remove('highlight');
+    index = i;
+    const item = list.children[i];
+    if (!item) return;
+    item.classList.add('highlight');
+    input.setAttribute('aria-activedescendant', item.id);
+    item.scrollIntoView({block:'nearest'});
+  }
+  function open(query = '') {
+    const matches = names.filter(name => name.toLowerCase().includes(query.trim().toLowerCase()));
+    list.replaceChildren();
+    index = -1;
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'true');
+    list.hidden = false;
+    matches.forEach((name, i) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.tabIndex = -1;
+      row.id = 'country-option-' + i;
+      row.setAttribute('role','option');
+      row.setAttribute('aria-selected', String(name === select.value));
+      row.textContent = name;
+      row.onclick = () => choose(name);
+      list.append(row);
+    });
+    if (!matches.length) list.textContent = 'Страна не найдена';
+    list.scrollTop = 0;
+    if (query && matches.length) highlight(0);
+    else if (select.value && matches.includes(select.value)) highlight(matches.indexOf(select.value));
+  }
+  list.onmousedown = e => e.preventDefault();
+  input.onfocus = () => { open(); input.select(); };
+  input.onclick = () => { if (list.hidden) open(); if (input.value === select.value) input.select(); };
+  input.oninput = () => open(input.value);
+  input.onblur = close;
+  input.onkeydown = e => {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (list.hidden) open();
+      else if (list.children.length) choose(list.children[Math.max(0,index)].textContent);
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (list.hidden) open();
+      const n = list.children.length;
+      if (n) highlight(index < 0 ? (e.key === 'ArrowDown' ? 0 : n - 1) : (index + (e.key === 'ArrowDown' ? 1 : -1) + n) % n);
+    }
+  };
+}
+
+function enterAddress(s){
+  const st=saved.get(s);
+    openManual(s,(text,code)=>{
+      st.entries[0]={text,confirmed:true};
+      if(st.mode===1) {
+        st.branch=offices.indexOf(code);
+        if(st.branch<0){st.branch=null;st.entries[1]={text:code,confirmed:false}}
+      }
+      updateAddress(s);refreshQuote();
+    });
+}
+function buildRoute(s){
+  const to=s===dest, st=saved.get(s);
+  const title=$('.row',s),rail=$('.segments',s).parentElement,field=$('.address-input',s);
+  const map=$('.map-link',s);
+  map.innerHTML='<img src="data:image/svg+xml,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M12%202C18.0644%202%2021.7392%208.69526%2018.4834%2013.8115L13.6875%2021.3486L13.6104%2021.4609C12.8158%2022.5457%2011.1841%2022.5458%2010.3896%2021.4609L10.3125%2021.3486L5.5166%2013.8115C2.2611%208.69542%205.93599%202.00032%2012%202ZM12%204C7.51432%204.00032%204.79531%208.95269%207.20312%2012.7373L12%2020.2744L16.7969%2012.7373C19.205%208.95254%2016.486%204%2012%204ZM12%208C13.1046%208%2014%208.89543%2014%2010C14%2011.1046%2013.1046%2012%2012%2012C10.8956%2011.9998%2010%2011.1044%2010%2010C10%208.89558%2010.8956%208.00024%2012%208Z%22%20fill%3D%22%231A34E8%22%2F%3E%0A%3C%2Fsvg%3E%0A" alt="">';
+  map.setAttribute('aria-label','Выбрать на карте');
+  map.classList.add('entry-action');
+  map.append('Выбрать на карте');
+  const top=document.createElement('div');
+  top.className='address-title';
+  top.append($('.caption',s),map);
+  $('.address-input',s).before(top);
+  const tabs=document.createElement('div');
+  tabs.className='variant-tabs rail';
+  rail.before(tabs);
+  for(const [name,value] of [['По России',0],['В другую страну',2],['По номеру телефона',3],['По индексу',1]]){
+    const button=document.createElement('button');
+    button.textContent=name;button.dataset.mode=value;
+    button.onclick=()=>{st.mode=value;st.box=false;updateAddress(s);refreshQuote()};
+    tabs.append(button);
+  }
+  $('.pair label',s).firstChild.textContent=to?'Получатель':'Отправитель';
+  $('.pair label:nth-child(2)',s).firstChild.textContent=to?'Телефон получателя':'Телефон отправителя ';
+  const closest=document.createElement('div');
+  closest.className='closest';
+  closest.textContent='Ваше ближайшее отделение';
+  $('.office-card',s).before(closest);
+  $('.pair',s).after($('.more > label',s));
+  $('.tags button:nth-child(4)',s)?.remove();
+
+}
+function fitAddress(input){
+  if (!input.clientWidth) return;
+  input.style.height='24px';
+  input.style.height=Math.max(24,input.scrollHeight)+'px';
+}
+function arrangeRoute(s,st){
+  const tabs=$('.variant-tabs',s);
+  if(!tabs)return;
+  const to=s===dest, rail=$('.segments',s).parentElement;
+  const buttons=$$('.segments button',s);
+  const field=$('.address-input textarea',s),caption=$('.caption',s),action=$('.entry-action',s);
+  $('.row h2',s).textContent=checkout?(to?'Данные получателя':'Данные отправителя'):(to?'Куда':'Откуда');
+  rail.hidden=!checkout||st.mode===2;
+  tabs.hidden=checkout||!to;
+  for(const b of tabs.children)b.setAttribute('aria-pressed',String(+b.dataset.mode===st.mode));
+  buttons[0].textContent='До востребования';
+  buttons[1].textContent='Адрес';
+  buttons[1].style.order='-1';
+  $('.box',s).textContent='Абонементный ящик';
+  $('.segments',s).setAttribute('aria-label',to?'Способ получения':'Способ отправки');
+
+
+  action.hidden=st.mode>1;
+  caption.hidden=false;
+  caption.textContent=checkout?(st.mode===1?'Индекс ':'Адрес ')+(to?'получателя':'отправителя'):
+    !to?'Откуда':st.mode===1?'Индекс':st.mode===3?'Телефон':'Адрес';
+  field.setAttribute('aria-labelledby',caption.id);
+  if(!checkout && st.mode!==3)field.placeholder=st.mode===1?'Индекс отделения':to?'Адрес в России':'Город или адрес отправителя';
+  if(checkout && st.mode===1 && st.branch!==null && document.activeElement!==field)field.value='Отделение '+offices[st.branch]+' · Москва, '+streets[st.branch];
+  $('.tags',s).hidden=checkout?false:st.mode>1;
+  fitAddress(field);
+
+  $('.closest',s).hidden=st.mode!==1||st.box;
+  $('.near',s).hidden=!checkout||to||st.mode!==1||st.box||st.branch===null;
+}
+
+</script></body>
+</html>
