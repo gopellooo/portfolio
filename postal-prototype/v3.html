@@ -2641,19 +2641,21 @@ for (const [i, s] of addressSections.entries()) {
       }
       parent.append(b);
     }
-    action('Ручной ввод адреса',()=>{
+    const openManual = () => {
       hideList();
       st.ignoreBlur=true;
       input.blur();
       st.ignoreBlur=false;
       enterAddress(s);
-    },'manual-link');
+    };
     if (!recent.length && !results.length) {
       const msg = document.createElement('div');
       msg.className = 'no-match';
-      msg.textContent='Ничего не найдено. Проверьте адрес или индекс.';
+      msg.append('Мы не можем найти какой-либо объект по указанному запросу.', document.createElement('br'), 'Воспользуйтесь ');
+      action('ручным вводом адреса', openManual, 'inline-manual', msg);
       suggest.append(msg);
     } else {
+      action('Ручной ввод адреса', openManual, 'manual-link');
       if (recent.length) {
         const label = document.createElement('div');
         label.className = 'history-title';
