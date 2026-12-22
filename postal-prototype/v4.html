@@ -1239,7 +1239,7 @@ function decorate(s) {
   } else addressField.removeAttribute('aria-labelledby');
   $('.mailbox input', s).placeholder = 'Введите значение';
   $('.mailbox', s).hidden = !checkout || !st.box;
-  $('h2', s).textContent = checkout ? (i ? 'Получить' : 'Отправить') : i ? 'Куда' : 'Откуда';
+  $('h2', s).textContent = i ? 'Куда' : 'Откуда';
   if (i) {
     const bs = $$('.segments button', s);
     bs[2].hidden = checkout;
