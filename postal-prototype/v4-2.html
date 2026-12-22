@@ -113,7 +113,23 @@ body.payment-step article #extras {margin-top:0}
 @media(max-width:360px){.checkout article .floating .floating-label{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.checkout article .floating .floating-label{transition:none}}
 </style>
-</head>
+<style>
+.checkout article .address .tags:not([hidden]) {display:flex;align-items:center;gap:16px;margin:8px 0 0;padding:0;scrollbar-width:none}
+.checkout article .address .tags button,
+.checkout article .address .tags button[aria-pressed=true] {
+  background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;
+  color:var(--blue);gap:4px;height:20px;line-height:20px;
+}
+.checkout article .tags button img {display:none}
+.checkout article .tags button::before {
+  content:"";width:16px;height:16px;flex:none;background:currentColor;
+  mask:url(./assets/step-person.svg) center/contain no-repeat;
+}
+.checkout article .tags button:has(img[src$="step-home.svg"])::before {mask-image:url(./assets/step-home.svg)}
+.checkout article .address .tags button:is(:hover,[aria-pressed=true]) {text-decoration:underline;text-underline-offset:3px}
+.checkout article .tags button:focus-visible {outline:2px solid var(--blue);outline-offset:-1px}
+.checkout article .tags:not([hidden]) + .helper {margin:8px 0 0}
+</style></head>
   <body>
     <main>
       <header>
@@ -1416,6 +1432,7 @@ for (const s of addressSections) {
     caption = $('.caption', s);
   row.className = 'route-fields';
   caption.before(row);
+  row.after($('.tags', s));
   row.append(col, $('.mailbox', s));
   col.append(caption, $('.address-input', s), $('.address-input + .suggest', s));
 }
