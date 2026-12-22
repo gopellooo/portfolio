@@ -281,6 +281,8 @@ body.payment-step article #extras {margin-top:0}
               <p class="receipt-line">
                 <img src="./assets/reward.svg" alt="" /><span id="bonus-value"></span>
               </p>
+              <div class="receipt-line subline" id="mass-fee" hidden>За вес<span class="amount"></span></div>
+              <div class="receipt-line subline" id="value-fee" hidden>За объявленную ценность<span class="amount"></span></div>
               <div class="receipt-line subline" id="courier-fee">Курьер<span class="amount">+700,00 ₽</span></div><div class="bonus-note">
                 <img src="./assets/bonus.svg" alt="" />
                 <div>
@@ -428,23 +430,10 @@ function refreshQuote() {
   syncRoute();
   const locations = addressSections.map(endpoint);
   const hasRoute = locations.every(Boolean);
-  const hasValue = readDeclaredValue() !== null;
-  const hasSize = !!$('.sizes [aria-pressed=true]');
-  const mass = massValue();
-  const hasMass = Number.isFinite(mass) && mass > 0;
-  const ready = hasRoute && hasValue && hasMass && hasSize;
+  const ready = hasRoute;
   rates.forEach((r) => (r.disabled = !hasRoute));
   $('#promo').hidden = !hasRoute;
-  const missing = [];
-  if (!hasMass) missing.push('вес');
-  if (!hasValue) missing.push('ценность');
-  const instructions = [];
-  if (!hasSize) instructions.push('выберите размер');
-  if (missing.length) instructions.push('укажите ' + missing.join(' и '));
-  const prompt = instructions.join(' и ');
-  $('#route-prompt').textContent = hasRoute && prompt
-    ? prompt[0].toUpperCase() + prompt.slice(1) + ', чтобы увидеть расчёт.'
-    : 'Укажите адреса отправителя и получателя для расчёта стоимости';
+  $('#route-prompt').textContent = 'Укажите адреса отправителя и получателя для расчёта стоимости';
   $('#route-prompt').hidden = ready;
   $('#receipt').hidden = !ready;
   $('#total').textContent = '—';
@@ -872,7 +861,16 @@ function weight() {
   return massValue().toLocaleString('ru-RU') + ' кг';
 }
 const letter = () => $('.shipment-options button:last-child').ariaPressed === 'true';
+// Prototype amounts in kopecks, not postal tariff data.
+function parcelFees(kg, value) {
+  const hasMass = Number.isFinite(kg) && kg > 0;
+  return {hasMass, weightFee: hasMass ? Math.round(kg * 5000) : 0,
+    valueFee: Math.round(value ?? 0)};
+}
 function paint() {
+  const value = readDeclaredValue();
+  const {hasMass, weightFee, valueFee} = parcelFees(massValue(), value);
+  const complete = hasMass && value !== null && !!$('.sizes [aria-pressed=true]');
   const ready = !$('#receipt').hidden;
   const pay =
     $('#extras .segments button:last-child').ariaPressed !== 'true' &&
@@ -882,7 +880,11 @@ function paint() {
   if (!ready) $('#total').textContent = '— ₽';
   if (ready) {
     const rate = $('.rates [aria-pressed=true]').dataset;
-    const amount = Number(rate.price) + (checkout && $('#expedited').checked ? 21930 : 0);
+    for (const [id, fee] of [['#mass-fee', weightFee], ['#value-fee', valueFee]]) {
+      $(id).hidden = fee === 0;
+      $(id + ' .amount').textContent = '+' + money(fee);
+    }
+    const amount = Number(rate.price) + weightFee + valueFee + (checkout && $('#expedited').checked ? 21930 : 0);
     $('#total').textContent = money(amount);
     $('#eta').textContent = rate.days;
     $('#route').textContent = addressSections
@@ -894,7 +896,7 @@ function paint() {
             : endpoint(s),
       )
       .join(' — ');
-    $('#receipt .receipt-line:nth-child(2)').lastChild.textContent = weight();
+    $('#receipt .receipt-line:nth-child(2)').lastChild.textContent = hasMass ? weight() : 'Вес не указан';
     $('#bonus-value').parentElement.hidden = checkout && !pay;
     $('#surcharge').hidden = !checkout || !$('#expedited').checked;
   }
@@ -902,7 +904,7 @@ function paint() {
   const amountLabel = ready ? ' ' + $('#total').textContent : '';
   btn.textContent = !paymentStep ? 'Оформить' + amountLabel
     : pay ? 'Оплатить' + amountLabel : 'Получить трек-номер';
-  btn.disabled = !ready;
+  btn.disabled = !ready || !complete;
   $('.terms').hidden = !ready;
   $('.links').hidden = checkout;
   summary[0].querySelector('p').textContent =
