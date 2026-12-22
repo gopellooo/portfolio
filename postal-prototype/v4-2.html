@@ -148,6 +148,10 @@ body.payment-step article #extras {margin-top:0}
 .checkout article .near .booking.status-only:not([hidden]) {grid-template-columns:1fr}
 .checkout article .near .booking.status-only > :not(p) {display:none!important}
 .checkout article .near .booking > p::before {align-self:flex-start}
+</style><style>
+@media(min-width:960px){
+  .checkout .route-fields:has(.mailbox:not([hidden])) {grid-template-columns:minmax(0,1fr) 270px}
+}
 </style></head>
   <body>
     <main>
