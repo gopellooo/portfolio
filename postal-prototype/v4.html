@@ -49,7 +49,9 @@ body.checkout, .checkout main {background:#F2F2FA}
 .checkout article .shipment {padding:0;background:transparent;min-width:0}
 .checkout .shipment-options button {background:white}
 .checkout article :is(.address,.parcel,.delivery,.services-card,.payment) {background:white;border:0;box-shadow:inset 0 0 0 1px #DFE1F4;border-radius:var(--round);margin:0;padding:var(--pad);min-width:0}
-.checkout #extras .services-card h2 {margin-bottom:20px}
+.checkout article .address > .row,
+.checkout article :is(.parcel,.delivery) > h2,
+.checkout #extras :is(.services-card,.payment) > h2 {margin-bottom:var(--pad)}
 .checkout aside footer {box-shadow:none;border:0;border-radius:20px;background:white}
 @media(min-width:960px){
   .checkout main {column-gap:24px}
