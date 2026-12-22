@@ -46,7 +46,9 @@ body.checkout, .checkout main {background:#f2f2fa}
 .checkout article .intro {height:auto;padding:0;background:transparent}
 .checkout .intro .subtitle {margin:10px 0 8px}
 .checkout article .addresses,.checkout article #extras {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space);padding:0;margin:0;border:0;background:transparent}
-.checkout article :is(.shipment,.address,.parcel,.delivery,.services-card,.payment) {background:white;border:0;border-radius:var(--round);margin:0;padding:var(--pad);min-width:0}
+.checkout article .shipment {padding:0;background:transparent;min-width:0}
+.checkout .shipment-options button {background:white}
+.checkout article :is(.address,.parcel,.delivery,.services-card,.payment) {background:white;border:0;border-radius:var(--round);margin:0;padding:var(--pad);min-width:0}
 .checkout #extras .services-card h2 {margin-bottom:20px}
 .checkout aside footer {box-shadow:none;border:0;border-radius:20px;background:white}
 @media(min-width:960px){
@@ -56,8 +58,8 @@ body.checkout, .checkout main {background:#f2f2fa}
   .checkout aside footer #continue {border-radius:12px;height:48px;margin-top:12px}
 }
 @media(max-width:959px){
-  .checkout article {--space:12px;--pad:16px;--round:16px;padding:24px 12px 16px}
-  .checkout article .intro {padding-inline:4px}
+  .checkout article {--space:12px;--pad:16px;--round:16px;padding:24px 0 16px}
+  .checkout article .intro,.checkout article .shipment {padding-inline:16px}
   .checkout aside footer {border-radius:16px 16px 0 0;box-shadow:0 -4px 16px #1013400a}
 }
 </style></head>
