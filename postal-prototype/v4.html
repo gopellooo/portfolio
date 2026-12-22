@@ -76,6 +76,19 @@ body.checkout, .checkout main {background:#F2F2FA}
 }
 .checkout article #extras .services-card > h2 {font-size:18px;line-height:24px}
 @media(max-width:959px){.checkout article #extras .services-card > h2 {font-size:16px;line-height:20px}}
+</style><style>
+body:not(.payment-step) :is(.payment,#payment-back),
+body.payment-step article > :not(#extras,#payment-back),
+body.payment-step .services-card {display:none!important}
+body.payment-step article #extras {margin-top:0}
+#payment-back {display:inline-flex;align-items:center;justify-self:start;gap:6px;min-height:40px;color:var(--blue);font:500 16px/20px Golos,Arial,sans-serif}
+#payment-back img {width:20px;height:20px;transform:rotate(-90deg)}
+@media(max-width:959px){
+ .payment-step main {display:flex;flex-direction:column}
+ .payment-step article {padding-top:8px;flex:1 0 auto;align-content:start}
+ #payment-back {margin-left:12px}
+ .payment-step aside footer {flex-shrink:0}
+}
 </style></head>
   <body>
     <main>
@@ -95,6 +108,7 @@ body.checkout, .checkout main {background:#F2F2FA}
         <img src="assets/search.svg" alt="" />
       </nav>
       <article>
+        <button type="button" id="payment-back"><img src="./assets/up.svg" alt="">Назад</button>
         <section class="intro">
           <h1>Оформить отправление</h1>
           <p class="subtitle">Укажите адреса отправителя и получателя для расчёта стоимости</p>
@@ -250,7 +264,7 @@ body.checkout, .checkout main {background:#F2F2FA}
             >
               <img src="./assets/up.svg" alt="" /><output id="total" aria-live="polite">—</output>
             </button>
-            <button class="primary" id="continue">Продолжить</button>
+            <button class="primary" id="continue">Оформить</button>
           </div>
           <div id="breakdown" hidden>
             <p id="route-prompt">Укажите, откуда и куда отправить, чтобы увидеть расчёт.</p>
@@ -885,9 +899,13 @@ function paint() {
     $('#bonus-value').parentElement.hidden = checkout && !pay;
     $('#surcharge').hidden = !checkout || !$('#expedited').checked;
   }
-  btn.textContent = !ready ? 'Оплатить' : pay ? 'Оплатить ' + $('#total').textContent : 'Получить трек-номер';
+  const paymentStep = document.body.classList.contains('payment-step');
+  const amountLabel = ready ? ' ' + $('#total').textContent : '';
+  btn.textContent = !paymentStep ? 'Оформить' + amountLabel
+    : pay ? 'Оплатить' + amountLabel : 'Получить трек-номер';
   btn.disabled = !ready;
   $('.terms').hidden = !ready;
+  $('.terms p').slice(1).forEach(p => p.hidden = !paymentStep);
   $('.links').hidden = checkout;
   summary[0].querySelector('p').textContent =
     $('#route').textContent +
@@ -1285,7 +1303,23 @@ function fail(el, msg) {
   el.reportValidity();
   el.addEventListener('input', () => el.setCustomValidity(''), { once: true });
 }
+let formScroll = 0;
+function showPayment(open) {
+  if (open) formScroll = window.scrollY;
+  document.body.classList.toggle('payment-step', open);
+  $('#breakdown').hidden = true;
+  $('#toggle-total').setAttribute('aria-expanded', 'false');
+  syncServices();
+  (open ? $('#payment-back') : $('#continue')).focus({preventScroll:true});
+  window.scrollTo({top:open ? 0 : formScroll,behavior:'instant'});
+}
+$('#payment-back').onclick = () => showPayment(false);
 $('#continue').onclick = () => {
+  if (document.body.classList.contains('payment-step')) {
+    if (!$('#agree').checked) return fail($('#agree'), 'Подтвердите согласие');
+    $('#success').showModal();
+    return;
+  }
   if (!(massValue() > 0)) return fail($('#mass'), 'Укажите вес в килограммах');
   if (readDeclaredValue() === null) {
     validateValue();
@@ -1314,8 +1348,7 @@ $('#continue').onclick = () => {
   
   if ($('#cod').checked && (!$('#cod-field input').value || !$('#cod-field input').checkValidity()))
     return fail($('#cod-field input'), 'Укажите сумму от 1 ₽ до объявленной ценности');
-  if (!$('#agree').checked) return fail($('#agree'), 'Подтвердите согласие');
-  $('#success').showModal();
+  showPayment(true);
 };
 function syncServices() {
   const insured = $('#insured').checked;
