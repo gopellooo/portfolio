@@ -27,8 +27,7 @@
 #extras .service.fast {padding-bottom:12px}
 #extras .service > label:first-child {margin:0 40px 0 0;padding-top:6px;min-height:32px}
 #extras .service-toggle {position:absolute;right:0;top:0;width:36px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}
-.service-toggle::before {content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
-.service-toggle[aria-expanded=true]::before {transform:translateY(2px) rotate(225deg)}
+.service-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
 #extras .service-toggle:is(:hover,:focus-visible) {background:var(--soft);color:var(--blue)}
 #continue:disabled {opacity:.5;cursor:default}
 </style><style>
@@ -75,9 +74,8 @@ body.checkout, .checkout main {background:#F2F2FA}
   box-shadow:inset 1px -1px #DFE1F4,inset -1px 0 #DFE1F4;
   padding-top:0;
 }
-.checkout article .services-card::before {
-  content:"";display:block;height:1px;background:#DFE1F4;margin-bottom:var(--pad)
-}
+.checkout article #extras .services-card > h2 {font-size:18px;line-height:24px}
+@media(max-width:959px){.checkout article #extras .services-card > h2 {font-size:16px;line-height:20px}}
 </style></head>
   <body>
     <main>
@@ -228,7 +226,7 @@ body.checkout, .checkout main {background:#F2F2FA}
           <p>Сроки доставки указаны без учёта дня приёма</p>
         </section>
         <section id="extras" hidden>
-<div class="services-card"><h2>Дополнительные услуги</h2><div class="service fast"><label><input id="express" type="radio" name="expedited">Ускорить доставку + Упаковка и Доставка до двери<span>219,30 ₽</span></label><p>Бесплатно упакуем отправление и доставим курьером получателю до двери за 1–2 дня.</p></div>
+<div class="services-card"><h2>Дополнительные услуги</h2><div class="service fast"><label><input id="expedited" type="checkbox" name="expedited">Ускорить доставку + Упаковка и Доставка до двери<span>219,30 ₽</span></label><p>Бесплатно упакуем отправление и доставим курьером получателю до двери за 1–2 дня.</p></div>
 <div class="service  "><label><input id="insured" type="checkbox" ><span>Ценная посылка</span></label><p><span class="wide">Ваша посылка застрахована. Если с посылкой что-то случится, вы сможете получить полную или частичную компенсацию.</span><span class="narrow">Ваша посылка застрахована. Если с посылкой что-то случится, вы сможете получить полную или частичную компенсацию</span></p><details><summary>Узнать больше</summary><p>Размер компенсации зависит от объявленной ценности отправления.</p></details></div>
 <div class="service sub "><label><input id="cod" type="checkbox" disabled><span>Наложенный платёж</span></label><p><span class="wide">Чтобы получить посылку, адресат должен будет заплатить указанную вами сумму.</span><span class="narrow">Чтобы получить посылку, адресат должен будет заплатить указанную сумму</span></p><details><summary>Узнать больше</summary><p>Сначала выберите «Ценная посылка». Сумма наложенного платежа не может превышать объявленную ценность.</p></details><label id="cod-field" hidden>Сумма, ₽<input type="number" min="1"></label></div>
 <div class="service sub "><label><input id="inventory" type="checkbox" disabled><span>Опись вложения</span></label><p><span class="wide">Вы получите заверенное почтовым работником подтверждение содержимого посылки и даты её отправки. Услуга недоступна при оплате онлайн.</span><span class="narrow">Вы получите заверенное почтовым работником подтверждение содержимого посылки и даты её отправки. Услуга недоступна при оплате онлайн</span></p><details><summary>Узнать больше</summary><p>Выберите ценную посылку и оплату в отделении. Передайте посылку открытой для проверки вложения.</p></details></div>
@@ -871,7 +869,7 @@ function paint() {
   if (!ready) $('#total').textContent = '— ₽';
   if (ready) {
     const rate = $('.rates [aria-pressed=true]').dataset;
-    const amount = Number(rate.price) + (checkout && $('#express').checked ? 21930 : 0);
+    const amount = Number(rate.price) + (checkout && $('#expedited').checked ? 21930 : 0);
     $('#total').textContent = money(amount);
     $('#eta').textContent = rate.days;
     $('#route').textContent = addressSections
@@ -885,7 +883,7 @@ function paint() {
       .join(' — ');
     $('#receipt .receipt-line:nth-child(2)').lastChild.textContent = weight();
     $('#bonus-value').parentElement.hidden = checkout && !pay;
-    $('#surcharge').hidden = !checkout || !$('#express').checked;
+    $('#surcharge').hidden = !checkout || !$('#expedited').checked;
   }
   btn.textContent = !ready ? 'Оплатить' : pay ? 'Оплатить ' + $('#total').textContent : 'Получить трек-номер';
   btn.disabled = !ready;
@@ -1318,13 +1316,6 @@ $('#continue').onclick = () => {
     return fail($('#cod-field input'), 'Укажите сумму от 1 ₽ до объявленной ценности');
   if (!$('#agree').checked) return fail($('#agree'), 'Подтвердите согласие');
   $('#success').showModal();
-};
-// The single optional upgrade can be cancelled by activating it again.
-let upgraded = false;
-$('#express').onclick = (e) => {
-  upgraded = !upgraded;
-  e.currentTarget.checked = upgraded;
-  refreshQuote();
 };
 function syncServices() {
   const insured = $('#insured').checked;
@@ -1924,6 +1915,9 @@ for (const service of $$('#extras .service')) {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'service-toggle';
+  toggle.innerHTML = `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.3594 8.73145C17.7835 8.37802 18.4149 8.43556 18.7686 8.85938C19.1221 9.28362 19.0648 9.91498 18.6406 10.2686L12.6406 15.2686C12.2698 15.5776 11.7302 15.5776 11.3594 15.2686L5.35938 10.2686C4.93556 9.91491 4.87802 9.28348 5.23145 8.85938C5.58492 8.43536 6.2164 8.37829 6.64062 8.73145L12 13.1973L17.3594 8.73145Z" fill="#393C53" fill-opacity="0.65"/>
+</svg>`;
   toggle.setAttribute('aria-controls', description.id);
   toggle.setAttribute('aria-label', 'Описание услуги «' + label.innerText.trim() + '»');
   toggle.setAttribute('aria-expanded', 'false');
