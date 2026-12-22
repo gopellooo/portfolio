@@ -130,17 +130,24 @@ body.payment-step article #extras {margin-top:0}
 .checkout article .tags button:focus-visible {outline:2px solid var(--blue);outline-offset:-1px}
 .checkout article .tags:not([hidden]) + .helper {margin:8px 0 0}
 </style><style>
-.checkout article .near .booking.office-card:not([hidden]) {
+.checkout article .near .booking:not([hidden]) {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
   gap:12px 16px;padding:16px;background-image:none;
 }
-.checkout .near .office-card > p {margin:0;font:400 16px/20px Golos,Arial,sans-serif;display:flex;align-items:center;gap:12px}
-.checkout .near .office-card > p::before {content:"";flex:0 0 24px;height:24px;background:url(assets/step-office.svg) center/contain no-repeat}
+.checkout .near .booking > p {margin:0;font:400 16px/20px Golos,Arial,sans-serif;display:flex;align-items:center;gap:12px}
+.checkout .near .booking > p::before {content:"";flex:0 0 24px;height:24px;background:url(assets/step-office.svg) center/contain no-repeat}
 .checkout .near .office-card .slots {grid-column:1/-1;min-width:0}
 @media(max-width:959px){
-  .checkout article .near .booking.office-card:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+  .checkout article .near .booking:not([hidden]) {grid-template-columns:minmax(0,1fr)}
   .checkout article .near .office-card .book {width:100%}
 }
+</style><style>
+.checkout article .near .booking.courier-card > p::before {background-image:url(assets/step-postman.svg)}
+.checkout article .near .booking .details {grid-column:1/-1;min-width:0}
+.checkout article .near .booking .call-courier {margin:0;white-space:nowrap}
+.checkout article .near .booking.status-only:not([hidden]) {grid-template-columns:1fr}
+.checkout article .near .booking.status-only > :not(p) {display:none!important}
+.checkout article .near .booking > p::before {align-self:flex-start}
 </style></head>
   <body>
     <main>
@@ -1013,7 +1020,7 @@ for (const [i, s] of addressSections.entries()) {
     'beforeend',
     '<div class="more" hidden><div class="mailbox" hidden>' +
       field('Номер абонементного ящика') +
-      '</div><div class="near"><div class="booking office-card"><p>Запишитесь в отделение, чтобы избежать очередей</p><button class="book">Записаться</button><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div><div class="booking courier-card">Укажите дополнительные данные для вызова курьера<button class="primary call-courier">Вызвать курьера</button><div class="details" hidden><label>Дата и время приезда<input type="datetime-local"></label><label>Комментарий для курьера<input type="text" placeholder="Например, код домофона"></label></div></div></div><h3>' +
+      '</div><div class="near" aria-live="polite"><div class="booking office-card"><p></p><button class="book">Записаться</button><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div><div class="booking courier-card"><p></p><button class="primary call-courier">Вызвать курьера</button><div class="details" hidden><label>Дата и время приезда<input type="datetime-local"></label><label>Комментарий для курьера<input type="text" placeholder="Например, код домофона"></label></div></div></div><h3>' +
       (i ? 'Кому' : 'От кого') +
       '</h3><div class="pair">' +
       field('ФИО') +
@@ -1215,17 +1222,31 @@ function updateAddressHelper(s) {
   }
   $('.tags', s).hidden = st.mode > 1 || !!st.box;
   $('.change', s).hidden = !full;
-  let message = !checkout && st.mode < 2 ? 'Введите полный адрес для более точного расчёта' : '';
-  if (st.mode === 0 && typed)
-    message = full ? 'Доставим курьером' : 'Введите полный адрес для более точного расчёта';
-  if (!checkout && s === origin && full) message = 'Заберёт курьер';
-  if (st.mode === 1 && st.branch !== null)
-    message =
-      s === origin ? 'Отнесите посылку в это отделение' : 'Получатель заберёт посылку в этом отделении';
-  if (st.mode === 1 && st.branch === null && typed) message = 'Выберите отделение из списка или на карте';
-  if (st.mode === 3 && !endpoint(s)) message = 'Введите номер телефона получателя';
-  helper.textContent = message;
-  helper.hidden = !message;
+  helper.hidden = true;
+  const sending = s === origin;
+  const office = st.mode === 1;
+  const selected = office ? st.branch !== null : full;
+  const panel = $('.near', s);
+  const card = $(office ? '.office-card' : '.courier-card', s);
+  let message = '';
+  if (office && selected) {
+    message = sending
+      ? 'Отнесите посылку в отделение. Чтобы избежать очереди, запишитесь заранее.'
+      : 'Получатель заберёт посылку в этом отделении.';
+  } else if (full) {
+    message = sending
+      ? 'Курьер заберёт посылку по указанному адресу. Выберите удобное время.'
+      : 'Курьер доставит посылку получателю по указанному адресу.';
+  } else if (typed) {
+    message = office ? 'Выберите отделение из списка или на карте.' : 'Введите полный адрес для более точного расчёта.';
+  }
+  panel.hidden = !checkout || !message || st.mode > 1;
+  $('.office-card', s).hidden = !office;
+  $('.courier-card', s).hidden = office;
+  const action = sending && selected;
+  card.classList.toggle('status-only', !action);
+  const text = $('p', card);
+  if (text.textContent !== message) text.textContent = message;
 }
 function addAddress(section) {
   const value = stripPostalPrefix(saved.get(section).entries[0]?.text.trim() || '');
@@ -1297,10 +1318,6 @@ function decorate(s) {
     bs[3].hidden = checkout;
     bs[0].parentElement.hidden = checkout && st.mode === 2;
   }
-  $('.near', s).hidden = i || !checkout || (!st.box && !endpoint(s));
-  $('.office-card', s).hidden = !b || st.box;
-  $('.courier-card', s).hidden = b || st.box;
-  if (st.box) $('.near', s).hidden = true;
   const card = $('.office-card', s);
   if (card.dataset.branch !== String(st.branch)) {
     card.dataset.branch = String(st.branch);
