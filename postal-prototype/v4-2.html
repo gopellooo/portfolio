@@ -152,6 +152,12 @@ body.payment-step article #extras {margin-top:0}
 @media(min-width:960px){
   .checkout .route-fields:has(.mailbox:not([hidden])) {grid-template-columns:minmax(0,1fr) 270px}
 }
+</style><style>
+@media(min-width:960px){
+  .checkout:not(.payment-step) main > aside {
+    margin-top:calc(40px + var(--intro-height,40px) + 24px);
+  }
+}
 </style></head>
   <body>
     <main>
@@ -2061,5 +2067,11 @@ for (const box of $$('.field.floating')) {
     if (event.target === box) $('input', box).focus();
   });
 }
+
+// Keep the ticket aligned if the heading wraps.
+new ResizeObserver(([entry]) => {
+  if (entry.contentRect.height > 0)
+    $('main').style.setProperty('--intro-height', entry.contentRect.height + 'px');
+}).observe($('.intro'));
 </script></body>
 </html>
