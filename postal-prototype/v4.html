@@ -1198,7 +1198,7 @@ function decorate(s) {
     : desktop.matches
       ? 'Из абонементного ящика'
       : 'Из абон. ящика';
-  select(st.box && checkout ? box : $('.segments button', s)[[1, 0, 2, 3][st.mode]]);
+  select(st.box && checkout ? box : $$('.segments button', s)[[1, 0, 2, 3][st.mode]]);
   $('.mailbox', s).hidden = !st.box;
   $('.more', s).hidden = !checkout;
   $('.country', s).hidden = st.mode !== 2;
