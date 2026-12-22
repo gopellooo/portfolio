@@ -64,6 +64,20 @@ body.checkout, .checkout main {background:#F2F2FA}
   .checkout article .intro,.checkout article .shipment {padding-inline:16px}
   .checkout aside footer {border-radius:16px 16px 0 0;box-shadow:inset 0 0 0 1px #DFE1F4,0 -4px 16px #1013400a}
 }
+</style><style>
+.checkout article .delivery {
+  border-radius:var(--round) var(--round) 0 0;
+  box-shadow:inset 1px 1px #DFE1F4,inset -1px 0 #DFE1F4;
+}
+.checkout article #extras {margin-top:calc(-1 * var(--space))}
+.checkout article #extras .services-card {
+  border-radius:0 0 var(--round) var(--round);
+  box-shadow:inset 1px -1px #DFE1F4,inset -1px 0 #DFE1F4;
+  padding-top:0;
+}
+.checkout article .services-card::before {
+  content:"";display:block;height:1px;background:#DFE1F4;margin-bottom:var(--pad)
+}
 </style></head>
   <body>
     <main>
@@ -184,12 +198,12 @@ body.checkout, .checkout main {background:#F2F2FA}
               <img src="./assets/clear.svg" alt="" />
             </button>
           </div>
-          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="2 кг" placeholder="кг"><button class="remove" id="clear-mass" aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
+          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="" placeholder="кг"><button class="remove" id="clear-mass" hidden aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
           <div class="sizes rail choice" aria-label="Размер">
             <button aria-pressed="false">
               <img class="art" src="./assets/custom.png?v=9" alt="" /><b>Свой размер</b
               ><span>Укажите данные</span></button
-            ><button aria-pressed="true">
+            ><button aria-pressed="false">
               <img class="art" src="./assets/small.png?v=9" alt="" /><b>Размер S</b
               ><span>26×18×10 см</span></button
             ><button aria-pressed="false">
@@ -404,14 +418,22 @@ function refreshQuote() {
   const locations = addressSections.map(endpoint);
   const hasRoute = locations.every(Boolean);
   const hasValue = readDeclaredValue() !== null;
-  const ready = hasRoute && (hasValue || !declaredField.value.trim()) && massValue() > 0;
+  const hasSize = !!$('.sizes [aria-pressed=true]');
+  const mass = massValue();
+  const hasMass = Number.isFinite(mass) && mass > 0;
+  const ready = hasRoute && hasValue && hasMass && hasSize;
   rates.forEach((r) => (r.disabled = !hasRoute));
   $('#promo').hidden = !hasRoute;
-  $('#route-prompt').textContent = hasRoute
-    ? 'Введите ценность отправления, чтобы увидеть расчёт.'
-    : hasValue
-      ? 'Укажите, откуда и куда отправить, чтобы увидеть расчёт.'
-      : 'Укажите ценность и оба адреса, чтобы увидеть расчёт.';
+  const missing = [];
+  if (!hasMass) missing.push('вес');
+  if (!hasValue) missing.push('ценность');
+  const instructions = [];
+  if (!hasSize) instructions.push('выберите размер');
+  if (missing.length) instructions.push('укажите ' + missing.join(' и '));
+  const prompt = instructions.join(' и ');
+  $('#route-prompt').textContent = hasRoute && prompt
+    ? prompt[0].toUpperCase() + prompt.slice(1) + ', чтобы увидеть расчёт.'
+    : 'Заполните форму для расчёта сроков и стоимости пересылки';
   $('#route-prompt').hidden = ready;
   $('#receipt').hidden = !ready;
   $('#total').textContent = '—';
@@ -845,7 +867,7 @@ function paint() {
     $('#extras .segments button:last-child').ariaPressed !== 'true' &&
     $('.pay button:last-child').ariaPressed !== 'true';
   const btn = $('#continue');
-  $('#route-prompt').textContent = 'Заполните форму для расчёта сроков и стоимости пересылки';
+
   if (!ready) $('#total').textContent = '— ₽';
   if (ready) {
     const rate = $('.rates [aria-pressed=true]').dataset;
@@ -874,7 +896,7 @@ function paint() {
     '. ' +
     weight() +
     ', ' +
-    (letter() ? 'Письмо' : $('.sizes [aria-pressed=true] span').textContent);
+    (letter() ? 'Письмо' : ($('.sizes [aria-pressed=true] span')?.textContent || ''));
   summary[1].querySelector('p').textContent =
     $('.rates [aria-pressed=true]').dataset.name +
     ', ' +
