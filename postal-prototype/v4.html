@@ -31,6 +31,14 @@
 .service-toggle[aria-expanded=true]::before {transform:translateY(2px) rotate(225deg)}
 #extras .service-toggle:is(:hover,:focus-visible) {background:var(--soft);color:var(--blue)}
 #continue:disabled {opacity:.5;cursor:default}
+</style><style>
+@media (min-width:960px) {
+  .checkout footer:has(#receipt[hidden]) {padding:26px 32px 32px}
+  .checkout footer #breakdown:has(#receipt[hidden]) {margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--edge)}
+  .checkout footer #route-prompt {margin:0;font:400 16px/21px Golos,Arial,sans-serif}
+  .checkout footer #continue:disabled {font-size:18px;height:48px;margin-top:12px}
+  .checkout footer:has(#receipt[hidden]) #toggle-total #total {font:400 32px/40px Golos,Arial,sans-serif}
+}
 </style></head>
   <body>
     <main>
@@ -832,9 +840,9 @@ function paint() {
     $('#bonus-value').parentElement.hidden = checkout && !pay;
     $('#surcharge').hidden = !checkout || !$('#express').checked;
   }
-  btn.textContent = pay ? (ready ? 'Оплатить ' + $('#total').textContent : 'Оплатить') : 'Получить трек-номер';
+  btn.textContent = !ready ? 'Оплатить' : pay ? 'Оплатить ' + $('#total').textContent : 'Получить трек-номер';
   btn.disabled = !ready;
-  $('.terms').hidden = !checkout;
+  $('.terms').hidden = !ready;
   $('.links').hidden = checkout;
   summary[0].querySelector('p').textContent =
     $('#route').textContent +
