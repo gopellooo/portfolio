@@ -550,7 +550,6 @@ function updateAddress(section) {
   const branch = index === 1 ? state.branch : null;
   const field = $('.address-input input', section);
   const label = $('.branch-label', section);
-  select($$('.segments button', section)[[1, 0, 2, 3][index]]);
   field.hidden = false;
   field.type = !isOrigin && index === 3 ? 'tel' : 'text';
   field.placeholder = (
@@ -606,6 +605,7 @@ addressSections.forEach((section) => {
   };
   $$('.segments button', section).forEach((button, index) => {
     button.onclick = () => {
+      state.box = false;
       state.mode = [1, 0, 2, 3][index];
       refresh();
     };
@@ -914,21 +914,14 @@ $('#receipt').insertAdjacentHTML(
   '<div id="surcharge" hidden>Ускорение и упаковка　219,30 ₽</div>',
 );
 for (const [i, s] of addressSections.entries()) {
-  const st = saved.get(s),
-    buttons = $$('.segments button', s);
+  const st = saved.get(s);
   $('.segments', s).insertAdjacentHTML('beforeend', '<button class="box" hidden></button>');
   $('.box', s).onclick = () => {
-    buttons[0].click();
+    st.mode = 1;
     st.box = true;
-    decorate(s);
-    select($('.box', s));
+    updateAddress(s);
+    refreshQuote();
   };
-  buttons.forEach((b) =>
-    b.addEventListener('click', () => {
-      st.box = false;
-      decorate(s);
-    }),
-  );
   $('.address-input', s).insertAdjacentHTML(
     'beforebegin',
     '<div class="country" hidden>' +
@@ -1205,8 +1198,7 @@ function decorate(s) {
     : desktop.matches
       ? 'Из абонементного ящика'
       : 'Из абон. ящика';
-  box.ariaPressed = String(!!st.box);
-  if (st.box && checkout) select(box);
+  select(st.box && checkout ? box : $('.segments button', s)[[1, 0, 2, 3][st.mode]]);
   $('.mailbox', s).hidden = !st.box;
   $('.more', s).hidden = !checkout;
   $('.country', s).hidden = st.mode !== 2;
