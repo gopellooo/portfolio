@@ -193,6 +193,12 @@ body.payment-step article #extras {margin-top:0}
 .checkout .needs-entry {outline:2px solid #c62a40!important;outline-offset:-2px;border-radius:10px}
 .checkout .missing-info {color:#b31c33;font:400 14px/20px Golos,Arial,sans-serif;margin:12px 0 0}
 @media(min-width:960px){.checkout .route-fields .map-link svg{width:24px;height:24px}}
+.checkout article .address .tags:has(.change:not([hidden])) {flex-wrap:wrap;row-gap:8px;white-space:normal;height:auto}
+.checkout article .address .tags button.change[hidden] {display:none!important}
+.checkout article .address .tags button.change:not([hidden]) {display:inline-flex;align-items:center;color:var(--blue);white-space:nowrap;flex:none}
+.checkout article .address .tags button.change::before {
+  mask:none;background:linear-gradient(currentColor,currentColor) center/12px 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 12px no-repeat;
+}
 </style></head>
   <body>
     <main>
@@ -755,8 +761,12 @@ addressSections.forEach((section) => {
     input.focus();
   };
   $('.map-link', section).onclick = () => openMap(section);
-  $('.change', section).onclick = () => addAddress(section);
-  $$('.tags button', section).forEach(
+  const addLink = $('.change', section);
+  addLink.type = 'button';
+  addLink.textContent = 'Добавить';
+  $('.tags', section).append(addLink);
+  addLink.onclick = () => addAddress(section);
+  $$('.tags button:not(.change)', section).forEach(
     (button) =>
       (button.onclick = () => {
         useContact(section, contacts[button.textContent.trim()]);
@@ -1291,7 +1301,7 @@ function updateAddressHelper(s) {
     entry = st.entries[st.mode];
   const typed = entry?.text.trim(),
     full = st.mode === 0 && !!typed && entry.confirmed;
-  for (const chip of $$('.tags button', s)) {
+  for (const chip of $$('.tags button:not(.change)', s)) {
     const value = contacts[chip.textContent.trim()];
     chip.ariaPressed = String(
       !!value &&
@@ -1339,7 +1349,7 @@ function addAddress(section) {
     if (!title || Object.hasOwn(contacts, title)) return fail(name, 'Укажите новое название');
     Object.defineProperty(contacts, title, { value, enumerable: true });
     for (const s of addressSections) {
-      const chip = $('.tags button', s).cloneNode(true);
+      const chip = $('.tags button:not(.change)', s).cloneNode(true);
       chip.lastChild.textContent = title;
       chip.onclick = () => useContact(s, value);
       $('.tags', s).prepend(chip);
