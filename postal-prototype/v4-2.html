@@ -158,6 +158,15 @@ body.payment-step article #extras {margin-top:0}
     margin-top:calc(40px + var(--intro-height,40px) + 24px);
   }
 }
+</style><style>
+.address:not(.by-phone) .phone-result,.by-phone .more > .pair,.by-phone .more > h3 {display:none!important}
+.phone-result {margin:8px 0 20px;font:400 14px/18px Golos,Arial,sans-serif;color:var(--muted)}
+.phone-result button:not([hidden]) {display:block;margin-top:8px;color:var(--blue)}
+.phone-result .phone-manual {font-weight:500}
+.phone-data:not([hidden]) {display:grid;gap:12px;margin-top:16px}
+.phone-data .field {margin:0;background:#f8f8fc}
+.phone-data input {color:var(--ink)}
+.address[data-kind=destination] .segments button:nth-child(4) {order:1}
 </style></head>
   <body>
     <main>
@@ -242,7 +251,7 @@ body.payment-step article #extras {margin-top:0}
               <div class="segments" role="group" aria-label="Куда">
                 <button aria-pressed="true">В отделение</button><button aria-pressed="false">Курьером</button
                 ><button aria-pressed="false">За границу</button
-                ><button aria-pressed="false">По телефону</button>
+                ><button aria-pressed="false">По номеру телефона</button>
               </div>
             </div>
             <div class="field address-input">
@@ -480,13 +489,31 @@ const contacts = {
 const currency = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const money = (kopecks) => currency.format(kopecks / 100) + ' ₽';
 
+function phoneMatch(text) {
+  let digits = text.replace(/[\s()+-]/g,'');
+  const valid = /^[78]\d{10}$/.test(digits) || /^9\d{9}$/.test(digits);
+  if (digits.length === 11 && valid) digits = digits.slice(1);
+  const recipient = valid && digits === '0000000001' ? {name:'Иванов Иван Петрович', city:'Москва', address:'125368 · г. Москва, ул. Новопесчаная, д. 25/23'} : null;
+  return {text,valid,recipient,confirmed:!!recipient};
+}
+function renderRecipient(entry) {
+  const match = entry?.recipient;
+  const fallback = entry?.valid && !match;
+  $('.phone-hint',dest).textContent = match ? 'Тестовые данные получателя. Проверьте имя и отделение.' : fallback ? 'Не удалось получить данные по номеру. Заполните их вручную.' : 'Введите номер в формате +7 (ХХХ) ХХХ-ХХ-ХХ. В прототипе используйте тестовый номер.';
+  $('.phone-data',dest).hidden = !match;
+  $('.phone-manual',dest).hidden = !fallback;
+  $('.demo-number',dest).hidden = !!match;
+  const fields = dest.querySelectorAll('.phone-data input');
+  fields[0].value = match?.name || '';
+  fields[1].value = match?.address || '';
+}
 function endpoint(section) {
   const { mode, branch, entries } = saved.get(section);
   if (mode === 2 && !checkout) return $('.country select', section).value;
   if (mode === 1) return branch === null ? '' : 'Москва';
   const entry = entries[mode];
   if (!entry?.confirmed) return '';
-  if (mode === 3) return entry.text;
+  if (mode === 3) return entry.recipient?.city || '';
   return (
     entry.text
       .split(',')[0]
@@ -650,6 +677,13 @@ addressSections.forEach((section) => {
     refreshQuote();
   }
   input.oninput = () => {
+    if (state.mode === 3) {
+      state.entries[3] = phoneMatch(input.value);
+      $('.remove', section).hidden = !input.value;
+      renderRecipient(state.entries[3]);
+      refreshQuote();
+      return;
+    }
     if (state.mode === 1) state.branch = null;
     state.entries[state.mode] = { text: input.value, confirmed: false };
     $('.remove', section).hidden = !input.value;
@@ -658,6 +692,11 @@ addressSections.forEach((section) => {
   };
   function commitInput() {
     if (input.hidden || state.ignoreBlur) return;
+    if (state.mode === 3) {
+      state.entries[3] = phoneMatch(input.value);
+      refresh();
+      return;
+    }
     const value = state.mode === 0 ? stripPostalPrefix(input.value.trim()) : input.value.trim();
     if (state.mode === 1 && state.branch === null) state.branch = officeIndexForInput(value);
     const confirmed =
@@ -959,7 +998,7 @@ function paint() {
     $('#route').textContent = addressSections
       .map((s) =>
         saved.get(s).mode === 3
-          ? 'По телефону'
+          ? endpoint(s)
           : saved.get(s).mode === 2
             ? $('.country select', s).value
             : endpoint(s),
@@ -1325,7 +1364,14 @@ function decorate(s) {
   if (i) {
     const bs = $$('.segments button', s);
     bs[2].hidden = checkout;
-    bs[3].hidden = checkout;
+    bs[3].hidden = false;
+    s.classList.toggle('by-phone', st.mode === 3);
+    if (st.mode === 3) {
+      caption.hidden = false;
+      caption.textContent = 'Телефон получателя';
+      addressField.setAttribute('aria-labelledby',caption.id);
+      renderRecipient(st.entries[3]);
+    }
     bs[0].parentElement.hidden = checkout && st.mode === 2;
   }
   const card = $('.office-card', s);
@@ -1413,6 +1459,7 @@ $('#continue').onclick = () => {
     if (!endpoint(s))
       return fail($('.address-input input', s), 'Укажите адрес или корректный номер телефона');
     if (checkout) {
+      if (saved.get(s).mode === 3) continue;
       const [name, tel] = $$('.pair input', s);
       if (saved.get(s).box && !$('.mailbox input', s).value)
         return fail($('.mailbox input', s), 'Укажите номер ящика');
@@ -1469,6 +1516,30 @@ for (const s of addressSections) {
   row.className = 'route-fields';
   caption.before(row);
   row.after($('.tags', s));
+  if (s === dest) {
+    row.insertAdjacentHTML('afterend', `<div class="phone-result">
+      <div class="phone-hint" aria-live="polite"></div>
+      <button type="button" class="demo-number">Подставить тестовый номер</button>
+      <div class="phone-data" hidden>
+        <label class="field floating"><input readonly placeholder=" "><span class="floating-label">ФИО получателя</span></label>
+        <label class="field floating"><input readonly placeholder=" "><span class="floating-label">Индекс и адрес отделения</span></label>
+      </div>
+      <button type="button" class="phone-manual" hidden>Заполнить вручную</button>
+    </div>`);
+    $('.demo-number',s).onclick = () => {
+      const field = $('.address-input input',s);
+      field.value = '+7 (000) 000-00-01';
+      field.dispatchEvent(new Event('input'));
+    };
+    $('.phone-manual',s).onclick = () => {
+      const number = saved.get(s).entries[3]?.text || '';
+      $('.segments button',s).click();
+      const tel = $('.pair input[type=tel]',s);
+      tel.value = number;
+      tel.dispatchEvent(new Event('input'));
+      $('.address-input input',s).focus();
+    };
+  }
   row.append(col, $('.mailbox', s));
   col.append(caption, $('.address-input', s), $('.address-input + .suggest', s));
 }
