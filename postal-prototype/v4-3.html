@@ -189,6 +189,9 @@ body.payment-step article #extras {margin-top:0}
  .checkout article .route-fields .map-link:not([hidden]):hover{background:rgb(1 6 121 / 12%)}
  .checkout article .route-fields .map-link svg path{fill:currentColor}
 }
+.checkout .needs-entry {outline:2px solid #c62a40!important;outline-offset:-2px;border-radius:10px}
+.checkout .missing-info {color:#b31c33;font:400 14px/20px Golos,Arial,sans-serif;margin:12px 0 0}
+@media(min-width:960px){.checkout .route-fields .map-link svg{width:24px;height:24px}}
 </style></head>
   <body>
     <main>
@@ -1037,7 +1040,7 @@ function paint() {
   const amountLabel = ready ? ' ' + $('#total').textContent : '';
   btn.textContent = !paymentStep ? 'Оформить' + amountLabel
     : pay ? 'Оплатить' + amountLabel : 'Получить трек-номер';
-  btn.disabled = !ready || !complete;
+  btn.disabled = paymentStep && (!ready || !complete);
   $('.terms').hidden = !ready;
   $('.links').hidden = checkout;
   summary[0].querySelector('p').textContent =
@@ -1467,37 +1470,67 @@ $('#continue').onclick = () => {
     $('#success').showModal();
     return;
   }
-  if (!(massValue() > 0)) return fail($('#mass'), 'Укажите вес в килограммах');
-  if (readDeclaredValue() === null) {
-    validateValue();
-    declaredField.focus();
+  refreshQuote();
+  checkingOrder = true;
+  const first = checkOrder();
+  if (first) {
+    first.scrollIntoView({block:'center'});
+    first.focus({preventScroll:true});
     return;
   }
-  for (const s of addressSections) {
-    if (saved.get(s).mode === 2) {
-      const country = $('.country select', s);
-      if (!country.value) return fail($('#country-name'), 'Выберите страну');
-      if (!checkout) continue;
-      const city = $('.country label input', s);
-      if (!city.value.trim()) return fail(city, 'Заполните поле');
-    }
-    if (!endpoint(s))
-      return fail($('.address-input input', s), 'Укажите адрес или корректный номер телефона');
-    if (checkout) {
-      if (saved.get(s).mode === 3) continue;
-      const [name, tel] = $$('.pair input', s);
-      if (saved.get(s).box && !$('.mailbox input', s).value)
-        return fail($('.mailbox input', s), 'Укажите номер ящика');
-      if (!name.value.trim()) return fail(name, 'Укажите ФИО');
-      if ((s === dest || tel.value) && !/^7\d{10}$/.test(tel.value.replace(/\D/g, '')))
-        return fail(tel, 'Проверьте номер телефона');
-    }
-  }
-  
-  if ($('#cod').checked && (!$('#cod-field input').value || !$('#cod-field input').checkValidity()))
-    return fail($('#cod-field input'), 'Укажите сумму от 1 ₽ до объявленной ценности');
+  checkingOrder = false;
   showPayment(true);
 };
+let checkingOrder = false;
+function checkOrder(){
+  const errors = new Map();
+  let first = null;
+  function missing(group, input, message) {
+    first ||= input;
+    if(!errors.has(group)) errors.set(group, []);
+    errors.get(group).push(message);
+    (input.closest('.field,.sizes') || input).classList.add('needs-entry');
+    input.setAttribute('aria-invalid','true');
+    input.dataset.orderError='true';
+  }
+  for(const el of $$('.needs-entry')) el.classList.remove('needs-entry');
+  for(const el of $$('[data-order-error]')){
+    delete el.dataset.orderError;
+    el.removeAttribute('aria-invalid');
+  }
+  for(const s of addressSections){
+    const st = saved.get(s);
+    if(!endpoint(s)) missing(s,$('.address-input input',s),st.mode===3?'Укажите телефон зарегистрированного получателя или выберите другой способ.':st.mode===1?'Выберите отделение из списка или на карте.':'Выберите адрес из списка или на карте.');
+    if(st.mode===3) continue;
+    const box=$('.mailbox input',s);
+    if(st.box && !box.value.trim()) missing(s,box,'Укажите номер ящика.');
+    const [name,tel]=$$('.pair input',s);
+    if(!name.value.trim()) missing(s,name,'Укажите ФИО.');
+    if((s===dest || tel.value.trim()) && phoneDigits(tel.value).length!==10) missing(s,tel,'Укажите телефон полностью.');
+  }
+  const parcel=$('.parcel');
+  if(readDeclaredValue()===null) missing(parcel,declaredField,'Укажите ценность, можно 0 ₽.');
+  if(!Number.isFinite(massValue()) || massValue()<=0) missing(parcel,$('#mass'),'Укажите вес больше 0 кг.');
+  if(!$('.sizes [aria-pressed=true]')) missing(parcel,$('.sizes button'),'Выберите размер.');
+  const cod=$('#cod-field input');
+  if($('#cod').checked && (!cod.value || !cod.checkValidity())) missing($('#cod-field'),cod,'Укажите сумму от 1 ₽ до объявленной ценности.');
+  for(const group of [...addressSections,parcel,$('#cod-field')]){
+    let note=group.querySelector('.missing-info');
+    const message=(errors.get(group)||[]).join(' ');
+    if(!message){ note?.remove(); continue; }
+    if(!note){
+      note=document.createElement('p');
+      note.className='missing-info';
+      note.setAttribute('role','alert');
+      group.append(note);
+    }
+    if(note.textContent!==message) note.textContent=message;
+  }
+  return first;
+}
+for(const type of ['click','input','change','focusout']){
+  document.addEventListener(type,()=>{if(checkingOrder) requestAnimationFrame(()=>{if(checkingOrder) checkOrder()})},true);
+}
 function syncServices() {
   const insured = $('#insured').checked;
   const online = $('.pay .counter').ariaPressed !== 'true' && !$('.pay').hidden;
@@ -2233,5 +2266,20 @@ function placeMapActions(){
 }
 placeMapActions();
 desktop.addEventListener('change',placeMapActions);
+if(location.hash==='#payment'){
+  addressSections.forEach((section,i)=>{
+    const state=saved.get(section);
+    state.branch=i;
+    state.mode=1;
+    updateAddress(section);
+    const [name,tel]=$$('.pair input',section);
+    name.value=i?'Иванов Иван Иванович':'Петров Пётр Петрович';
+    if(i) tel.value=formatPhone('9000000000');
+  });
+  declaredField.value='1000';
+  $('#mass').value='1';
+  select($$('.sizes button')[1]);
+  $('#continue').click();
+}
 </script></body>
 </html>
