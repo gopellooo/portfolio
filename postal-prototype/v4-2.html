@@ -164,10 +164,15 @@ body.payment-step article #extras {margin-top:0}
 .phone-result button:not([hidden]) {display:block;margin-top:8px;color:var(--blue)}
 .phone-result .phone-manual {font-weight:500}
 .phone-data:not([hidden]) {display:grid;gap:12px;margin-top:16px}
+.checkout .phone-data .near {margin:4px 0 0;color:var(--ink)}
+.checkout .phone-data .near .booking {margin:0}
 .phone-data .field {margin:0;background:#f8f8fc}
 .phone-data input {color:var(--ink);border:0;background:transparent;width:100%;min-width:0}
 .checkout .address .map-link svg {flex:none;vertical-align:middle}
 .address[data-kind=destination] .segments button:nth-child(4) {order:1}
+</style><style>
+.checkout article .floating input[type=tel]:focus::placeholder {opacity:1;color:#a5a8bf}
+.checkout article .floating input[type=tel] {font-variant-numeric:tabular-nums}
 </style></head>
   <body>
     <main>
@@ -504,7 +509,7 @@ function phoneMatch(text) {
 function renderRecipient(entry) {
   const match = entry?.recipient;
   const fallback = entry?.valid && !match;
-  $('.phone-hint',dest).textContent = match ? 'Проверьте имя и отделение получателя.' : fallback ? 'Не удалось получить данные по номеру. Заполните их вручную.' : 'Введите номер в формате +7 (ХХХ) ХХХ-ХХ-ХХ.';
+  $('.phone-hint',dest).textContent = fallback ? 'Не удалось получить данные по номеру. Заполните их вручную.' : '';
   $('.phone-data',dest).hidden = !match;
   $('.phone-manual',dest).hidden = !fallback;
   const fields = dest.querySelectorAll('.phone-data input');
@@ -655,7 +660,7 @@ function updateAddress(section) {
   field.placeholder = (
     isOrigin
       ? ['Город или адрес отправителя', 'Индекс или адрес отделения']
-      : ['Адрес в России', 'Индекс или адрес отделения', 'Страна и адрес получателя', '+7 (___) ___-__-__']
+      : ['Адрес в России', 'Индекс или адрес отделения', 'Страна и адрес получателя', '+7 ___ ___-__-__']
   )[index];
   const entry = state.entries[index];
   field.value = index === 0 && entry?.confirmed ? stripPostalPrefix(entry.text) : entry?.text || '';
@@ -1279,8 +1284,8 @@ function updateAddressHelper(s) {
   const sending = s === origin;
   const office = st.mode === 1;
   const selected = office ? st.branch !== null : full;
-  const panel = $('.near', s);
-  const card = $(office ? '.office-card' : '.courier-card', s);
+  const panel = $('.more .near', s);
+  const card = $(office ? '.office-card' : '.courier-card', panel);
   let message = '';
   if (office && selected) {
     message = sending
@@ -1294,7 +1299,7 @@ function updateAddressHelper(s) {
     message = office ? 'Выберите отделение из списка или на карте.' : 'Введите полный адрес для более точного расчёта.';
   }
   panel.hidden = !checkout || !message || st.mode > 1;
-  $('.office-card', s).hidden = !office;
+  $('.more .office-card', s).hidden = !office;
   $('.courier-card', s).hidden = office;
   const action = sending && selected;
   card.classList.toggle('status-only', !action);
@@ -1378,7 +1383,7 @@ function decorate(s) {
     }
     bs[0].parentElement.hidden = checkout && st.mode === 2;
   }
-  const card = $('.office-card', s);
+  const card = $('.more .office-card', s);
   if (card.dataset.branch !== String(st.branch)) {
     card.dataset.branch = String(st.branch);
     $('.slots input', card).value = '';
@@ -1468,7 +1473,7 @@ $('#continue').onclick = () => {
       if (saved.get(s).box && !$('.mailbox input', s).value)
         return fail($('.mailbox input', s), 'Укажите номер ящика');
       if (!name.value.trim()) return fail(name, 'Укажите ФИО');
-      if ((s === dest || tel.value) && !/^\d{10,15}$/.test(tel.value.replace(/\D/g, '')))
+      if ((s === dest || tel.value) && !/^7\d{10}$/.test(tel.value.replace(/\D/g, '')))
         return fail(tel, 'Проверьте номер телефона');
     }
   }
@@ -1526,6 +1531,7 @@ for (const s of addressSections) {
       <div class="phone-data" hidden>
         <div class="field floating"><input readonly aria-label="ФИО получателя" placeholder=" "><span class="floating-label">ФИО получателя</span></div>
         <div class="field floating"><input readonly aria-label="Индекс и адрес отделения" placeholder=" "><span class="floating-label">Индекс и адрес отделения</span></div>
+        <div class="near" role="status"><div class="booking status-only"><p>Получатель заберёт посылку в этом отделении.</p></div></div>
       </div>
       <button type="button" class="phone-manual" hidden>Заполнить вручную</button>
     </div>`);
@@ -2142,5 +2148,60 @@ new ResizeObserver(([entry]) => {
   if (entry.contentRect.height > 0)
     $('main').style.setProperty('--intro-height', entry.contentRect.height + 'px');
 }).observe($('.intro'));
+
+const phonePattern = '+7 ___ ___-__-__';
+const phoneSlots = Array.from(phonePattern.matchAll(/_/g), m => m.index);
+function phoneDigits(raw) {
+  let digits = raw.replace(/\D/g,'');
+  if (raw.startsWith('+7') || /^[78]\d{10}$/.test(digits)) digits = digits.slice(1);
+  return digits.slice(0,10);
+}
+function formatPhone(digits) {
+  let i = 0;
+  return digits ? phonePattern.replace(/_/g, () => digits[i++] || '_') : '';
+}
+function setPhone(input, digits, cursor) {
+  input.value = formatPhone(digits);
+  const position = digits ? (phoneSlots[Math.min(cursor,digits.length)] ?? phonePattern.length) : 0;
+  input.setSelectionRange(position,position);
+}
+function phoneEdit(e) {
+  const input = e.target;
+  if (!input.matches('article input[type=tel]')) return;
+  const raw = input.value;
+  const start = input.selectionStart, end = input.selectionEnd;
+  const digits = phoneDigits(raw);
+  if (e.type === 'input') {
+    const before = raw.slice(0,start);
+    const count = before.replace(/\D/g,'').length - (raw.startsWith('+7') || /^[78]\d{10}$/.test(raw.replace(/\D/g,'')) ? 1 : 0);
+    setPhone(input,digits,Math.max(0,count));
+    return;
+  }
+  if (!e.cancelable) return;
+  let left = Math.min(digits.length,phoneSlots.filter(x=>x<start).length);
+  let right = Math.min(digits.length,phoneSlots.filter(x=>x<end).length);
+  let insert = '';
+  if (e.type === 'paste') {
+    insert = phoneDigits(e.clipboardData.getData('text'));
+    if (insert.length === 10) {left=0;right=digits.length;}
+  } else if (e.inputType.startsWith('delete')) {
+    if (start===end) {
+      if (e.inputType.endsWith('Backward')) left=Math.max(0,left-1);
+      else right++;
+    }
+  } else if (e.inputType==='insertText' && e.data!=null) {
+    insert = phoneDigits(e.data);
+    if (!digits && /^[78]$/.test(e.data)) {e.preventDefault();return;}
+  } else return;
+  e.preventDefault();
+  if (!insert && !e.inputType?.startsWith('delete')) return;
+  if (digits.length===10 && left===right && insert) right+=insert.length;
+  const result=(digits.slice(0,left)+insert+digits.slice(right)).slice(0,10);
+  if (result===digits && left===digits.length) return;
+  setPhone(input,result,left+insert.length);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+}
+for (const event of ['beforeinput','paste','input']) document.addEventListener(event,phoneEdit,true);
+for (const input of document.querySelectorAll('.pair input[type=tel]')) input.placeholder=phonePattern;
 </script></body>
 </html>
