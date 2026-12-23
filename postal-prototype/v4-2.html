@@ -52,7 +52,8 @@ body.checkout, .checkout main {background:#F2F2FA}
 .checkout #extras :is(.services-card,.payment) > h2 {margin-bottom:var(--pad)}
 .checkout aside footer {box-shadow:none;border:0;border-radius:20px;background:white}
 @media(min-width:960px){
-  .checkout main {column-gap:24px}
+  .checkout main {column-gap:24px;grid-template-columns:minmax(0,800px) clamp(304px,26vw,356px)}
+  @media(min-width:1366px){.checkout main > :is(header,nav){margin-inline:calc((1180px - 100vw)/2)}}
   .checkout aside footer {border:1px solid #dfe1f4;border-radius:20px;box-shadow:0 30px 40px rgb(10 20 166 / 13%);padding: 24px}
   .checkout aside footer .total-bar {border-top:1px solid #dfe1f4;padding-top:12px}
   .checkout aside footer #continue {border-radius:12px;height:48px;margin-top:12px}
@@ -203,7 +204,7 @@ body.payment-step article #extras {margin-top:0}
         <section class="shipment">
           <div class="shipment-options" role="group" aria-label="Тип отправления">
             <button type="button" aria-pressed="true"><img src="assets/box.svg" alt="">Посылка</button>
-            <button type="button" aria-pressed="false" disabled><img src="assets/letter.svg" alt="">Письмо</button>
+            <button type="button" aria-pressed="false"><img src="assets/letter.svg" alt="">Письмо</button>
           </div>
         </section>
         <section class="summary" hidden>
@@ -1510,9 +1511,14 @@ $$('#extras .segments button, .pay button').forEach(
       syncServices();
     }),
 );
+for (const option of $$('.shipment-options button')) {
+  option.onclick = () => {
+    select(option);
+    refreshQuote();
+  };
+}
 function packageChange() {
-  $('.sizes').hidden = letter();
-  $('#pages').hidden = letter();
+  // Both shipment types currently use the same parcel parameters.
   refreshQuote();
 }
 $$('.parcel .choice button').forEach((b) => b.addEventListener('click', packageChange));
