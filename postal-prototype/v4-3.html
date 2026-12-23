@@ -183,11 +183,10 @@ body.payment-step article #extras {margin-top:0}
 @media(min-width:960px){
  .checkout main aside footer #continue, .checkout main aside footer #continue:disabled {height:52px;min-height:52px;border-radius:10px}
  .checkout article .field.floating,.checkout article label.floating input:not([type=checkbox]) {border-radius:10px}
- .checkout article .address .route-fields:has(.map-link:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px}
- .checkout article .address .route-fields:has(.mailbox:not([hidden])) {grid-template-columns:minmax(0,1fr) min(270px,40%) auto}
- .checkout article .route-fields .map-link:not([hidden]) {display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;margin:16px 0 0;padding:0 16px;border:0;border-radius:10px;background:rgb(1 6 121 / 8%);color:rgb(37 38 48 / 94%);font:500 16px/20px Golos,Arial,sans-serif;white-space:nowrap;text-decoration:none}
- .checkout article .route-fields .map-link:not([hidden]):hover{background:rgb(1 6 121 / 12%)}
- .checkout article .route-fields .map-link svg path{fill:currentColor}
+ .checkout article .address-input .map-link:not([hidden]) {display:inline-flex;flex:none;align-items:center;gap:4px;min-height:40px;padding:0;border:0;background:transparent;color:rgb(37 38 48 / 94%);font:400 16px/20px Golos,Arial,sans-serif;white-space:nowrap;text-decoration:none;cursor:pointer}
+ .checkout article .address-input .map-link:hover {text-decoration:underline;text-underline-offset:3px}
+ .checkout article .address-input:has(.map-link:not([hidden])) .floating-label {right:98px;overflow:hidden;display:block;text-overflow:ellipsis}
+ .checkout article .address-input .map-link svg path{fill:currentColor}
 }
 .checkout .needs-entry {outline:2px solid #c62a40!important;outline-offset:-2px;border-radius:10px}
 .checkout .missing-info {color:#b31c33;font:400 14px/20px Golos,Arial,sans-serif;margin:12px 0 0}
@@ -2261,7 +2260,7 @@ function placeMapActions(){
  for(const section of addressSections){
   const button=section.querySelector('.map-link');
   button.querySelector('svg').nextSibling.textContent=desktop.matches?'Карта':'Выбрать на карте';
-  section.querySelector(desktop.matches?'.route-fields':'.row').append(button);
+  section.querySelector(desktop.matches?'.address-input':'.row').append(button);
  }
 }
 placeMapActions();
