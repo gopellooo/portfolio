@@ -165,7 +165,8 @@ body.payment-step article #extras {margin-top:0}
 .phone-result .phone-manual {font-weight:500}
 .phone-data:not([hidden]) {display:grid;gap:12px;margin-top:16px}
 .phone-data .field {margin:0;background:#f8f8fc}
-.phone-data input {color:var(--ink)}
+.phone-data input {color:var(--ink);border:0;background:transparent;width:100%;min-width:0}
+.checkout .address .map-link svg {flex:none;vertical-align:middle}
 .address[data-kind=destination] .segments button:nth-child(4) {order:1}
 </style></head>
   <body>
@@ -215,7 +216,9 @@ body.payment-step article #extras {margin-top:0}
             <div class="row">
               <h2>Откуда</h2>
               <button class="map-link" type="button">
-                <img src="./assets/step-scheme.svg" alt="" />Выбрать на карте
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 1.5C13.548 1.50012 16.3047 6.52129 13.8633 10.3584L10.2656 16.0117L10.1465 16.1738C9.5525 16.8832 8.44747 16.8832 7.85352 16.1738L7.73438 16.0117L4.13672 10.3584C1.69533 6.52133 4.45204 1.5002 9 1.5ZM9 3C5.63575 3.0002 3.59663 6.71428 5.40234 9.55273L9 15.2061L12.5977 9.55273C14.4034 6.71424 12.3643 3.00012 9 3ZM9 6C9.82836 6.00008 10.5 6.67162 10.5 7.5C10.5 8.32838 9.82836 8.99992 9 9C8.1717 8.99985 7.5 8.32834 7.5 7.5C7.5 6.67166 8.1717 6.00015 9 6Z" fill="#1A34E8"/>
+</svg>Выбрать на карте
               </button>
             </div>
             <div class="rail">
@@ -244,14 +247,16 @@ body.payment-step article #extras {margin-top:0}
             <div class="row">
               <h2>Куда</h2>
               <button class="map-link" type="button">
-                <img src="./assets/step-scheme.svg" alt="" />Выбрать на карте
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9 1.5C13.548 1.50012 16.3047 6.52129 13.8633 10.3584L10.2656 16.0117L10.1465 16.1738C9.5525 16.8832 8.44747 16.8832 7.85352 16.1738L7.73438 16.0117L4.13672 10.3584C1.69533 6.52133 4.45204 1.5002 9 1.5ZM9 3C5.63575 3.0002 3.59663 6.71428 5.40234 9.55273L9 15.2061L12.5977 9.55273C14.4034 6.71424 12.3643 3.00012 9 3ZM9 6C9.82836 6.00008 10.5 6.67162 10.5 7.5C10.5 8.32838 9.82836 8.99992 9 9C8.1717 8.99985 7.5 8.32834 7.5 7.5C7.5 6.67166 8.1717 6.00015 9 6Z" fill="#1A34E8"/>
+</svg>Выбрать на карте
               </button>
             </div>
             <div class="rail">
               <div class="segments" role="group" aria-label="Куда">
                 <button aria-pressed="true">В отделение</button><button aria-pressed="false">Курьером</button
                 ><button aria-pressed="false">За границу</button
-                ><button aria-pressed="false">По номеру телефона</button>
+                ><button aria-pressed="false">По телефону</button>
               </div>
             </div>
             <div class="field address-input">
@@ -499,10 +504,9 @@ function phoneMatch(text) {
 function renderRecipient(entry) {
   const match = entry?.recipient;
   const fallback = entry?.valid && !match;
-  $('.phone-hint',dest).textContent = match ? 'Тестовые данные получателя. Проверьте имя и отделение.' : fallback ? 'Не удалось получить данные по номеру. Заполните их вручную.' : 'Введите номер в формате +7 (ХХХ) ХХХ-ХХ-ХХ. В прототипе используйте тестовый номер.';
+  $('.phone-hint',dest).textContent = match ? 'Проверьте имя и отделение получателя.' : fallback ? 'Не удалось получить данные по номеру. Заполните их вручную.' : 'Введите номер в формате +7 (ХХХ) ХХХ-ХХ-ХХ.';
   $('.phone-data',dest).hidden = !match;
   $('.phone-manual',dest).hidden = !fallback;
-  $('.demo-number',dest).hidden = !!match;
   const fields = dest.querySelectorAll('.phone-data input');
   fields[0].value = match?.name || '';
   fields[1].value = match?.address || '';
@@ -1519,18 +1523,12 @@ for (const s of addressSections) {
   if (s === dest) {
     row.insertAdjacentHTML('afterend', `<div class="phone-result">
       <div class="phone-hint" aria-live="polite"></div>
-      <button type="button" class="demo-number">Подставить тестовый номер</button>
       <div class="phone-data" hidden>
-        <label class="field floating"><input readonly placeholder=" "><span class="floating-label">ФИО получателя</span></label>
-        <label class="field floating"><input readonly placeholder=" "><span class="floating-label">Индекс и адрес отделения</span></label>
+        <div class="field floating"><input readonly aria-label="ФИО получателя" placeholder=" "><span class="floating-label">ФИО получателя</span></div>
+        <div class="field floating"><input readonly aria-label="Индекс и адрес отделения" placeholder=" "><span class="floating-label">Индекс и адрес отделения</span></div>
       </div>
       <button type="button" class="phone-manual" hidden>Заполнить вручную</button>
     </div>`);
-    $('.demo-number',s).onclick = () => {
-      const field = $('.address-input input',s);
-      field.value = '+7 (000) 000-00-01';
-      field.dispatchEvent(new Event('input'));
-    };
     $('.phone-manual',s).onclick = () => {
       const number = saved.get(s).entries[3]?.text || '';
       $('.segments button',s).click();
