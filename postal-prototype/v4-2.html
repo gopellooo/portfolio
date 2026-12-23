@@ -139,12 +139,12 @@ body.payment-step article #extras {margin-top:0}
 .checkout .near .office-card .slots {grid-column:1/-1;min-width:0}
 @media(max-width:959px){
   .checkout article .near .booking:not([hidden]) {grid-template-columns:minmax(0,1fr)}
-  .checkout article .near .office-card .book {width:100%}
+  .checkout article .near .booking .book {width:100%}
 }
 </style><style>
 .checkout article .near .booking.courier-card > p::before {background:var(--blue);-webkit-mask:url(assets/step-postman.svg) center/contain no-repeat;mask:url(assets/step-postman.svg) center/contain no-repeat}
 .checkout article .near .booking .details {grid-column:1/-1;min-width:0}
-.checkout article .near .booking .call-courier {margin:0;white-space:nowrap}
+.checkout article .near .booking .book {margin:0;white-space:nowrap}
 .checkout article .near .booking.status-only:not([hidden]) {grid-template-columns:1fr}
 .checkout article .near .booking.status-only > :not(p) {display:none!important}
 .checkout article .near .booking > p::before {align-self:flex-start}
@@ -1030,7 +1030,7 @@ for (const [i, s] of addressSections.entries()) {
     'beforeend',
     '<div class="more" hidden><div class="mailbox" hidden>' +
       field('Номер абонементного ящика') +
-      '</div><div class="near" aria-live="polite"><div class="booking office-card"><p></p><button class="book">Записаться</button><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div><div class="booking courier-card"><p></p><button class="primary call-courier">Вызвать курьера</button><div class="details" hidden><label>Дата и время приезда<input type="datetime-local"></label><label>Комментарий для курьера<input type="text" placeholder="Например, код домофона"></label></div></div></div><h3>' +
+      '</div><div class="near" aria-live="polite"><div class="booking office-card"><p></p><button class="book">Записаться</button><div class="slots" hidden><label>Дата и время посещения<input type="datetime-local"></label></div></div><div class="booking courier-card"><p></p><button class="book courier-action">Вызвать курьера</button><div class="details" hidden><label>Дата и время приезда<input type="datetime-local"></label><label>Комментарий для курьера<input type="text" placeholder="Например, код домофона"></label></div></div></div><h3>' +
       (i ? 'Кому' : 'От кого') +
       '</h3><div class="pair">' +
       field('ФИО') +
@@ -1038,8 +1038,8 @@ for (const [i, s] of addressSections.entries()) {
       '</div><label><input type="checkbox" role="switch">Уведомление получателю<img src="assets/step-help.svg" title="Получатель получит уведомление об отправлении" alt=""></label></div>',
   );
   for (const [button, body] of [
-    ['.book', '.slots'],
-    ['.call-courier', '.details'],
+    ['.office-card .book', '.slots'],
+    ['.courier-action', '.details'],
   ]) {
     const trigger = $(button, s),
       panel = $(body, s),
