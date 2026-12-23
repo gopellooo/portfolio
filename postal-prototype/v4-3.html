@@ -1309,7 +1309,7 @@ function updateAddressHelper(s) {
     );
   }
   $('.tags', s).hidden = st.mode > 1 || !!st.box;
-  $('.change', s).hidden = !full;
+  $('.change', s).hidden = !bookAddress(st);
   helper.hidden = true;
   const sending = s === origin;
   const office = st.mode === 1;
@@ -1336,8 +1336,16 @@ function updateAddressHelper(s) {
   const text = $('p', card);
   if (text.textContent !== message) text.textContent = message;
 }
+function bookAddress(st) {
+  if (st.box) return '';
+  if (st.mode === 1 && Number.isInteger(st.branch) && streets[st.branch])
+    return offices[st.branch] + ' · Москва, ' + streets[st.branch];
+  if (st.mode === 0 && st.entries[0]?.confirmed)
+    return stripPostalPrefix(st.entries[0].text.trim());
+  return '';
+}
 function addAddress(section) {
-  const value = stripPostalPrefix(saved.get(section).entries[0]?.text.trim() || '');
+  const value = bookAddress(saved.get(section));
   if (!value) return;
   const dialog = $('#save-address'),
     name = $('input', dialog);
