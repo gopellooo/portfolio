@@ -133,7 +133,7 @@ body.payment-step article #extras {margin-top:0}
 </style><style>
 .checkout article .near .booking:not([hidden]) {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-  gap:12px 16px;padding:16px;background-image:none;
+  gap:12px 16px;padding:10px 12px 10px 16px;min-height:52px;box-sizing:border-box;background-image:none;
 }
 .checkout .near .booking > p {margin:0;font:400 14px/18px Golos,Arial,sans-serif;display:flex;align-items:center;gap:12px}
 .checkout .near .booking > p::before {content:"";flex:0 0 18px;height:18px;background:url(assets/step-office.svg) center/contain no-repeat}
@@ -195,9 +195,22 @@ body.payment-step article #extras {margin-top:0}
 @media(min-width:960px){.checkout .route-fields .map-link svg{width:24px;height:24px}}
 .checkout article .address .tags:has(.change:not([hidden])) {flex-wrap:wrap;row-gap:8px;white-space:normal;height:auto}
 .checkout article .address .tags button.change[hidden] {display:none!important}
-.checkout article .address .tags button.change:not([hidden]) {display:inline-flex;align-items:center;color:var(--blue);white-space:nowrap;flex:none}
+.checkout article .address .tags button.change:not([hidden]) {display:inline-flex;align-items:center;color:#32333c;white-space:nowrap;flex:none}
 .checkout article .address .tags button.change::before {
   mask:none;background:linear-gradient(currentColor,currentColor) center/12px 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 12px no-repeat;
+}
+#size-error:not([hidden]){margin:0 0 12px}
+#payment-back img{display:none}
+#payment-back::before{content:"";width:20px;height:20px;background:currentColor;mask:url(assets/up.svg) center/contain no-repeat;transform:rotate(-90deg)}
+.checkout article .address .tags .manual-entry{display:none}
+.checkout article .address .tags .manual-entry::before{content:none}
+.checkout .address .suggest :is(.manual-link,.inline-manual){color:#32333c}
+.checkout .address .suggest :is(.manual-link,.inline-manual)::before{content:"";display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14l3.5-.8L14 4.7 11.3 2 2.8 10.5Z M9.5 3.8l2.7 2.7' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(min-width:960px){
+ .checkout main{align-content:start}
+ .checkout.payment-step main > aside{margin-top:96px}
+ .checkout article .address .tags:not([hidden]){flex-wrap:wrap;row-gap:8px}
+ .checkout article .address .tags button.manual-entry{display:inline-flex;margin-left:auto;color:#32333c;font:400 14px/20px Golos,Arial,sans-serif}
 }
 </style></head>
   <body>
@@ -323,8 +336,8 @@ body.payment-step article #extras {margin-top:0}
               <img src="./assets/clear.svg" alt="" />
             </button>
           </div>
-          <p id="value-message" hidden></p></div><div><label for="mass">Вес</label><div class="field"><input id="mass" inputmode="decimal" value="" placeholder="кг"><button class="remove" id="clear-mass" hidden aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
-          <div class="sizes rail choice" aria-label="Размер">
+          <p id="value-message" hidden></p></div><div><label for="mass">Вес, г</label><div class="field"><input id="mass" inputmode="numeric" value="1 000 г" placeholder="г"><button class="remove" id="clear-mass" aria-label="Очистить вес"><img src="assets/clear.svg" alt=""></button></div></div></div>
+          <p id="size-error" class="missing-info" role="alert" hidden>Выберите размер отправления</p><div class="sizes rail choice" aria-describedby="size-error" aria-label="Размер">
             <button aria-pressed="false">
               <img class="art" src="./assets/custom.png?v=9" alt="" /><b>Свой размер</b
               ><span>Укажите данные</span></button
@@ -383,7 +396,7 @@ body.payment-step article #extras {margin-top:0}
             <p id="route-prompt">Укажите адреса отправителя и получателя для расчёта стоимости</p>
             <div id="receipt" hidden>
               <p class="receipt-line"><img src="./assets/route.svg" alt="" /><span id="route"></span></p>
-              <p class="receipt-line"><img src="./assets/weight.svg" alt="" />0,2 кг</p>
+              <p class="receipt-line"><img src="./assets/weight.svg" alt="" />1 000 г</p>
               <p class="receipt-line">
                 <img src="./assets/vehicle.svg" alt="" /><span id="eta"></span
                 ><span class="amount" id="fare"></span>
@@ -766,7 +779,7 @@ addressSections.forEach((section) => {
   addLink.textContent = 'Добавить';
   $('.tags', section).append(addLink);
   addLink.onclick = () => addAddress(section);
-  $$('.tags button:not(.change)', section).forEach(
+  $$('.tags button:not(.change,.manual-entry)', section).forEach(
     (button) =>
       (button.onclick = () => {
         useContact(section, contacts[button.textContent.trim()]);
@@ -997,16 +1010,12 @@ function syncRoute() {
   $('#courier-fee').hidden = true;
   $('#rate-name').textContent = home ? 'Пересылка' : lastOfficeRate.dataset.name;
 }
-function massValue() {
-  return Number(
-    $('#mass')
-      .value.replace(/\s*кг$/, '')
-      .replace(',', '.'),
-  );
+function grams(){
+  const raw=$('#mass').value.replace(/\s/g,'').replace(/г$/,'');
+  return /^\d+$/.test(raw) ? Number(raw) : 0;
 }
-function weight() {
-  return massValue().toLocaleString('ru-RU') + ' кг';
-}
+function massValue(){ return grams()/1000; }
+function weight(){ return grams().toLocaleString('ru-RU')+' г'; }
 const letter = () => $('.shipment-options button:last-child').ariaPressed === 'true';
 // Prototype amounts in kopecks, not postal tariff data.
 function parcelFees(kg, value) {
@@ -1160,6 +1169,33 @@ for (const [i, s] of addressSections.entries()) {
     updateAddress(s);
     refreshQuote();
   }
+    function manual() {
+      hideList();
+      st.ignoreBlur = true;
+      input.blur();
+      st.ignoreBlur = false;
+      openManual(s, (text, index) => {
+        if (st.mode === 1) {
+          const branch = offices.indexOf(index);
+          if (branch === -1) {
+            openMap(s);
+            query.value = '';
+            query.oninput();
+            $('#hint').textContent = 'Выберите отделение для адреса ' + text;
+            return;
+          }
+          st.entries[0] = { text, confirmed: true };
+          choose(index + ' · Москва, ' + streets[branch]);
+        } else choose(text);
+      });
+    }
+  const manualEntry = document.createElement('button');
+  manualEntry.type='button';
+  manualEntry.className='manual-entry';
+  manualEntry.textContent='Ручной ввод адреса';
+  manualEntry.onmousedown=e=>e.preventDefault();
+  manualEntry.onclick=manual;
+  $('.tags',s).append(manualEntry);
   function list() {
     hideList();
     if (st.mode > 1 || input.hidden) return;
@@ -1206,26 +1242,6 @@ for (const [i, s] of addressSections.entries()) {
       }
       parent.append(b);
     }
-    function manual() {
-      hideList();
-      st.ignoreBlur = true;
-      input.blur();
-      st.ignoreBlur = false;
-      openManual(s, (text, index) => {
-        if (st.mode === 1) {
-          const branch = offices.indexOf(index);
-          if (branch === -1) {
-            openMap(s);
-            query.value = '';
-            query.oninput();
-            $('#hint').textContent = 'Выберите отделение для адреса ' + text;
-            return;
-          }
-          st.entries[0] = { text, confirmed: true };
-          choose(index + ' · Москва, ' + streets[branch]);
-        } else choose(text);
-      });
-    }
     if (!recent.length && !results.length) {
       const msg = document.createElement('div');
       msg.className = 'no-match';
@@ -1237,7 +1253,7 @@ for (const [i, s] of addressSections.entries()) {
       suggest.append(msg);
       action('ручным вводом адреса', manual, 'inline-manual', msg);
     } else {
-      action('Ручной ввод адреса', manual, 'manual-link');
+      if(!desktop.matches) action('Ручной ввод адреса', manual, 'manual-link');
       if (recent.length) {
         const label = document.createElement('div');
         label.className = 'history-title';
@@ -1301,7 +1317,7 @@ function updateAddressHelper(s) {
     entry = st.entries[st.mode];
   const typed = entry?.text.trim(),
     full = st.mode === 0 && !!typed && entry.confirmed;
-  for (const chip of $$('.tags button:not(.change)', s)) {
+  for (const chip of $$('.tags button:not(.change,.manual-entry)', s)) {
     const value = contacts[chip.textContent.trim()];
     chip.ariaPressed = String(
       !!value &&
@@ -1357,7 +1373,7 @@ function addAddress(section) {
     if (!title || Object.hasOwn(contacts, title)) return fail(name, 'Укажите новое название');
     Object.defineProperty(contacts, title, { value, enumerable: true });
     for (const s of addressSections) {
-      const chip = $('.tags button:not(.change)', s).cloneNode(true);
+      const chip = $('.tags button:not(.change,.manual-entry)', s).cloneNode(true);
       chip.lastChild.textContent = title;
       chip.onclick = () => useContact(s, value);
       $('.tags', s).prepend(chip);
@@ -1529,12 +1545,14 @@ function checkOrder(){
   }
   const parcel=$('.parcel');
   if(readDeclaredValue()===null) missing(parcel,declaredField,'Укажите ценность, можно 0 ₽.');
-  if(!Number.isFinite(massValue()) || massValue()<=0) missing(parcel,$('#mass'),'Укажите вес больше 0 кг.');
-  if(!$('.sizes [aria-pressed=true]')) missing(parcel,$('.sizes button'),'Выберите размер.');
+  if(!Number.isFinite(massValue()) || massValue()<=0) missing(parcel,$('#mass'),'Укажите вес больше 0 г.');
+  const sizeError=$('#size-error');
+  sizeError.hidden=!!$('.sizes [aria-pressed=true]');
+  if(!sizeError.hidden) first ||= $('.sizes button');
   const cod=$('#cod-field input');
   if($('#cod').checked && (!cod.value || !cod.checkValidity())) missing($('#cod-field'),cod,'Укажите сумму от 1 ₽ до объявленной ценности.');
   for(const group of [...addressSections,parcel,$('#cod-field')]){
-    let note=group.querySelector('.missing-info');
+    let note=group.querySelector('.missing-info:not(#size-error)');
     const message=(errors.get(group)||[]).join(' ');
     if(!message){ note?.remove(); continue; }
     if(!note){
@@ -1727,7 +1745,7 @@ for (const input of $$(
 
 const mass = $('#mass'),
   clearMass = $('#clear-mass');
-mass.onfocus = () => (mass.value = mass.value.replace(/\s*кг$/, ''));
+mass.onfocus = () => (mass.value = mass.value.replace(/[\sг]/g, ''));
 mass.oninput = () => {
   clearMass.hidden = !mass.value;
   mass.setCustomValidity('');
@@ -2296,7 +2314,7 @@ if(location.hash==='#payment'){
     if(i) tel.value=formatPhone('9000000000');
   });
   declaredField.value='1000';
-  $('#mass').value='1';
+  $('#mass').value='1 000 г';
   select($$('.sizes button')[1]);
   $('#continue').click();
 }
