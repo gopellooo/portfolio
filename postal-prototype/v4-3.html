@@ -210,7 +210,11 @@ body.payment-step article #extras {margin-top:0}
 .checkout .address .suggest .manual-link::before{content:"";display:inline-block;width:24px;height:24px;vertical-align:middle;flex:none;margin-right:8px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M19.9997%2017.9998C20.5519%2017.9998%2020.9996%2018.4476%2020.9997%2018.9998C20.9997%2019.5521%2020.552%2019.9998%2019.9997%2019.9998H7.74484C7.94885%2019.8501%208.14225%2019.6853%208.32199%2019.5056L9.82785%2017.9998H19.9997ZM15.9997%208.99978L6.90793%2018.0916C6.84047%2018.159%206.7703%2018.2234%206.69699%2018.284C6.62964%2018.3395%206.55891%2018.3907%206.48703%2018.4402C6.46999%2018.4519%206.45255%2018.463%206.43527%2018.4744C6.37546%2018.5138%206.31421%2018.5507%206.25168%2018.5857C6.23768%2018.5936%206.22381%2018.6015%206.20969%2018.6092C6.13098%2018.6516%206.0509%2018.692%205.96848%2018.7273L3.96652%2019.5857C3.57943%2019.7516%203.17329%2019.394%203.28879%2018.989L3.77512%2017.2869C3.92236%2016.7717%204.20498%2016.3054%204.59348%2015.9363L13.9997%206.99978L15.9997%208.99978ZM16.4997%204.49978C17.0519%203.94758%2017.9474%203.94774%2018.4997%204.49978C19.052%205.05206%2019.052%205.94749%2018.4997%206.49978L16.9997%207.99978L14.9997%205.99978L16.4997%204.49978Z%22%20fill%3D%22black%22%2F%3E%0A%3C%2Fsvg%3E%0A") center/contain no-repeat}
 @media(min-width:960px){
  .checkout main{align-content:start}
- .checkout.payment-step main > aside{margin-top:96px}
+ .checkout.payment-step main > article{display:contents}
+ .checkout.payment-step main #payment-back{grid-column:1/-1;margin:40px 0 16px}
+ .checkout.payment-step main article #extras{grid-column:1;grid-row:4;margin:0 0 32px}
+ .checkout.payment-step main > aside{grid-column:2;grid-row:4;margin-top:0;align-self:start}
+ .checkout.payment-step main > aside footer{margin-top:0}
  .checkout article .address .tags:not([hidden]){flex-wrap:wrap;row-gap:8px}
  .checkout article .address .tags button.manual-entry{display:inline-flex;margin-left:auto;color:#7E808F;font:400 14px/20px Golos,Arial,sans-serif}
 }
@@ -241,6 +245,24 @@ body.payment-step article #extras {margin-top:0}
  .drafts{flex:none}
  .draft-list{padding-inline:16px;scroll-padding-inline:16px}
  .drafts .draft-arrow{display:none}
+}
+</style><style>
+.checkout #extras .order-summary{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #dfe1f4;color:#32333c;font:400 14px/19px Golos,Arial,sans-serif;overflow-wrap:anywhere}
+.checkout #extras .order-summary h1{font:700 28px/34px Golos,Arial,sans-serif;letter-spacing:-.4px;margin:0 0 16px}
+.order-parties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.order-party{display:grid;align-content:start;gap:3px}
+.order-party b{font-weight:500}
+.order-party small,.order-facts small{color:#707280;font:inherit}
+.order-facts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
+.order-summary details{margin-top:8px}
+.order-summary summary{cursor:pointer;color:var(--blue)}
+.checkout #extras .order-summary details div{margin-top:4px}
+@media(max-width:680px){
+ .checkout #extras .order-summary h1{font-size:22px;line-height:26px;margin-bottom:12px}
+ .order-parties{grid-template-columns:1fr;gap:10px}
+ .order-party{gap:1px}
+ .order-facts{gap:4px 12px}
+ .checkout #extras .order-summary{margin-bottom:16px;padding-bottom:14px}
 }
 </style></head>
   <body>
@@ -408,7 +430,7 @@ body.payment-step article #extras {margin-top:0}
 <div class="service  "><label><input id="notify" type="checkbox" ><span><span class="wide">Юридически значимое электронное уведомление о вручении</span><span class="narrow">Электронное уведомление о вручении</span></span></label><p><span class="wide">Предоставляется в электронном виде с указанием информации, когда и кому вручено отправление. Выбирая данную услугу, вы соглашаетесь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a></span><span class="narrow">Вы точно будете знать, что посылка вручена адресату</span></p><details><summary>Узнать больше</summary><p>После вручения уведомление появится в личном кабинете.</p></details></div>
 <div class="service  "><label><input id="fragile" type="checkbox" ><span>Отметка «Осторожно»</span></label><p><span class="wide">Вашу посылку будут перевозить с повышенной осторожностью. Подходит для отправки хрупких и ценных вещей.</span><span class="narrow">Вашу посылку будут перевозить с повышенной осторожностью. Подходит для отправки хрупких и ценных вещей</span></p><details><summary>Узнать больше</summary><p>Упакуйте хрупкие предметы так, чтобы они не перемещались внутри коробки.</p></details></div>
 <div class="service  wide"><label><input id="guarantee" type="checkbox" disabled><span><span class="wide">Страхование сроков доставки и возврата</span><span class="narrow">Способ оплаты</span></span></label><p><span class="wide">Вы получите компенсацию, если будут нарушены сроки пересылки отправления (более чем на 3 дня) и/или отправление будет возвращено в ОПС приёма по любым причинам. Выбирая данную услугу, вы соглашаетесь с <a href="https://www.pochta.ru/documents" target="_blank" rel="noopener">условиями оферты</a>.</span><span class="narrow">Кто оплачивает</span></p><details><summary>Узнать больше</summary><p>Для этого отправления услуга недоступна.</p></details></div>
-</div><div class="payment"><h2>Способ оплаты</h2><p>Кто оплачивает</p>
+</div><div class="payment"><section class="order-summary" aria-labelledby="order-heading"></section><h2>Способ оплаты</h2><p>Кто оплачивает</p>
 <div class="segments"><button aria-pressed="true">Отправитель</button><button>Получатель</button></div>
 <div class="pay choice"><button class="sbp " aria-pressed="true"><i></i><span>СБП<small>Подписка</small></span></button><button class="visa wide" aria-pressed="false"><i></i><span>•• 2937<small>Visa</small></span></button><button class="card " aria-pressed="false"><i></i><span><span class="wide">Другой<br>картой</span><span class="narrow">Картой онлайн</span></span></button><button class="counter " aria-pressed="false"><i></i><span>В отделении<small>При приёме</small></span></button></div>
 <div class="instructions"><b>Забудьте об очередях!</b><span class="wide"><div>Сделайте 3 простых шага:</div><div>1. Наклейте бланк.<br>2. Принесите в отделение.<br>3. Оставьте на стойке у оператора без очереди.</div><div>А дальше мы сами доставим ваше отправление по месту назначения.</div></span><span class="narrow"><div>Сделайте 3 простых шага:</div><ol><li>Наклейте бланк</li><li>Принесите в отделение</li><li>Оставьте на стойке у оператора без очереди</li></ol><div>А дальше мы сами доставим ваше отправление по месту назначения</div></span></div>
@@ -1524,7 +1546,49 @@ function fail(el, msg) {
   el.addEventListener('input', () => el.setCustomValidity(''), { once: true });
 }
 let formScroll = 0;
+function renderOrderSummary(){
+  const root=$('.order-summary');
+  root.replaceChildren();
+  function add(parent,tag,text='',cls=''){
+    const el=document.createElement(tag);
+    el.className=cls;
+    el.textContent=text;
+    parent.append(el);
+    return el;
+  }
+  const city=endpoint(dest).replace(/^\d{6}\s*[·,]?\s*/,'').replace(/^г\.?\s+/i,'');
+  const toCity=({'Москва':'Москву','Тула':'Тулу','Калуга':'Калугу','Самара':'Самару','Уфа':'Уфу'})[city]||city;
+  add(root,'h1',(letter()?'Письмо':'Посылка')+' в '+toCity).id='order-heading';
+  const parties=add(root,'div','','order-parties');
+  for(const s of addressSections){
+    const state=saved.get(s), byPhone=state.mode===3, sender=s===origin;
+    const [name,phone]=$$('.pair input',s);
+    const recipient=state.entries[3]?.recipient;
+    const address=$('.address-input input',s).value;
+    const party=add(parties,'div','','order-party');
+    const mode=state.box?'Абонементный ящик №'+$('.mailbox input',s).value:state.mode===0?'Курьер':'Отделение';
+    add(party,'small',(sender?'Откуда':'Куда')+' · '+mode);
+    add(party,'b',byPhone?recipient.address:address);
+    add(party,'div',byPhone?recipient.name:name.value.trim());
+    const tel=byPhone?address:phone.value;
+    if(tel) add(party,'small',tel);
+  }
+  const facts=add(root,'div','','order-facts');
+  const size=$('.sizes [aria-pressed=true]');
+  for(const [key,val] of [['Вес',weight()],['Ценность',valueFormat.format(readDeclaredValue())+' ₽'],['Размер',$('b',size).textContent.replace(/^Размер /,'')+' · '+$('span',size).textContent]]){
+    const item=add(facts,'div');
+    add(item,'small',key+' ');
+    item.append(val);
+  }
+  const services=$$('.services-card .service input[type=checkbox]:checked:not(:disabled)').map(el=>el.closest('label').innerText.trim());
+  if(services.length){
+    const details=add(root,'details');
+    add(details,'summary','Дополнительные услуги · '+services.length);
+    for(const service of services) add(details,'div',service);
+  }
+}
 function showPayment(open) {
+  if(open) renderOrderSummary();
   if (open) formScroll = window.scrollY;
   document.body.classList.toggle('payment-step', open);
   $('#breakdown').hidden = true;
