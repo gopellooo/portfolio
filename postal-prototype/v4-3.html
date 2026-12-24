@@ -247,7 +247,8 @@ body.payment-step article #extras {margin-top:0}
  .drafts .draft-arrow{display:none}
 }
 </style><style>
-.checkout #extras .order-summary{margin-bottom:24px;padding:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;box-sizing:border-box;color:#32333c;font:400 14px/19px Golos,Arial,sans-serif;overflow-wrap:anywhere}
+.checkout #extras .order-summary .order-info{padding:20px;background:#fff;border:1px solid var(--edge);border-radius:10px;box-sizing:border-box}
+.checkout #extras .order-summary{margin-bottom:24px;color:#32333c;font:400 14px/19px Golos,Arial,sans-serif;overflow-wrap:anywhere}
 .checkout #extras .payment > .order-summary + h2{border-top:0;padding-top:0;margin-top:0}
 .checkout #extras .order-summary h1{font:700 28px/34px Golos,Arial,sans-serif;letter-spacing:-.4px;margin:0 0 16px}
 .order-parties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -1560,7 +1561,8 @@ function renderOrderSummary(){
   const city=endpoint(dest).replace(/^\d{6}\s*[·,]?\s*/,'').replace(/^г\.?\s+/i,'');
   const toCity=({'Москва':'Москву','Тула':'Тулу','Калуга':'Калугу','Самара':'Самару','Уфа':'Уфу'})[city]||city;
   add(root,'h1',(letter()?'Письмо':'Посылка')+' в '+toCity).id='order-heading';
-  const parties=add(root,'div','','order-parties');
+  const info=add(root,'div','','order-info');
+  const parties=add(info,'div','','order-parties');
   for(const s of addressSections){
     const state=saved.get(s), byPhone=state.mode===3, sender=s===origin;
     const [name,phone]=$$('.pair input',s);
@@ -1574,7 +1576,7 @@ function renderOrderSummary(){
     const tel=byPhone?address:phone.value;
     if(tel) add(party,'small',tel);
   }
-  const facts=add(root,'div','','order-facts');
+  const facts=add(info,'div','','order-facts');
   const size=$('.sizes [aria-pressed=true]');
   for(const [key,val] of [['Вес',weight()],['Ценность',valueFormat.format(readDeclaredValue())+' ₽'],['Размер',$('b',size).textContent.replace(/^Размер /,'')+' · '+$('span',size).textContent]]){
     const item=add(facts,'div');
@@ -1583,7 +1585,7 @@ function renderOrderSummary(){
   }
   const services=$$('.services-card .service input[type=checkbox]:checked:not(:disabled)').map(el=>el.closest('label').innerText.trim());
   if(services.length){
-    const details=add(root,'details');
+    const details=add(info,'details');
     add(details,'summary','Дополнительные услуги · '+services.length);
     for(const service of services) add(details,'div',service);
   }
