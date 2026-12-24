@@ -221,8 +221,9 @@ body.payment-step article #extras {margin-top:0}
 .draft-list::-webkit-scrollbar{display:none}
 .draft-card{position:relative;flex:0 0 250px;min-width:0;scroll-snap-align:start}
 .draft-card button{padding:0;border:none}
-.draft-card .draft-open{display:grid;gap:8px;width:100%;height:80px;padding:16px;box-sizing:border-box;border-radius:12px;background:white;text-align:left;color:#7e808f;font:400 14px/18px Golos,Arial,sans-serif}
-.draft-open:hover{box-shadow:inset 0 0 0 1px #c5d4ff}
+.draft-card .draft-open{display:grid;gap:8px;width:100%;height:80px;padding:16px;box-sizing:border-box;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px #d6d8eb;text-align:left;color:#7e808f;font:400 14px/18px Golos,Arial,sans-serif}
+@media(hover:hover){.draft-card:hover .draft-open{background:white}}
+.draft-card .draft-open[aria-pressed=true]{background:white;box-shadow:inset 0 0 0 1px #1937ff}
 .draft-open:focus-visible{outline-offset:-2px}
 .draft-open span{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
 .draft-open em{font-style:normal;background:#eb9d00;color:rgb(255 255 255 / 94%);border-radius:16px;padding:1px 8px}
@@ -2344,23 +2345,46 @@ function setupDrafts(){
     left.hidden=!desktop.matches||list.scrollLeft<1;
     right.hidden=!desktop.matches||remaining<1;
   }
-  for(const [city,day] of [['Владивосток',26],['Александровск-Сахалинский',26],['Владивосток',25],['Владивосток',26]]){
+  const samples=[
+    ['Владивосток',26,'ул. Светланская, д. 12','Иванов Иван Петрович',0,1,1000,1500],
+    ['Александровск-Сахалинский',26,'ул. Ленина, д. 8','Петрова Анна Сергеевна',1,2,2200,4000],
+    ['Владивосток',25,'ул. Адмирала Фокина, д. 15','Смирнов Павел Олегович',2,3,3500,7500],
+    ['Владивосток',26,'ул. Алеутская, д. 20','Орлова Мария Андреевна',3,4,5000,10000]
+  ];
+  for(const [city,day,street,recipient,branch,size,weightGrams,price] of samples){
     const card=document.createElement('div');
     card.className='draft-card';
     card.innerHTML='<button type="button" class="draft-open"><span><em>Черновик</em>'+day+' сентября</span><span>Куда:<strong>'+city+'</strong></span></button><button type="button" class="draft-close" aria-label="Убрать черновик в город '+city+'"><svg width="18" height="18" aria-hidden="true"><path d="M4.6 4.6l8.8 8.8m0-8.8-8.8 8.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>';
     $('strong',card).title=city;
-    $('.draft-open',card).onclick=()=>{
-      const state=saved.get(dest);
-      state.mode=0;
-      state.box=false;
-      state.manual=null;
-      state.entries[0]={text:'г. '+city+', ',confirmed:false};
-      updateAddress(dest);
-      refreshQuote();
-      const field=$('.address-input input',dest);
-      field.scrollIntoView({block:'center'});
-      field.focus({preventScroll:true});
-      field.setSelectionRange(field.value.length,field.value.length);
+    const openDraft=$('.draft-open',card);
+    openDraft.setAttribute('aria-pressed','false');
+    openDraft.onclick=()=>{
+      for(const item of $$('.draft-open',list)) item.setAttribute('aria-pressed',String(item===openDraft));
+      select($('.shipment-options button'));
+      for(const s of addressSections){
+        const sending=s===origin;
+        const state=saved.get(s);
+        Object.assign(state,{mode:sending?1:0,box:false,manual:null,branch:sending?branch:null,
+          entries:sending?[]:[{text:'г. '+city+', '+street,confirmed:true}]});
+        $('.mailbox input',s).value='';
+        updateAddress(s);
+        const [name,phone]=$$('.pair input',s);
+        name.value=sending?'Соколов Сергей Владимирович':recipient;
+        phone.value=formatPhone(sending?'9000000000':'900000000'+size);
+        for(const field of [name,phone]) field.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      declaredField.value=valueFormat.format(price)+' ₽';
+      declaredField.dispatchEvent(new Event('input'));
+      mass.value=String(weightGrams);
+      mass.oninput();
+      mass.value=weight();
+      const chosen=$$('.sizes button')[size];
+      select(chosen);
+      strip.scrollLeft=chosen.getBoundingClientRect().left-strip.getBoundingClientRect().left+strip.scrollLeft-12;
+      for(const extra of $$('.services-card input[type=checkbox],.address input[type=checkbox]')) extra.checked=extra.defaultChecked;
+      $('#cod-field input').value='';
+      syncServices();
+      if(checkingOrder) checkOrder();
     };
     $('.draft-close',card).onclick=()=>{
       card.remove();
